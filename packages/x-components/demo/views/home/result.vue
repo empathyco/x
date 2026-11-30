@@ -73,13 +73,14 @@ const events = computed<typeof vendorEvents | undefined>(() =>
 
 if (isVendorResult.value) {
   onMounted(() => {
-    emit('VendorResultMounted', props.result as VendorResult)
+    emit('VendorResultMounted', props.result as VendorResult, { replaceable: false })
   })
 
   const resultRef = useTemplateRef('result')
   const isVisible = useElementVisibility(resultRef, { once: true })
   watch(isVisible, async visible => {
-    visible && (await emit('UserViewedAVendorResult', props.result as VendorResult))
+    visible &&
+      (await emit('UserViewedAVendorResult', props.result as VendorResult, { replaceable: false }))
   })
 }
 </script>
