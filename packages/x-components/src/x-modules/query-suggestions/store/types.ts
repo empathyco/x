@@ -21,6 +21,11 @@ export interface QuerySuggestionsState extends StatusState, QueryState {
   config: QuerySuggestionsConfig
   /** The extra params property of the state. */
   params: Dictionary<unknown>
+  /**
+   * The latest query typed or accepted by the user. It is applied to the `query` when the user
+   * focuses or clicks the search box, so the suggestions are only requested when they are needed.
+   */
+  pendingQuery: string
 }
 
 /**
@@ -65,6 +70,12 @@ export interface QuerySuggestionsMutations
    * @param searchedQueries - The searched queries to save to the state.
    */
   setSearchedQueries: (searchedQueries: HistoryQuery[]) => void
+  /**
+   * Sets the pending query of the module, without changing the `query`.
+   *
+   * @param pendingQuery - The new pending query.
+   */
+  setPendingQuery: (pendingQuery: string) => void
 }
 
 /**

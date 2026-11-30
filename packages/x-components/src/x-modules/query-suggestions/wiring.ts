@@ -5,7 +5,6 @@ import {
   namespacedWireDispatchWithoutPayload,
 } from '../../wiring/namespaced-wires.factory'
 import { namespacedDebounce } from '../../wiring/namespaced-wires.operators'
-import { wireCommit as rootWireCommit } from '../../wiring/wires.factory'
 import { createWiring } from '../../wiring/wiring.utils'
 
 /**
@@ -78,7 +77,15 @@ export const setQuerySuggestionsExtraParams = wireCommit('setParams')
 export const setSearchedQueriesInSuggestions = wireCommit('setSearchedQueries')
 
 /**
- * Sets the query-suggestions module query from the search-box module query.
+ * Sets the query-suggestions module pending query, without changing the module query, so no
+ * suggestions are requested.
+ *
+ * @public
+ */
+export const setQuerySuggestionsPendingQuery = wireCommit('setPendingQuery')
+
+/**
+ * Sets the query-suggestions module query from its pending query.
  *
  * @remarks
  * Used to request the query suggestions only when the user interacts again with the search box,
@@ -86,9 +93,9 @@ export const setSearchedQueriesInSuggestions = wireCommit('setSearchedQueries')
  *
  * @public
  */
-export const setQuerySuggestionsQueryFromSearchBox = rootWireCommit(
-  `x/${moduleName}/setQuery`,
-  ({ state }) => state.x.searchBox?.query ?? '',
+export const setQuerySuggestionsQueryFromPendingQuery = wireCommit(
+  'setQuery',
+  ({ state }) => state.pendingQuery,
 )
 
 /**
@@ -136,17 +143,21 @@ export const querySuggestionsWiring = createWiring({
     setUrlParams,
   },
   UserIsTypingAQuery: {
+    setQuerySuggestionsPendingQuery,
     setQuerySuggestionsQueryDebounce: moduleDebounce(
       setQuerySuggestionsQuery,
       ({ state }) => state.config.debounceInMs,
-      { cancelOn: 'UserAcceptedAQuery' },
+      { cancelOn: ['UserAcceptedAQuery', 'UserBlurredSearchBox'] },
     ),
   },
+  UserAcceptedAQuery: {
+    setQuerySuggestionsPendingQuery,
+  },
   UserFocusedSearchBox: {
-    setQuerySuggestionsQueryFromSearchBox,
+    setQuerySuggestionsQueryFromPendingQuery,
   },
   UserClickedSearchBox: {
-    setQuerySuggestionsQueryFromSearchBox,
+    setQuerySuggestionsQueryFromPendingQuery,
   },
   UserClearedQuery: {
     clearQuerySuggestionsQuery,

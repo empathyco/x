@@ -72,8 +72,9 @@ props.
 
 The query suggestions are requested while the user types in the search box. When the user accepts
 a query (for example by clicking a suggestion or pressing Enter), they are not requested
-immediately, as the empathize is usually closed at that point. They are requested for the
-search-box query the next time the user focuses or clicks the search box.
+immediately, as the empathize is usually closed at that point. The accepted query is kept as
+pending, and the suggestions are requested for it the next time the user focuses or clicks the
+search box. The same happens if the search box loses the focus while the user is typing.
 
 ## See it in action
 

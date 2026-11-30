@@ -6,7 +6,6 @@ import { Store } from 'vuex'
 import { getQuerySuggestionsStub } from '../../../__stubs__/query-suggestions-stubs.factory'
 import { getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
 import { XPlugin } from '../../../plugins/x-plugin'
-import { searchBoxXModule } from '../../search-box/x-module'
 import { querySuggestionsXModule } from '../x-module'
 
 /**
@@ -21,7 +20,15 @@ async function settle() {
 }
 
 /**
- * Installs the query suggestions and search box modules with a mocked adapter.
+ * Waits longer than the configured debounce, so the debounced wires are executed.
+ */
+async function waitForDebounce() {
+  await new Promise(resolve => setTimeout(resolve, 50))
+  await settle()
+}
+
+/**
+ * Installs the query suggestions module with a mocked adapter.
  *
  * @returns The store, the mocked adapter and some helpers to emit events.
  */
@@ -38,7 +45,7 @@ function render() {
           installNewXPlugin({
             store,
             adapter,
-            initialXModules: [searchBoxXModule, querySuggestionsXModule],
+            initialXModules: [querySuggestionsXModule],
             xModules: { querySuggestions: { config: { debounceInMs: 10 } } },
           }),
         ],
@@ -50,9 +57,8 @@ function render() {
     store,
     adapter,
     getQuery: () => store.state.x.querySuggestions.query,
-    async acceptQuery(query: string) {
-      store.commit('x/searchBox/setQuery', query)
-      await XPlugin.bus.emit('UserAcceptedAQuery', query)
+    async emit(...[event, payload]: Parameters<typeof XPlugin.bus.emit>) {
+      await XPlugin.bus.emit(event, payload)
       await settle()
     },
   }
@@ -60,22 +66,21 @@ function render() {
 
 describe('testing query suggestions wiring', () => {
   it('does not request the suggestions when the user accepts a query', async () => {
-    const { adapter, getQuery, acceptQuery } = render()
+    const { adapter, getQuery, emit } = render()
 
-    await acceptQuery('milk')
+    await emit('UserAcceptedAQuery', 'milk')
 
     expect(getQuery()).toBe('')
     expect(adapter.querySuggestions).not.toHaveBeenCalled()
   })
 
   it.each(['UserFocusedSearchBox', 'UserClickedSearchBox'] as const)(
-    'requests the suggestions for the search-box query on `%s`',
+    'requests the suggestions for the accepted query on `%s`',
     async event => {
-      const { adapter, getQuery, acceptQuery } = render()
+      const { adapter, getQuery, emit } = render()
 
-      await acceptQuery('milk')
-      await XPlugin.bus.emit(event, undefined)
-      await settle()
+      await emit('UserAcceptedAQuery', 'milk')
+      await emit(event, undefined)
 
       expect(getQuery()).toBe('milk')
       expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
@@ -85,38 +90,70 @@ describe('testing query suggestions wiring', () => {
     },
   )
 
-  it('does not request the suggestions again if the search-box query has not changed', async () => {
-    const { adapter, acceptQuery } = render()
+  it('does not request the suggestions again if the query has not changed', async () => {
+    const { adapter, emit } = render()
 
-    await acceptQuery('milk')
-    await XPlugin.bus.emit('UserFocusedSearchBox', undefined)
-    await settle()
-    await XPlugin.bus.emit('UserClickedSearchBox', undefined)
-    await settle()
+    await emit('UserAcceptedAQuery', 'milk')
+    await emit('UserFocusedSearchBox', undefined)
+    await emit('UserClickedSearchBox', undefined)
 
     expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
   })
 
-  it('cancels the pending typed query when the user accepts a query', async () => {
-    const { adapter, getQuery, acceptQuery } = render()
-
-    await XPlugin.bus.emit('UserIsTypingAQuery', 'mil')
-    await acceptQuery('milk')
-    await new Promise(resolve => setTimeout(resolve, 50))
-    await settle()
-
-    expect(getQuery()).toBe('')
-    expect(adapter.querySuggestions).not.toHaveBeenCalled()
-  })
-
   it('still requests the suggestions while the user is typing', async () => {
-    const { adapter, getQuery } = render()
+    const { adapter, getQuery, emit } = render()
 
-    await XPlugin.bus.emit('UserIsTypingAQuery', 'mil')
-    await new Promise(resolve => setTimeout(resolve, 50))
-    await settle()
+    await emit('UserIsTypingAQuery', 'mil')
+    await waitForDebounce()
 
     expect(getQuery()).toBe('mil')
     expect(adapter.querySuggestions).toHaveBeenCalledWith(expect.objectContaining({ query: 'mil' }))
+  })
+
+  it.each(['UserAcceptedAQuery', 'UserBlurredSearchBox'] as const)(
+    'cancels the pending typed query on `%s`',
+    async event => {
+      const { adapter, getQuery, emit } = render()
+
+      await emit('UserIsTypingAQuery', 'mil')
+      await emit(event, event === 'UserAcceptedAQuery' ? 'milk' : undefined)
+      await waitForDebounce()
+
+      expect(getQuery()).toBe('')
+      expect(adapter.querySuggestions).not.toHaveBeenCalled()
+    },
+  )
+
+  it('requests the suggestions for the typed query when the search box is focused after a blur', async () => {
+    const { adapter, getQuery, emit } = render()
+
+    await emit('UserIsTypingAQuery', 'mil')
+    await emit('UserBlurredSearchBox', undefined)
+    await emit('UserFocusedSearchBox', undefined)
+
+    expect(getQuery()).toBe('mil')
+    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+  })
+
+  it('keeps the query set from the URL when the search box is focused', async () => {
+    const { adapter, getQuery, emit, store } = render()
+
+    await store.dispatch('x/querySuggestions/setUrlParams', { query: 'milk' })
+    await settle()
+    await emit('UserFocusedSearchBox', undefined)
+
+    expect(getQuery()).toBe('milk')
+    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not restore a cleared query when the search box is focused', async () => {
+    const { adapter, getQuery, emit } = render()
+
+    await emit('UserAcceptedAQuery', 'milk')
+    await emit('UserClearedQuery', '')
+    await emit('UserFocusedSearchBox', undefined)
+
+    expect(getQuery()).toBe('')
+    expect(adapter.querySuggestions).not.toHaveBeenCalled()
   })
 })

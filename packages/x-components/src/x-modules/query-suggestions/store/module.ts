@@ -1,6 +1,5 @@
 import type { QuerySuggestionsXStoreModule } from './types'
 import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
-import { setQuery } from '../../../store/utils/query.utils'
 import { setStatus } from '../../../store/utils/status-store.utils'
 import {
   cancelFetchAndSaveSuggestions,
@@ -30,6 +29,7 @@ export const querySuggestionsXStoreModule: QuerySuggestionsXStoreModule = {
       hideSessionQueries: true,
     },
     params: {},
+    pendingQuery: '',
   }),
   getters: {
     request,
@@ -37,7 +37,13 @@ export const querySuggestionsXStoreModule: QuerySuggestionsXStoreModule = {
     querySuggestions,
   },
   mutations: {
-    setQuery,
+    setQuery(state, query) {
+      state.query = query
+      state.pendingQuery = query
+    },
+    setPendingQuery(state, pendingQuery) {
+      state.pendingQuery = pendingQuery
+    },
     setSuggestions(state, suggestions) {
       state.suggestions = suggestions
     },
