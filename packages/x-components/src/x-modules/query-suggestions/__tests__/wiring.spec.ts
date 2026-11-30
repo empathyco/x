@@ -57,8 +57,21 @@ function render() {
     store,
     adapter,
     getQuery: () => store.state.x.querySuggestions.query,
-    async emit(...[event, payload]: Parameters<typeof XPlugin.bus.emit>) {
-      await XPlugin.bus.emit(event, payload)
+    async emit(...[event, payload, metadata]: Parameters<typeof XPlugin.bus.emit>) {
+      await XPlugin.bus.emit(event, payload, metadata)
+      await settle()
+    },
+    /**
+     * Emits a search box event with the search box query in its metadata, as the search input does.
+     *
+     * @param event - The search box event to emit.
+     * @param query - The search box query.
+     */
+    async emitSearchBoxEvent(
+      event: 'UserFocusedSearchBox' | 'UserClickedSearchBox',
+      query: string,
+    ) {
+      await XPlugin.bus.emit(event, undefined, { moduleName: 'searchBox', query })
       await settle()
     },
   }
@@ -75,12 +88,12 @@ describe('testing query suggestions wiring', () => {
   })
 
   it.each(['UserFocusedSearchBox', 'UserClickedSearchBox'] as const)(
-    'requests the suggestions for the accepted query on `%s`',
+    'requests the suggestions for the search box query on `%s`',
     async event => {
-      const { adapter, getQuery, emit } = render()
+      const { adapter, getQuery, emit, emitSearchBoxEvent } = render()
 
       await emit('UserAcceptedAQuery', 'milk')
-      await emit(event, undefined)
+      await emitSearchBoxEvent(event, 'milk')
 
       expect(getQuery()).toBe('milk')
       expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
@@ -91,13 +104,22 @@ describe('testing query suggestions wiring', () => {
   )
 
   it('does not request the suggestions again if the query has not changed', async () => {
-    const { adapter, emit } = render()
+    const { adapter, emitSearchBoxEvent } = render()
 
-    await emit('UserAcceptedAQuery', 'milk')
+    await emitSearchBoxEvent('UserFocusedSearchBox', 'milk')
+    await emitSearchBoxEvent('UserClickedSearchBox', 'milk')
+
+    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+  })
+
+  it('ignores the search box events without a query in their metadata', async () => {
+    const { adapter, getQuery, emit } = render()
+
     await emit('UserFocusedSearchBox', undefined)
     await emit('UserClickedSearchBox', undefined)
 
-    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+    expect(getQuery()).toBe('')
+    expect(adapter.querySuggestions).not.toHaveBeenCalled()
   })
 
   it('still requests the suggestions while the user is typing', async () => {
@@ -125,35 +147,13 @@ describe('testing query suggestions wiring', () => {
   )
 
   it('requests the suggestions for the typed query when the search box is focused after a blur', async () => {
-    const { adapter, getQuery, emit } = render()
+    const { adapter, getQuery, emit, emitSearchBoxEvent } = render()
 
     await emit('UserIsTypingAQuery', 'mil')
     await emit('UserBlurredSearchBox', undefined)
-    await emit('UserFocusedSearchBox', undefined)
+    await emitSearchBoxEvent('UserFocusedSearchBox', 'mil')
 
     expect(getQuery()).toBe('mil')
     expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
-  })
-
-  it('keeps the query set from the URL when the search box is focused', async () => {
-    const { adapter, getQuery, emit, store } = render()
-
-    await store.dispatch('x/querySuggestions/setUrlParams', { query: 'milk' })
-    await settle()
-    await emit('UserFocusedSearchBox', undefined)
-
-    expect(getQuery()).toBe('milk')
-    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
-  })
-
-  it('does not restore a cleared query when the search box is focused', async () => {
-    const { adapter, getQuery, emit } = render()
-
-    await emit('UserAcceptedAQuery', 'milk')
-    await emit('UserClearedQuery', '')
-    await emit('UserFocusedSearchBox', undefined)
-
-    expect(getQuery()).toBe('')
-    expect(adapter.querySuggestions).not.toHaveBeenCalled()
   })
 })

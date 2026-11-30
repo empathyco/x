@@ -158,7 +158,10 @@ export default defineComponent({
      * @internal
      */
     const emitUserClickedSearchBox = (): void => {
-      $x.emit('UserClickedSearchBox', undefined, { target: inputElement.value })
+      $x.emit('UserClickedSearchBox', undefined, {
+        target: inputElement.value,
+        query: inputElement.value?.value ?? '',
+      })
     }
 
     /**
@@ -167,7 +170,10 @@ export default defineComponent({
      * @internal
      */
     const emitUserFocusedSearchBox = (): void => {
-      $x.emit('UserFocusedSearchBox', undefined, { target: inputElement.value })
+      $x.emit('UserFocusedSearchBox', undefined, {
+        target: inputElement.value,
+        query: inputElement.value?.value ?? '',
+      })
     }
 
     /**
