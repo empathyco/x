@@ -40,6 +40,7 @@ import { computed, defineComponent, inject, onBeforeUnmount, onMounted, ref, wat
 import { useXBus } from '../composables/use-x-bus'
 import { AnimationProp } from '../types/animation-prop'
 import { toKebabCase } from '../utils/string'
+import { isFullWidthGridItem } from './base-grid.utils'
 import { LIST_ITEMS_KEY } from './decorators/injection.consts'
 
 /**
@@ -142,8 +143,8 @@ export default defineComponent({
       (computedItems.value as ListItem[]).map(item => {
         const slotName = toKebabCase(item.modelName)
         let cssClass = `x-base-grid__${slotName}`
-        if (item.modelName === 'VendorBanner' && (item as any).position === undefined) {
-          cssClass += ` x-base-grid__${slotName}--row`
+        if (isFullWidthGridItem(item)) {
+          cssClass += ' x-base-grid__item--full-width'
         }
         return {
           slotName,
@@ -200,10 +201,7 @@ export default defineComponent({
   align-items: stretch;
 }
 
-.x-base-grid__banner,
-.x-base-grid__vendor-banner--row,
-.x-base-grid__next-queries-group,
-.x-base-grid__related-prompts-group {
+.x-base-grid__item--full-width {
   grid-column-start: 1;
   grid-column-end: -1;
 }

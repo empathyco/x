@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-components",
-  "version": "13.0.0",
+  "version": "16.0.0",
   "description": "Empathy X Components",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -63,18 +63,25 @@
     "prepublishOnly": "pnpm run build"
   },
   "peerDependencies": {
+    "pinia": "^3.0.4 || ^4.0.0",
     "vue": "^3.5.46",
     "vuex": "4.0.2"
   },
+  "peerDependenciesMeta": {
+    "pinia": {
+      "optional": true
+    }
+  },
   "dependencies": {
-    "@empathyco/x-adapter": "11.0.0",
-    "@empathyco/x-adapter-platform": "5.0.0",
-    "@empathyco/x-types": "11.12.0",
-    "@empathyco/x-utils": "1.13.0",
+    "@empathyco/x-adapter": "14.0.0",
+    "@empathyco/x-adapter-platform": "8.0.0",
+    "@empathyco/x-types": "11.15.0",
+    "@empathyco/x-utils": "1.16.0",
     "@vue/devtools-api": "~6.6.4",
     "@vueuse/core": "~12.8.2",
     "js-md5": "~0.11.0",
     "nouislider": "~15.8.1",
+    "pinia": "^3.0.4 || ^4.0.0",
     "rxjs": "~7.8.2",
     "tslib": "~2.9.1",
     "vue-global-events": "~3.0.1",
@@ -82,7 +89,7 @@
   },
   "devDependencies": {
     "@babel/preset-env": "8.0.7",
-    "@empathyco/x-design-system": "1.14.0",
+    "@empathyco/x-design-system": "1.17.0",
     "@microsoft/api-documenter": "7.30.21",
     "@microsoft/api-extractor": "7.60.2",
     "@tailwindcss/vite": "4.3.5",
