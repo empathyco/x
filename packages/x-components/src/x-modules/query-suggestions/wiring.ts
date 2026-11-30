@@ -139,7 +139,7 @@ export const querySuggestionsWiring = createWiring({
     setQuerySuggestionsQueryDebounce: moduleDebounce(
       setQuerySuggestionsQuery,
       ({ state }) => state.config.debounceInMs,
-      { cancelOn: ['UserSelectedASuggestion', 'UserBlurredSearchBox'] },
+      { cancelOn: 'UserSelectedASuggestion' },
     ),
   },
   UserFocusedSearchBox: {

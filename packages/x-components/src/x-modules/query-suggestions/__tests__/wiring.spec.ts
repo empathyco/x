@@ -146,28 +146,30 @@ describe('testing query suggestions wiring', () => {
     expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
   })
 
-  it.each([
-    ['UserSelectedASuggestion', createQuerySuggestion('milk')],
-    ['UserBlurredSearchBox', undefined],
-  ] as const)('cancels the pending typed query on `%s`', async (event, payload) => {
+  it('cancels the pending typed query when the user selects a suggestion', async () => {
     const { adapter, getQuery, emit } = render()
 
     await emit('UserIsTypingAQuery', 'mil')
-    await emit(event, payload)
+    await emit('UserSelectedASuggestion', createQuerySuggestion('milk'))
     await waitForDebounce()
 
     expect(getQuery()).toBe('')
     expect(adapter.querySuggestions).not.toHaveBeenCalled()
   })
 
-  it('requests the suggestions for the typed query when the search box is focused after a blur', async () => {
+  it('requests the selected suggestion query when the search box is focused again', async () => {
     const { adapter, getQuery, emit, emitSearchBoxEvent } = render()
 
     await emit('UserIsTypingAQuery', 'mil')
-    await emit('UserBlurredSearchBox', undefined)
-    await emitSearchBoxEvent('UserFocusedSearchBox', 'mil')
+    await emit('UserSelectedASuggestion', createQuerySuggestion('milk'))
+    await emit('UserAcceptedAQuery', 'milk')
+    await waitForDebounce()
+    await emitSearchBoxEvent('UserFocusedSearchBox', 'milk')
 
-    expect(getQuery()).toBe('mil')
+    expect(getQuery()).toBe('milk')
     expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+    expect(adapter.querySuggestions).toHaveBeenCalledWith(
+      expect.objectContaining({ query: 'milk' }),
+    )
   })
 })
