@@ -144,9 +144,6 @@ export default defineComponent({
         const slotName = toKebabCase(item.modelName)
         let cssClass = `x-base-grid__${slotName}`
         if (isFullWidthGridItem(item)) {
-          if (item.modelName === 'VendorBanner') {
-            cssClass += ` x-base-grid__${slotName}--row`
-          }
           cssClass += ' x-base-grid__item--full-width'
         }
         return {
