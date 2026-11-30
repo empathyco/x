@@ -3,12 +3,12 @@ import type { Ref } from 'vue'
 import type { FeatureLocation } from '../../../types/origin'
 import type { ListItem } from '../../../utils/types'
 import { computed, defineComponent, h, inject, isRef, provide, ref } from 'vue'
+import { getGridIndexForRow } from '../../../components/base-grid.utils'
 import { LIST_ITEMS_KEY } from '../../../components/decorators/injection.consts'
 import ItemsList from '../../../components/items-list.vue'
 import { use$x } from '../../../composables/use-$x'
 import { useState } from '../../../composables/use-state'
 import { AnimationProp } from '../../../types/animation-prop'
-import { getIndexForRow } from '../utils'
 import { vendorXModule } from '../x-module'
 
 /**
@@ -88,7 +88,9 @@ export default defineComponent({
       }
       const items = [...injectedListItems.value]
       for (const item of stateItems.value) {
-        let index = getIndexForRow(items, item.row, columnsNumber.value)
+        let index = getGridIndexForRow(items, item.row, columnsNumber.value, [
+          'VendorRelatedPromptsGroup',
+        ])
         if (index === -1) {
           if (!areAllPagesLoaded.value) {
             break
