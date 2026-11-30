@@ -74,8 +74,8 @@ The query suggestions are requested while the user types in the search box. When
 a query (for example by clicking a suggestion or pressing Enter), they are not requested
 immediately, as the empathize is usually closed at that point. Instead, they are requested for the
 search box query the next time the user focuses or clicks the search box, as the search box sends
-its query in the `query` metadata of those events. The same happens if the search box loses the focus while the user is
-typing.
+its query in the `query` metadata of those events. The same happens if the user selects a suggestion
+or the search box loses the focus while the user is typing.
 
 ## See it in action
 

@@ -3,7 +3,10 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { Store } from 'vuex'
-import { getQuerySuggestionsStub } from '../../../__stubs__/query-suggestions-stubs.factory'
+import {
+  createQuerySuggestion,
+  getQuerySuggestionsStub,
+} from '../../../__stubs__/query-suggestions-stubs.factory'
 import { getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
 import { XPlugin } from '../../../plugins/x-plugin'
 import { querySuggestionsXModule } from '../x-module'
@@ -132,19 +135,30 @@ describe('testing query suggestions wiring', () => {
     expect(adapter.querySuggestions).toHaveBeenCalledWith(expect.objectContaining({ query: 'mil' }))
   })
 
-  it.each(['UserAcceptedAQuery', 'UserBlurredSearchBox'] as const)(
-    'cancels the pending typed query on `%s`',
-    async event => {
-      const { adapter, getQuery, emit } = render()
+  it('still requests the typed query when the search box accepts it while typing', async () => {
+    const { adapter, getQuery, emit } = render()
 
-      await emit('UserIsTypingAQuery', 'mil')
-      await emit(event, event === 'UserAcceptedAQuery' ? 'milk' : undefined)
-      await waitForDebounce()
+    await emit('UserIsTypingAQuery', 'mil')
+    await emit('UserAcceptedAQuery', 'mil')
+    await waitForDebounce()
 
-      expect(getQuery()).toBe('')
-      expect(adapter.querySuggestions).not.toHaveBeenCalled()
-    },
-  )
+    expect(getQuery()).toBe('mil')
+    expect(adapter.querySuggestions).toHaveBeenCalledTimes(1)
+  })
+
+  it.each([
+    ['UserSelectedASuggestion', createQuerySuggestion('milk')],
+    ['UserBlurredSearchBox', undefined],
+  ] as const)('cancels the pending typed query on `%s`', async (event, payload) => {
+    const { adapter, getQuery, emit } = render()
+
+    await emit('UserIsTypingAQuery', 'mil')
+    await emit(event, payload)
+    await waitForDebounce()
+
+    expect(getQuery()).toBe('')
+    expect(adapter.querySuggestions).not.toHaveBeenCalled()
+  })
 
   it('requests the suggestions for the typed query when the search box is focused after a blur', async () => {
     const { adapter, getQuery, emit, emitSearchBoxEvent } = render()
