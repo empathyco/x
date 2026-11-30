@@ -3,6 +3,40 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [15.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@15.0.0) (2026-11-30)
+
+### ⚠ BREAKING CHANGES
+
+* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
+
+* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
+
+* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
+
+* fix(vendor): address review of vendor related prompts (ENG-2681)
+
+- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
+- Skip and warn about groups whose id is already used in the grid.
+- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
+- Add tests for the resets, the location, the full-width class and the list edge cases.
+
+* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
+* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
+
+ENG-2693
+
+Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
+
+### Features
+
+* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
+* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
+
+### Bug Fixes
+
+* **search:** support Escape key and focus management in search modals (#2216)
+
+
 ## [14.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@14.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
