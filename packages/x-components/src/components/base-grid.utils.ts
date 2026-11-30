@@ -34,14 +34,22 @@ export function isFullWidthGridItem(item: ListItem): boolean {
  * Returns the index of the list where a full-width item has to be inserted to start the given
  * `BaseGrid` row.
  *
- * @remarks Regular items take one cell of the grid, and full-width items take a whole row,
- * closing the previous row if it was not complete. The items whose model name is in
- * `ignoredModelNames` are not counted, so the rows refer to the grid without them, and the
- * returned index is always after the ignored items already placed at the start of that row, so
- * they keep their order.
+ * @remarks It simulates how the browser places the items in the `BaseGrid`, which uses
+ * `grid-auto-flow: dense`:
+ * - A regular item takes the first free cell, looking from the top of the grid. So, if a
+ * full-width item leaves an incomplete row, the following regular items backfill it.
+ * - A full-width item takes the first empty row, which is the one after the last occupied row.
+ *
+ * The returned index is the one of the first item that would be placed in the given row or after
+ * it, so the inserted item is painted at the start of that row, with all the previous rows
+ * complete.
+ *
+ * The items whose model name is in `ignoredModelNames` are not placed, so the rows refer to the
+ * grid without them. The returned index is always after the ignored items already inserted at
+ * that point, so they keep their order.
  *
  * @param items - The list items rendered in the grid.
- * @param row - The 1-based grid row to insert the item at.
+ * @param row - The 1-based grid row to insert the item at. Values lower than 1 are treated as 1.
  * @param columns - The number of columns of the grid.
  * @param ignoredModelNames - Model names of the items that are not counted to compute the rows.
  * @returns The index to insert the item at, or `-1` if the row is beyond the given items.
@@ -55,8 +63,12 @@ export function getGridIndexForRow(
   ignoredModelNames: readonly string[] = [],
 ): number {
   const targetRow = Math.max(row, 1)
-  let currentRow = 1
-  let cells = 0
+  /** Number of occupied cells of each row, indexed by its 1-based row number. */
+  const occupiedCells: number[] = []
+  /** The first row that has free cells, where the next regular item is placed. */
+  let firstRowWithFreeCells = 1
+  /** The last row with any occupied cell, so full-width items go to the next one. */
+  let lastOccupiedRow = 0
 
   for (let index = 0; index < items.length; index++) {
     const item = items[index]
@@ -64,23 +76,16 @@ export function getGridIndexForRow(
       continue
     }
     const isFullWidth = isFullWidthGridItem(item)
-    if (isFullWidth && cells > 0) {
-      currentRow++
-      cells = 0
-    }
-    if (cells === 0 && currentRow >= targetRow) {
+    const itemRow = isFullWidth ? lastOccupiedRow + 1 : firstRowWithFreeCells
+    if (itemRow >= targetRow) {
       return index
     }
-    if (isFullWidth) {
-      currentRow++
-    } else if (++cells === columns) {
-      currentRow++
-      cells = 0
+    occupiedCells[itemRow] = isFullWidth ? columns : (occupiedCells[itemRow] ?? 0) + 1
+    lastOccupiedRow = Math.max(lastOccupiedRow, itemRow)
+    while ((occupiedCells[firstRowWithFreeCells] ?? 0) >= columns) {
+      firstRowWithFreeCells++
     }
   }
 
-  if (cells > 0) {
-    currentRow++
-  }
-  return currentRow < targetRow ? -1 : items.length
+  return lastOccupiedRow + 1 >= targetRow ? items.length : -1
 }
