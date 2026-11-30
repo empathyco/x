@@ -6,8 +6,9 @@
  *
  * - `without-pinia`: the host does not declare `pinia`. The package must still be resolved, as it
  *   is a dependency of x-components, and the plugin must create its own instance.
- * - `with-pinia`: the host has its own Pinia installed in the app. There must be a single copy of
- *   `pinia`, the plugin must reuse the instance of the host, and must not install it again.
+ * - `with-pinia-<version>`: the host has its own Pinia installed in the app, once per major of the
+ *   supported range. There must be a single copy of `pinia`, the plugin must reuse the instance of
+ *   the host, and must not install it again.
  *
  * Besides running the app, it type checks a file that imports the public types of the package with
  * `skipLibCheck: false`, so type imports that do not resolve in the host are detected.
@@ -233,7 +234,24 @@ function typeCheck(hostDir) {
   }
 }
 
-async function checkHost({ name, withPinia, xComponentsTarball, isBaseline = false }) {
+/**
+ * The oldest version of each major of the `pinia` range supported by x-components. I.e. `^3.0.4 ||
+ * ^4.0.0` gives `3.0.4` and `4.0.0`.
+ *
+ * @returns {string[]}
+ */
+function supportedPiniaVersions() {
+  const range = readJson(join(xComponentsDir, 'package.json')).peerDependencies.pinia
+  return range.split('||').map(alternative => alternative.trim().replace(/^[\^~]/, ''))
+}
+
+async function checkHost({
+  name,
+  withPinia,
+  piniaVersion,
+  xComponentsTarball,
+  isBaseline = false,
+}) {
   const label = `host ${name}`
   const hostDir = mkdtempSync(join(tmpdir(), `x-smoke-${name}-`))
   hostDirs.add(hostDir)
@@ -253,7 +271,7 @@ async function checkHost({ name, withPinia, xComponentsTarball, isBaseline = fal
     ...Object.fromEntries(Object.entries(tarballs).map(([key, path]) => [key, `file:${path}`])),
     vue: dev.vue,
     vuex: dev.vuex,
-    ...(withPinia ? { pinia: xComponentsPackage.peerDependencies.pinia } : {}),
+    ...(withPinia ? { pinia: piniaVersion } : {}),
   }
   writeFileSync(
     join(hostDir, 'package.json'),
@@ -361,11 +379,11 @@ if (process.env.SMOKE_PACKED_NO_BUILD) {
 if (!currentTarball(xComponentsDir)) {
   fail('@empathyco/x-components: no tarball found — did the build/pack step run?')
 } else {
-  for (const host of [
-    { name: 'without-pinia', withPinia: false },
-    { name: 'with-pinia', withPinia: true },
-  ]) {
-    await checkHost(host)
+  await checkHost({ name: 'without-pinia', withPinia: false })
+  // One host per major of the supported range of `pinia`, with the oldest version of each major, so
+  // the host and x-components must share a single copy of it.
+  for (const piniaVersion of supportedPiniaVersions()) {
+    await checkHost({ name: `with-pinia-${piniaVersion}`, withPinia: true, piniaVersion })
   }
   // Optional: a tarball built from the base branch, to check that a host without Pinia modules
   // does not get bigger.
