@@ -73,9 +73,14 @@ export interface VendorRelatedPrompt
  * @public
  */
 export interface VendorRelatedPromptsGroup extends NamedModel<'VendorRelatedPromptsGroup'> {
-  /** The unique id of the group. */
+  /** The id of the group. It must be unique among all the items of the grid. */
   id: string
-  /** The grid row (1-based) where the group is inserted. */
+  /**
+   * The grid row (1-based) that the group starts. The rows are counted without the other vendor
+   * related prompts groups, so each group placed before pushes this one a row down (e.g. two
+   * groups with `row: 2` are rendered in the rows 2 and 3, and a group with `row: 4` after them
+   * in the row 6).
+   */
   row: number
   /** An optional title for the group (e.g. a sponsored label). */
   title?: string

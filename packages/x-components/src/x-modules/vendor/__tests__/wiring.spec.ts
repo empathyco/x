@@ -84,14 +84,27 @@ describe('testing vendor module wiring for related prompts', () => {
     ])
   })
 
-  it('resets the vendor related prompts groups when the user accepts a new query', async () => {
-    const { store } = render()
-    await XPlugin.bus.emit('VendorRelatedPromptsChanged', [createGroupInput('1')])
+  it.each([
+    ['the user accepts a new query', 'UserAcceptedAQuery', 'yogurt'],
+    ['the user clears the query', 'UserClearedQuery', ''],
+    ['the user browses to a category', 'UserBrowsedToCategory', 'dairy'],
+    [
+      'the selected related tags change',
+      'SelectedRelatedTagsChanged',
+      [{ modelName: 'RelatedTag', query: 'yogurt greek', tag: 'greek', selected: true }],
+    ],
+  ] as const)(
+    'resets the vendor related prompts groups when %s',
+    async (_description, event, payload) => {
+      const { store } = render()
+      await XPlugin.bus.emit('VendorRelatedPromptsChanged', [createGroupInput('1')])
+      expect(store.state.x.vendor.relatedPromptsGroups).toHaveLength(1)
 
-    await XPlugin.bus.emit('UserAcceptedAQuery', 'yogurt')
+      await XPlugin.bus.emit(event, payload as any)
 
-    expect(store.state.x.vendor.relatedPromptsGroups).toEqual([])
-  })
+      expect(store.state.x.vendor.relatedPromptsGroups).toEqual([])
+    },
+  )
 
   it('calls the vendor tagging urls when a related prompt is mounted, viewed and clicked', async () => {
     render()

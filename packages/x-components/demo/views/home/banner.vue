@@ -27,12 +27,13 @@ const isVendorBanner = computed(() => props.banner.modelName === 'VendorBanner')
 
 if (isVendorBanner.value) {
   onMounted(() => {
-    emit('VendorBannerMounted', props.banner as VendorBanner)
+    emit('VendorBannerMounted', props.banner as VendorBanner, { replaceable: false })
   })
   const bannerRef = useTemplateRef('banner')
   const isVisible = useElementVisibility(bannerRef, { once: true })
   watch(isVisible, async visible => {
-    visible && (await emit('UserViewedAVendorBanner', props.banner as VendorBanner))
+    visible &&
+      (await emit('UserViewedAVendorBanner', props.banner as VendorBanner, { replaceable: false }))
   })
 }
 </script>

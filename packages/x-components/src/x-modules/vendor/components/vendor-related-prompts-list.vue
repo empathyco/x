@@ -43,13 +43,11 @@ export default defineComponent({
     /** The vendor related prompts groups to render from the vendor state. */
     const relatedPromptsGroups = useState('vendor').relatedPromptsGroups
 
-    /** The vendor related prompts groups sorted by their row. */
-    const stateItems = computed(() =>
-      [...relatedPromptsGroups.value].sort((groupA, groupB) => groupA.row - groupB.row),
-    )
-
-    /** The injected location, used to listen only to the columns of the grid in this location. */
-    const injectedLocation = inject<Ref<FeatureLocation> | FeatureLocation>('location')
+    /**
+     * The injected location, used to listen only to the columns of the grid in this location.
+     * It defaults to `'none'`, the location the `BaseGrid` emits with when there is no provider.
+     */
+    const injectedLocation = inject<Ref<FeatureLocation> | FeatureLocation>('location', 'none')
     const location = isRef(injectedLocation) ? injectedLocation.value : injectedLocation
 
     /** Number of columns rendered by the grid. */
@@ -63,6 +61,35 @@ export default defineComponent({
 
     /** It injects {@link ListItem} provided by an ancestor as injectedListItems. */
     const injectedListItems = inject<Ref<ListItem[]>>(LIST_ITEMS_KEY as string)
+
+    /** The ids of the groups that have already been warned as duplicated, to warn only once. */
+    const warnedDuplicatedIds = new Set<string>()
+
+    /**
+     * The vendor related prompts groups sorted by their row, without the ones whose id is already
+     * used by an injected list item or by a previous group.
+     *
+     * @remarks The grid uses the ids as keys, so a repeated id would break the rendering. The
+     * discarded groups are warned in the console.
+     */
+    const stateItems = computed(() => {
+      const usedIds = new Set((injectedListItems?.value ?? []).map(({ id }) => id))
+      return [...relatedPromptsGroups.value]
+        .sort((groupA, groupB) => groupA.row - groupB.row)
+        .filter(group => {
+          if (usedIds.has(group.id)) {
+            if (!warnedDuplicatedIds.has(group.id)) {
+              warnedDuplicatedIds.add(group.id)
+              console.warn(
+                `VendorRelatedPromptsList: the group with id "${group.id}" is not rendered because its id is already used by another item of the grid.`,
+              )
+            }
+            return false
+          }
+          usedIds.add(group.id)
+          return true
+        })
+    })
 
     /**
      * Indicates if all the results have been loaded, to know if the groups can be inserted in rows
@@ -128,10 +155,21 @@ the `VendorRelatedPromptsChanged` event, and the component that renders each pro
 `VendorRelatedPromptMounted`, `UserViewedAVendorRelatedPrompt` and
 `UserClickedAVendorRelatedPrompt` so the vendor tagging URLs are called.
 
+Several prompts are mounted and viewed at the same time, so these events should be emitted with
+the `{ replaceable: false }` metadata. Otherwise, the bus replaces the pending events with the same
+name and only the tagging of the last prompt is sent:
+
+```js
+const { emit } = useXBus()
+onMounted(() => emit('VendorRelatedPromptMounted', relatedPrompt, { replaceable: false }))
+```
+
 ## See it in action
 
 The x consumer emits the vendor related prompts groups, each one with the grid row (1-based) where
-it has to be inserted. They are reset every time the vendor query changes, so the consumer should
+it has to be inserted. The rows are counted without the vendor related prompts groups, so each
+group pushes the following ones one row down. The `id` of each group must be unique among all the
+items of the grid: a group whose id is already used is not rendered and a warning is logged. They are reset every time the vendor query changes, so the consumer should
 listen to the `VendorQueryChanged` event to provide them again.
 
 ```js
