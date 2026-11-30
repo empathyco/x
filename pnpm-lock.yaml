@@ -27,7 +27,7 @@ importers:
   packages/x-adapter:
     dependencies:
       '@empathyco/x-utils':
-        specifier: 1.15.0
+        specifier: 1.16.0
         version: link:../x-utils
     devDependencies:
       '@vitest/coverage-v8':
@@ -49,13 +49,13 @@ importers:
   packages/x-adapter-platform:
     dependencies:
       '@empathyco/x-adapter':
-        specifier: 13.0.0
+        specifier: 14.0.0
         version: link:../x-adapter
       '@empathyco/x-types':
-        specifier: 11.14.0
+        specifier: 11.15.0
         version: link:../x-types
       '@empathyco/x-utils':
-        specifier: 1.15.0
+        specifier: 1.16.0
         version: link:../x-utils
     devDependencies:
       '@microsoft/api-documenter':
@@ -104,16 +104,16 @@ importers:
   packages/x-components:
     dependencies:
       '@empathyco/x-adapter':
-        specifier: 13.0.0
+        specifier: 14.0.0
         version: link:../x-adapter
       '@empathyco/x-adapter-platform':
-        specifier: 7.0.0
+        specifier: 8.0.0
         version: link:../x-adapter-platform
       '@empathyco/x-types':
-        specifier: 11.14.0
+        specifier: 11.15.0
         version: link:../x-types
       '@empathyco/x-utils':
-        specifier: 1.15.0
+        specifier: 1.16.0
         version: link:../x-utils
       '@vue/devtools-api':
         specifier: ~6.6.4
@@ -147,7 +147,7 @@ importers:
         specifier: 8.0.7
         version: 8.0.7(@babel/core@7.29.0)
       '@empathyco/x-design-system':
-        specifier: 1.16.0
+        specifier: 1.17.0
         version: link:../x-design-system
       '@microsoft/api-documenter':
         specifier: 7.30.21
@@ -275,10 +275,10 @@ importers:
   packages/x-types:
     dependencies:
       '@empathyco/x-adapter':
-        specifier: 13.0.0
+        specifier: 14.0.0
         version: link:../x-adapter
       '@empathyco/x-utils':
-        specifier: 1.15.0
+        specifier: 1.16.0
         version: link:../x-utils
     devDependencies:
       '@microsoft/api-documenter':
