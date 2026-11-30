@@ -53,8 +53,8 @@
     "@empathyco/x-utils": "1.12.0"
   },
   "devDependencies": {
-    "@microsoft/api-documenter": "7.30.20",
-    "@microsoft/api-extractor": "7.60.1",
+    "@microsoft/api-documenter": "7.30.21",
+    "@microsoft/api-extractor": "7.60.2",
     "@vitest/coverage-v8": "4.1.12",
     "jsdom": "30.1.3",
     "typescript": "5.9.3",
