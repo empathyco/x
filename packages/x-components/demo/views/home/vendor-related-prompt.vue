@@ -1,5 +1,4 @@
 <template>
-  <!-- `RelatedPrompt` is typed with the base model, so the vendor related prompt is cast to it. -->
   <RelatedPrompt
     ref="relatedPromptRef"
     :related-prompt="relatedPrompt as unknown as RelatedPromptModel"
@@ -26,7 +25,6 @@ const props = defineProps({
 
 const { emit } = useXBus()
 
-// Several prompts are mounted and viewed at the same time, so the events can't be replaceable.
 onMounted(() => {
   void emit('VendorRelatedPromptMounted', props.relatedPrompt, { replaceable: false })
 })
