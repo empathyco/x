@@ -1,4 +1,5 @@
 import type {
+  AiChatFollowupsResponse,
   AiSuggestionsSearchResponse,
   BrowseResponse,
   ExperienceControlsResponse,
@@ -57,6 +58,8 @@ interface MockedAdapterFeatures {
   aiSuggestionsSearch: AiSuggestionsSearchResponse
   facets: FacetsResponse
   browse: BrowseResponse
+  aiChat: Response
+  aiChatFollowups: AiChatFollowupsResponse
 }
 
 /**
@@ -177,6 +180,8 @@ export function getMockedAdapter(
     aiSuggestionsSearch: getMockedAdapterFunction(responseFeatures?.aiSuggestionsSearch!),
     facets: getMockedAdapterFunction(responseFeatures?.facets!),
     browse: getMockedAdapterFunction(responseFeatures?.browse!),
+    aiChat: getMockedAdapterFunction(responseFeatures?.aiChat!),
+    aiChatFollowups: getMockedAdapterFunction(responseFeatures?.aiChatFollowups!),
     /* eslint-enable ts/no-non-null-asserted-optional-chain */
   }
 }

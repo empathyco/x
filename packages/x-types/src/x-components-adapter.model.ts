@@ -1,5 +1,7 @@
 import type { EndpointAdapter } from '@empathyco/x-adapter'
 import type {
+  AiChatFollowupsRequest,
+  AiChatRequest,
   AiSuggestionsRequest,
   AiSuggestionsSearchRequest,
   BrowseRequest,
@@ -17,6 +19,7 @@ import type {
   TaggingRequest,
 } from './request'
 import type {
+  AiChatFollowupsResponse,
   AiSuggestionsSearchResponse,
   BrowseResponse,
   ExperienceControlsResponse,
@@ -52,4 +55,14 @@ export interface XComponentsAdapter {
   aiSuggestions: EndpointAdapter<AiSuggestionsRequest, Response>
   facets: EndpointAdapter<FacetsRequest, FacetsResponse>
   browse: EndpointAdapter<BrowseRequest, BrowseResponse>
+  /**
+   * Streaming conversation with the AI chat agent. Optional so the custom adapters keep
+   * compiling.
+   */
+  aiChat?: EndpointAdapter<AiChatRequest, Response>
+  /**
+   * Follow-up questions of an AI chat conversation. Optional so the custom adapters keep
+   * compiling.
+   */
+  aiChatFollowups?: EndpointAdapter<AiChatFollowupsRequest, AiChatFollowupsResponse>
 }

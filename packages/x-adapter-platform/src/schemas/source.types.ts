@@ -54,6 +54,8 @@ export interface PlatformResultSource extends PlatformSource {
     browseProduct?: string
     browseCheckout?: string
     displayBrowseProduct?: string
+    promptClick?: string
+    promptAdd2Cart?: string
   }
 }
 

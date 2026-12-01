@@ -1,5 +1,8 @@
 import type { ExtendableEndpointAdapter } from '@empathyco/x-adapter'
 import type {
+  AiChatFollowupsRequest,
+  AiChatFollowupsResponse,
+  AiChatRequest,
   AiSuggestionsRequest,
   AiSuggestionsSearchRequest,
   AiSuggestionsSearchResponse,
@@ -52,4 +55,6 @@ export interface PlatformAdapter extends XComponentsAdapter {
     AiSuggestionsSearchResponse
   >
   aiSuggestions: ExtendableEndpointAdapter<AiSuggestionsRequest, Response>
+  aiChat: ExtendableEndpointAdapter<AiChatRequest, Response>
+  aiChatFollowups: ExtendableEndpointAdapter<AiChatFollowupsRequest, AiChatFollowupsResponse>
 }

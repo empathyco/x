@@ -1,3 +1,5 @@
+export * from './chat-followups.model'
+export * from './chat.model'
 export * from './questions.model'
 export * from './suggestions-search.model'
 export * from './suggestions.model'
