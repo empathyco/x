@@ -26,7 +26,7 @@ export const relatedPromptsXStoreModule: RelatedPromptsXStoreModule = {
     params: {},
     relatedTags: [],
     config: {
-      requestOnlyWhenVisible: true,
+      requestOnlyWhenVisible: false,
     },
     isVisible: false,
     lastRequest: null,
