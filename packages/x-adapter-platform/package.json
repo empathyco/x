@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-adapter-platform",
-  "version": "10.0.0",
+  "version": "11.0.0",
   "description": "A search client for the Empathy Platform API",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -48,9 +48,9 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
-    "@empathyco/x-adapter": "16.0.0",
-    "@empathyco/x-types": "11.17.0",
-    "@empathyco/x-utils": "1.18.0"
+    "@empathyco/x-adapter": "17.0.0",
+    "@empathyco/x-types": "11.18.0",
+    "@empathyco/x-utils": "1.19.0"
   },
   "devDependencies": {
     "@microsoft/api-documenter": "7.30.21",

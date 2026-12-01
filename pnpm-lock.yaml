@@ -27,7 +27,7 @@ importers:
   packages/x-adapter:
     dependencies:
       '@empathyco/x-utils':
-        specifier: 1.18.0
+        specifier: 1.19.0
         version: link:../x-utils
     devDependencies:
       '@vitest/coverage-v8':
@@ -49,13 +49,13 @@ importers:
   packages/x-adapter-platform:
     dependencies:
       '@empathyco/x-adapter':
-        specifier: 16.0.0
+        specifier: 17.0.0
         version: link:../x-adapter
       '@empathyco/x-types':
-        specifier: 11.17.0
+        specifier: 11.18.0
         version: link:../x-types
       '@empathyco/x-utils':
-        specifier: 1.18.0
+        specifier: 1.19.0
         version: link:../x-utils
     devDependencies:
       '@microsoft/api-documenter':
@@ -107,16 +107,16 @@ importers:
         specifier: 1.0.5
         version: 1.0.5(zod@4.6.7)
       '@empathyco/x-adapter':
-        specifier: 16.0.0
+        specifier: 17.0.0
         version: link:../x-adapter
       '@empathyco/x-adapter-platform':
-        specifier: 10.0.0
+        specifier: 11.0.0
         version: link:../x-adapter-platform
       '@empathyco/x-types':
-        specifier: 11.17.0
+        specifier: 11.18.0
         version: link:../x-types
       '@empathyco/x-utils':
-        specifier: 1.18.0
+        specifier: 1.19.0
         version: link:../x-utils
       '@vue/devtools-api':
         specifier: ~6.6.4
@@ -153,7 +153,7 @@ importers:
         specifier: 8.0.7
         version: 8.0.7(@babel/core@7.29.0)
       '@empathyco/x-design-system':
-        specifier: 1.19.0
+        specifier: 1.20.0
         version: link:../x-design-system
       '@microsoft/api-documenter':
         specifier: 7.30.21
@@ -281,10 +281,10 @@ importers:
   packages/x-types:
     dependencies:
       '@empathyco/x-adapter':
-        specifier: 16.0.0
+        specifier: 17.0.0
         version: link:../x-adapter
       '@empathyco/x-utils':
-        specifier: 1.18.0
+        specifier: 1.19.0
         version: link:../x-utils
     devDependencies:
       '@microsoft/api-documenter':

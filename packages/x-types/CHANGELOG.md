@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.18.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.18.0) (2026-12-01)
+
+### Features
+
+* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
+## 16.0.0 (2026-11-30)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
 ## [11.17.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.17.0) (2026-12-01)
 
 ### Features
