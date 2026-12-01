@@ -73,6 +73,7 @@
     }
   },
   "dependencies": {
+    "@ag-ui/client": "1.0.5",
     "@empathyco/x-adapter": "16.0.0",
     "@empathyco/x-adapter-platform": "10.0.0",
     "@empathyco/x-types": "11.17.0",
@@ -85,7 +86,8 @@
     "rxjs": "~7.8.2",
     "tslib": "~2.9.1",
     "vue-global-events": "~3.0.1",
-    "vue-tsc": "~3.3.14"
+    "vue-tsc": "~3.3.14",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@babel/preset-env": "8.0.7",
