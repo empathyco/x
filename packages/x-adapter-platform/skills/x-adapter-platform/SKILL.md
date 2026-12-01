@@ -4,7 +4,7 @@ description: 'Preconfigured Empathy Platform API adapter (@empathyco/x-adapter-p
 ---
 
 <!-- skills-check packages: @empathyco/x-adapter-platform, @empathyco/x-adapter, @empathyco/x-types -->
-<!-- skills-check ignore: XInstaller, aiSuggestions, Response, extraParams, safeParse -->
+<!-- skills-check ignore: XInstaller, aiSuggestions, Response, extraParams, safeParse, aiChat, aiChatFollowups, threadId, runId, forwardedProps, conversationId, promptClick, promptAdd2Cart -->
 
 # @empathyco/x-adapter-platform
 
@@ -21,6 +21,20 @@ experienceControls, aiSuggestions, aiSuggestionsSearch and tagging.
 - `aiSuggestions` returns the raw streaming `Response` (server-sent events), not mapped data.
 - Endpoint URLs are built from the request `extraParams`: `instance` (all endpoints) and `env`
   (for example `env: 'test'` points search to the internal test host).
+
+## AI chat (in development)
+
+The `ai-chat` x-module that will use this does not exist yet, so it may change.
+
+- `aiChat` sends an AG-UI run input (`threadId`, `runId`, `messages`, `forwardedProps`, `state`)
+  and returns the raw streaming `Response`, also when it is not ok. A new request aborts the
+  previous one with the same `id`.
+- `aiChatFollowups` sends a `conversationId` and returns the `followups` (`label`, `prompt`)
+  without the ones that ask for documents. Request and response errors, aborts included, resolve to
+  an empty list.
+- Both need `extraParams.instance`; any `env` points to the staging agent.
+- `aiChatResultSchema` maps a product with `resultSchema`, overrides included, but its tagging only
+  has `promptClick` and `promptAdd2Cart`.
 
 ## Customizing the mapping
 

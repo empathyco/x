@@ -1,5 +1,6 @@
 import type { Result, TaggingRequest } from '@empathyco/x-types'
-import type { PlatformResultSource } from '../source.types'
+import type { MockInstance } from 'vitest'
+import type { PlatformResultSource } from '../../../source.types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const sourceWithoutTagging: PlatformResultSource = {
@@ -34,21 +35,22 @@ const mappedPromptTagging = {
 /** Imports fresh schemas, so the overrides of a test do not leak into the others. */
 async function importSchemas() {
   vi.resetModules()
-  const { aiChatResultSchema } = await import('../models/ai/chat-result.schema')
-  const { resultSchema } = await import('../models/result.schema')
+  const { aiChatResultSchema } = await import('../chat-result.schema')
+  const { resultSchema } = await import('../../result.schema')
   return { aiChatResultSchema, resultSchema }
 }
 
 describe('aiChatResultSchema', () => {
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+  let warn: MockInstance<typeof console.warn>
   let schemas: Awaited<ReturnType<typeof importSchemas>>
 
   beforeEach(async () => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     schemas = await importSchemas()
   })
 
   afterEach(() => {
-    warn.mockClear()
+    warn.mockRestore()
   })
 
   it.each([

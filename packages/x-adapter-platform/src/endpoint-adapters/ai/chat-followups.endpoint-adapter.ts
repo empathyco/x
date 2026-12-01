@@ -21,8 +21,13 @@ const optionalResponseHttpClient: HttpClient = async (endpoint, options) =>
 /**
  * Default adapter for the AI chat follow-ups endpoint.
  *
- * @remarks Any error of the request, including its cancellation by a newer one, resolves to an
- * empty list of follow-ups. Extending the `httpClient` replaces this behaviour.
+ * @remarks Any error of the request resolves to an empty list of follow-ups. Extending the
+ * `httpClient` replaces this behaviour.
+ *
+ * A new request aborts the previous one with the same `id`, which is global. The aborted one also
+ * resolves to `{ followups: [] }`, which cannot be told apart from a conversation without
+ * suggestions, so callers must discard the responses of a conversation that is no longer the current
+ * one.
  * @public
  */
 export const aiChatFollowupsEndpointAdapter = endpointAdapterFactory<

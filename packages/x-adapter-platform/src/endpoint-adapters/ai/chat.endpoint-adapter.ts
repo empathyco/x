@@ -7,8 +7,12 @@ import { getAiChatServiceUrl } from '../utils'
  * Default adapter for the AI chat agent endpoint.
  *
  * @remarks It resolves the raw streaming `Response` of the agent whatever its status is, so the
- * caller has to check it. A new request aborts the previous one. Extending the
- * `defaultRequestOptions` replaces all of them.
+ * caller has to check it. Extending the `defaultRequestOptions` replaces all of them.
+ *
+ * Requests are cancelled by their `id`, which is global: a new request aborts the previous one with
+ * the same `id`, also while its stream is being read, so two chats in the same page abort each
+ * other unless each one passes its own `id` in the request options. To stop a stream without making
+ * another request, cancel the reader of `response.body`.
  * @public
  */
 export const aiChatEndpointAdapter = endpointAdapterFactory<AiChatRequest, Response>({

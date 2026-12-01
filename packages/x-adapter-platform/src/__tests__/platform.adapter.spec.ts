@@ -984,6 +984,47 @@ describe('platformAdapter tests', () => {
       expect(fetchMock.mock.calls[1][1].signal?.aborted).toBe(false)
     })
 
+    it('should reject the network errors of the ai chat endpoint', async () => {
+      const error = new TypeError('Failed to fetch')
+      window.fetch = vi.fn(async () => Promise.reject(error)) as any
+
+      await expect(platformAdapter.aiChat(chatRequest)).rejects.toBe(error)
+    })
+
+    it('should not abort the ai chat requests with their own id', async () => {
+      const fetchMock = mockFetch({})
+
+      const first = platformAdapter.aiChat(chatRequest, { id: 'chat-1' })
+      const second = platformAdapter.aiChat(chatRequest, { id: 'chat-2' })
+
+      await expect(first).resolves.toBeDefined()
+      await expect(second).resolves.toBeDefined()
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(false)
+      expect(fetchMock).toHaveBeenNthCalledWith(1, `${serviceUrl}/agui`, chatInit)
+    })
+
+    it('should abort the previous ai chat request with the same custom id', async () => {
+      mockFetch({})
+
+      const first = platformAdapter.aiChat(chatRequest, { id: 'chat-1' })
+      const second = platformAdapter.aiChat(chatRequest, { id: 'chat-1' })
+
+      await expect(first).rejects.toThrow('Aborted')
+      await expect(second).resolves.toBeDefined()
+    })
+
+    it('should neither abort nor be aborted when the ai chat request is not cancelable', async () => {
+      const fetchMock = mockFetch({})
+
+      const first = platformAdapter.aiChat(chatRequest)
+      const notCancelable = platformAdapter.aiChat(chatRequest, { cancelable: false })
+
+      await expect(first).resolves.toBeDefined()
+      await expect(notCancelable).resolves.toBeDefined()
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(false)
+      expect(fetchMock.mock.calls[1][1]).not.toHaveProperty('signal')
+    })
+
     it.each(environments)(
       'should call the ai chat follow-ups endpoint of the environment "$env"',
       async ({ env, url }) => {
