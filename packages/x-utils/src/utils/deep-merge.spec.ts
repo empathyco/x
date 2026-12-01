@@ -181,6 +181,28 @@ describe('deep-merge.ts', () => {
     expect(target).toEqual({ a: { a1: 'h1' } })
   })
 
+  it('keeps the instances of classes by reference', () => {
+    const controller = new AbortController()
+    const date = new Date(0)
+    const target = deepMerge(
+      {},
+      { properties: { method: 'POST', headers: { a: '1' } } },
+      { properties: { signal: controller.signal, headers: { b: '2' } }, date },
+    )
+
+    expect(target.properties.signal).toBe(controller.signal)
+    expect(target.properties.headers).toEqual({ a: '1', b: '2' })
+    expect(target.date).toBe(date)
+  })
+
+  it('deep merges the objects without prototype', () => {
+    const source = Object.assign(Object.create(null), { a: { b: 1 } })
+    const target = deepMerge({ a: { c: 2 } }, source)
+
+    expect(target).toEqual({ a: { b: 1, c: 2 } })
+    expect(target.a).not.toBe(source.a)
+  })
+
   describe('deep-merge Prototype Pollution', () => {
     it('prevents prototype pollution with __proto__ key', () => {
       const malicious = JSON.parse('{"__proto__":{"role":"admin"}}')
@@ -202,6 +224,13 @@ describe('deep-merge.ts', () => {
       deepMerge({}, malicious)
 
       expect(({} as any).role).toBeUndefined()
+    })
+
+    it('does not assign instances of classes to unsafe keys', () => {
+      const target = {}
+      deepMerge(target, Object.fromEntries([['__proto__', new Date(0)]]))
+
+      expect(Object.getPrototypeOf(target)).toBe(Object.prototype)
     })
 
     it('prevents prototype pollution with prototype key', () => {

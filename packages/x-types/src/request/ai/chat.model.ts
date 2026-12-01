@@ -1,4 +1,4 @@
-import type { AiChatMessage } from '../../ai/chat-message.model'
+import type { RunAgentInput } from '@ag-ui/core'
 import type { ExtraParamsRequest } from '../request.model'
 
 /**
@@ -16,19 +16,18 @@ export interface AiChatForwardedProps {
 }
 
 /**
- * Request for the AI chat agent endpoint. It is the run input of the AG-UI protocol.
+ * Request for the AI chat agent endpoint. It is the AG-UI run input (`RunAgentInput`), as the
+ * official AG-UI client builds it, plus the `extraParams` used to build the URL.
  *
+ * @remarks `tools` and `context` are optional, so the request can be created without the client.
  * @public
  */
-export interface AiChatRequest extends ExtraParamsRequest {
-  /** Identifier of the conversation. */
-  threadId: string
-  /** Identifier of this run of the agent. */
-  runId: string
-  /** Messages of the conversation, including the new one. */
-  messages: AiChatMessage[]
+export interface AiChatRequest
+  extends Omit<RunAgentInput, 'tools' | 'context' | 'forwardedProps'>, ExtraParamsRequest {
+  /** Tools available to the agent. */
+  tools?: RunAgentInput['tools']
+  /** Context of the run. */
+  context?: RunAgentInput['context']
   /** Additional properties forwarded to the agent. */
   forwardedProps?: AiChatForwardedProps
-  /** State of the agent. */
-  state?: unknown
 }

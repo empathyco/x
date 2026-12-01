@@ -1,0 +1,189 @@
+import type { XPluginOptions } from '../../../../plugins'
+import type { AiChatState } from '../types'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { getMockedAdapter, installNewXPlugin } from '../../../../__tests__/utils'
+import { XPlugin } from '../../../../plugins'
+import { createSseResponse, getAgentStream, toSse } from '../../agui/__tests__/fixtures'
+import { aiChatXModule } from '../../x-module'
+
+function installAiChat(adapter?: { aiChat: ReturnType<typeof vi.fn> }) {
+  const aiChat = adapter?.aiChat ?? defaultAiChat()
+  const options: Partial<XPluginOptions> = {
+    adapter: { ...getMockedAdapter(), aiChat },
+    initialXModules: [aiChatXModule],
+  }
+  mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+  return { aiChat }
+}
+
+function defaultAiChat() {
+  return vi.fn(async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+    createSseResponse(toSse(getAgentStream('run-1')), { signal: options?.properties?.signal }),
+  )
+}
+
+function getModuleState() {
+  return XPlugin.store.state.x.aiChat as unknown as AiChatState
+}
+
+/** Waits until the condition is met, flushing microtasks, or fails after a timeout. */
+async function waitFor(condition: () => boolean, what: string): Promise<void> {
+  const start = Date.now()
+  while (!condition()) {
+    if (Date.now() - start > 3000) {
+      throw new Error(`Timed out waiting for ${what}`)
+    }
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 1))
+  }
+}
+
+describe('aiChat store', () => {
+  afterEach(() => {
+    XPlugin.resetInstance()
+  })
+
+  it('exposes the initial state', () => {
+    installAiChat()
+    const state = getModuleState()
+    expect(state.status).toBe('idle')
+    expect(state.messages).toStrictEqual([])
+    expect(state.interrupts).toStrictEqual([])
+    expect(state.searchTotalResults).toBe(0)
+    expect(state.origin).toBeNull()
+    expect(state.params).toStrictEqual({})
+    expect(state.threadId).toBeTypeOf('string')
+    expect(state.threadId.length).toBeGreaterThan(0)
+  })
+
+  it('sends a message through the aiChat adapter and updates the state', async () => {
+    const adapter = installAiChat()
+    const aiChat = adapter.aiChat
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    expect(aiChat).toHaveBeenCalledTimes(1)
+    const request = aiChat.mock.calls[0][0] as {
+      threadId: string
+      messages: Array<{ role: string; content?: string }>
+      extraParams: unknown
+    }
+    expect(request.threadId).toBe(getModuleState().threadId)
+    expect(request.extraParams).toStrictEqual({})
+    expect(request.messages.at(-1)).toMatchObject({ role: 'user', content: 'running shoes' })
+
+    const state = getModuleState()
+    expect(state.messages.length).toBeGreaterThan(1)
+    expect(
+      state.messages.some(
+        m => m.role === 'assistant' && m.content === 'These are the best running shoes.',
+      ),
+    ).toBe(true)
+  })
+
+  it('applies the extra params to the request', async () => {
+    const adapter = installAiChat()
+    XPlugin.store.commit('x/aiChat/setParams', { instance: 'instance-1' })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    expect((adapter.aiChat.mock.calls[0][0] as { extraParams: unknown }).extraParams).toStrictEqual(
+      { instance: 'instance-1' },
+    )
+  })
+
+  it('sets the params, total results and origin', () => {
+    installAiChat()
+    XPlugin.store.commit('x/aiChat/setParams', { env: 'staging' })
+    XPlugin.store.commit('x/aiChat/setSearchTotalResults', 42)
+    XPlugin.store.commit('x/aiChat/setOrigin', 'search-box:none')
+
+    const state = getModuleState()
+    expect(state.params).toStrictEqual({ env: 'staging' })
+    expect(state.searchTotalResults).toBe(42)
+    expect(state.origin).toBe('search-box:none')
+  })
+
+  it('stops the run in progress', async () => {
+    installAiChat({
+      aiChat: vi.fn(async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+        createSseResponse(toSse([{ type: 'RUN_STARTED', threadId: 't', runId: 'run-1' }]), {
+          hang: true,
+          signal: options?.properties?.signal,
+        }),
+      ),
+    })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
+    await waitFor(() => getModuleState().status === 'running', 'the run to start')
+
+    void XPlugin.store.dispatch('x/aiChat/stopChat')
+    await waitFor(() => getModuleState().status === 'stopped', 'the run to stop')
+  })
+
+  it('resets the conversation', async () => {
+    installAiChat()
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+    const threadId = getModuleState().threadId
+    expect(getModuleState().messages.length).toBeGreaterThan(0)
+
+    void XPlugin.store.dispatch('x/aiChat/resetChat')
+    await waitFor(() => getModuleState().messages.length === 0, 'the conversation to reset')
+
+    const state = getModuleState()
+    expect(state.status).toBe('idle')
+    expect(state.threadId).not.toBe(threadId)
+  })
+})
+
+describe('aiChat store (Vuex fallback backend)', () => {
+  afterEach(() => {
+    XPlugin.resetInstance()
+  })
+
+  it('sends a message and updates the state when the module is forced to Vuex', async () => {
+    const aiChat = defaultAiChat()
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat },
+      initialXModules: [aiChatXModule],
+      __PRIVATE__xModules: {
+        aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
+      },
+    }
+    mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    expect(aiChat).toHaveBeenCalledTimes(1)
+    expect(getModuleState().messages.some(m => m.role === 'assistant')).toBe(true)
+  })
+})
+
+describe('aiChat wiring', () => {
+  afterEach(() => {
+    XPlugin.resetInstance()
+  })
+
+  it('sets the params when the extra params change', async () => {
+    installAiChat()
+    void XPlugin.bus.emit('ExtraParamsChanged', { instance: 'instance-2' })
+    await waitFor(() => getModuleState().params.instance === 'instance-2', 'the params to be set')
+  })
+
+  it('sets the total results and the origin when the search response changes', async () => {
+    installAiChat()
+    void XPlugin.bus.emit(
+      'SearchResponseChanged',
+      { totalResults: 7, request: {}, status: 'success' } as never,
+      { feature: 'search-box' },
+    )
+    await waitFor(() => getModuleState().searchTotalResults === 7, 'the total results to be set')
+    expect(getModuleState().origin).toBe('search-box:none')
+  })
+})

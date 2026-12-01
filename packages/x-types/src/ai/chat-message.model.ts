@@ -1,71 +1,37 @@
-/**
- * A message that the user sends to the AI chat agent, as defined by the AG-UI protocol.
- *
- * @public
- */
-export interface AiChatUserMessage {
-  /** Unique identifier of the message. */
-  id: string
-  /** Author of the message. */
-  role: 'user'
-  /** Text of the message. */
-  content: string
-}
+import type { AssistantMessage, Message, ToolCall, ToolMessage, UserMessage } from '@ag-ui/core'
 
 /**
- * A call to a tool made by the AI chat agent, as defined by the AG-UI protocol.
+ * A message that the user sends to the AI chat agent. It is the AG-UI `UserMessage`.
  *
  * @public
  */
-export interface AiChatToolCall {
-  /** Unique identifier of the call. */
-  id: string
-  /** Kind of tool. */
-  type: 'function'
-  /** The called function and its arguments, serialized as JSON. */
-  function: {
-    name: string
-    arguments: string
-  }
-}
+export type AiChatUserMessage = UserMessage
 
 /**
- * A message of the AI chat agent, as defined by the AG-UI protocol.
+ * A call to a tool made by the AI chat agent. It is the AG-UI `ToolCall`.
  *
  * @public
  */
-export interface AiChatAssistantMessage {
-  /** Unique identifier of the message. */
-  id: string
-  /** Author of the message. */
-  role: 'assistant'
-  /** Text of the message. */
-  content?: string
-  /** Calls to tools made in the message. */
-  toolCalls?: AiChatToolCall[]
-}
+export type AiChatToolCall = ToolCall
 
 /**
- * The result of a call to a tool, as defined by the AG-UI protocol.
+ * A message of the AI chat agent. It is the AG-UI `AssistantMessage`.
  *
  * @public
  */
-export interface AiChatToolMessage {
-  /** Unique identifier of the message. */
-  id: string
-  /** Author of the message. */
-  role: 'tool'
-  /** Result of the call. */
-  content: string
-  /** Identifier of the call that this message answers. */
-  toolCallId: string
-  /** Error of the call, if it failed. */
-  error?: string
-}
+export type AiChatAssistantMessage = AssistantMessage
 
 /**
- * Any of the messages of an AI chat conversation that are sent to the agent.
+ * The result of a call to a tool. It is the AG-UI `ToolMessage`.
  *
  * @public
  */
-export type AiChatMessage = AiChatUserMessage | AiChatAssistantMessage | AiChatToolMessage
+export type AiChatToolMessage = ToolMessage
+
+/**
+ * Any of the messages of an AI chat conversation, as defined by the AG-UI protocol (`Message`):
+ * user, assistant, tool, activity, reasoning…
+ *
+ * @public
+ */
+export type AiChatMessage = Message

@@ -1,0 +1,134 @@
+import type { Interrupt, Message, RunFinishedOutcome } from '@ag-ui/client'
+import type { Dictionary } from '@empathyco/x-utils'
+import type { ConfigMutations, XActionContext, XStoreModule } from '../../../store'
+import type { QueryOrigin, QueryOriginInit } from '../../../types'
+import type { AgUiChatState, AgUiRunError, AgUiRunParameters, AgUiRunStatus } from '../agui'
+import type { AiChatConfig } from '../config.types'
+
+/**
+ * The input of a sent chat message: the content of the message, or the content with the extra
+ * parameters of the run.
+ *
+ * @public
+ */
+export type AiChatMessageInput = string | { content: string; parameters?: AgUiRunParameters }
+
+/**
+ * The state of the {@link AiChatXModule}. It holds the module configuration and request data,
+ * and a snapshot of the AG-UI conversation managed by the store actions.
+ *
+ * @public
+ */
+export interface AiChatState {
+  /** The config of the `AI chat` module. */
+  config: AiChatConfig
+  /** The extra params of the module, used to build the agent URL. */
+  params: Dictionary<unknown>
+  /** The origin of the request, for the tagging. */
+  origin: QueryOrigin | null
+  /** The total results of the current search, to pivot the agent on. */
+  searchTotalResults: number
+  /** Id of the conversation (AG-UI thread). */
+  threadId: string
+  /** Id of the last run, once the agent has sent `RUN_STARTED`. */
+  runId: string | undefined
+  /** Status of the last run. */
+  status: AgUiRunStatus
+  /** Error of the last run, when its status is `error`. */
+  error: AgUiRunError | undefined
+  /**
+   * Outcome of the last run, when its status is `finished` and the agent sent one: `success`,
+   * `interrupt` or `cancelled`.
+   */
+  outcome: RunFinishedOutcome['type'] | undefined
+  /** Interrupts of the last run, when its outcome is `interrupt`. */
+  interrupts: readonly Interrupt[]
+  /** Messages of the conversation, in AG-UI format. */
+  messages: readonly Message[]
+}
+
+/**
+ * The getters of the {@link AiChatXModule}.
+ *
+ * @public
+ */
+export interface AiChatGetters {}
+
+/**
+ * The mutations of the {@link AiChatXModule}.
+ *
+ * @public
+ */
+export interface AiChatMutations extends ConfigMutations<AiChatState> {
+  /**
+   * Sets the extra params of the module.
+   * @param params - The new extra params.
+   */
+  setParams: (params: Dictionary<unknown>) => void
+  /**
+   * Sets the origin of the request.
+   * @param origin - The new origin, or `null`.
+   */
+  setOrigin: (origin: QueryOrigin | null) => void
+  /**
+   * Sets the total results of the current search.
+   * @param totalResults - The new total results.
+   */
+  setSearchTotalResults: (totalResults: number) => void
+  /**
+   * Applies a snapshot of the AG-UI conversation to the state.
+   * @param snapshot - The snapshot to apply.
+   */
+  applyChatState: (snapshot: AgUiChatState) => void
+}
+
+/**
+ * The actions of the {@link AiChatXModule}.
+ *
+ * @public
+ */
+export interface AiChatActions {
+  /**
+   * Adds a user message to the conversation and runs the agent.
+   * @param input - The content of the message, or the content with the extra parameters of the run.
+   * @returns A promise that resolves when the run ends.
+   */
+  sendChatMessage: (input: AiChatMessageInput) => Promise<void>
+  /**
+   * Stops the run in progress, if any. The run ends with the `stopped` status.
+   */
+  stopChat: () => void
+  /**
+   * Stops the run in progress, if any, and starts a new conversation.
+   */
+  resetChat: () => void
+  /**
+   * Sets the origin of the request from the event metadata.
+   * @param queryOriginInit - The metadata to create the {@link QueryOrigin} with.
+   */
+  saveOrigin: (queryOriginInit: QueryOriginInit) => void
+}
+
+/**
+ * {@link XStoreModule} of the {@link AiChatXModule}.
+ *
+ * @public
+ */
+export type AiChatXStoreModule = XStoreModule<
+  AiChatState,
+  AiChatGetters,
+  AiChatMutations,
+  AiChatActions
+>
+
+/**
+ * The {@link XActionContext} of the {@link AiChatXModule} actions.
+ *
+ * @public
+ */
+export type AiChatActionContext = XActionContext<
+  AiChatState,
+  AiChatGetters,
+  AiChatMutations,
+  AiChatActions
+>

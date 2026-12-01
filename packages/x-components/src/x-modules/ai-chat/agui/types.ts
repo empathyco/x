@@ -19,14 +19,14 @@ import type {
  * - `error`: the last run ended with `RUN_ERROR`, with a network failure, or with a stream that
  * was cut before `RUN_FINISHED`.
  *
- * @internal
+ * @public
  */
 export type AgUiRunStatus = 'idle' | 'running' | 'finished' | 'stopped' | 'error'
 
 /**
  * Error of a failed run.
  *
- * @internal
+ * @public
  */
 export interface AgUiRunError {
   /** Human readable description of the error. */
@@ -46,7 +46,7 @@ export interface AgUiRunError {
  * (A2UI) messages, reasoning messages... Each snapshot is a new object, and a message that
  * changed is a new object too, so the snapshot can be stored as it is in a reactive store.
  *
- * @internal
+ * @public
  */
 export interface AgUiChatState {
   /** Id of the conversation (AG-UI thread). */
@@ -78,7 +78,7 @@ export interface AgUiChatState {
  * @param event - The `CUSTOM` event.
  * @param state - The state of the conversation when the event arrives.
  *
- * @internal
+ * @public
  */
 export type AgUiCustomEventHandler = (event: AgUiCustomEvent, state: AgUiChatState) => void
 
@@ -120,7 +120,7 @@ export interface AgUiChatOptions {
 /**
  * Parameters of a run, besides the user message.
  *
- * @internal
+ * @public
  */
 export type AgUiRunParameters = Pick<
   RunAgentParameters,

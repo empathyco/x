@@ -19,23 +19,13 @@ describe('aiChatRequestMapper', () => {
     expect(mappedRequest).toStrictEqual({
       threadId: 'thread-1',
       runId: 'run-1',
+      messages: request.messages,
       protocolVersion: '1.0',
       tools: [],
       context: [],
       forwardedProps: {},
       state: {},
-      messages: request.messages,
     })
-    expect(Object.keys(mappedRequest)).toStrictEqual([
-      'threadId',
-      'runId',
-      'protocolVersion',
-      'tools',
-      'context',
-      'forwardedProps',
-      'state',
-      'messages',
-    ])
   })
 
   it('should forward the forwarded props and the state', () => {
@@ -45,6 +35,24 @@ describe('aiChatRequestMapper', () => {
     expect(aiChatRequestMapper({ ...request, forwardedProps, state }, {})).toMatchObject({
       forwardedProps,
       state,
+    })
+  })
+
+  it('should forward the whole run input built by the AG-UI client', () => {
+    const runInput = {
+      ...request,
+      parentRunId: 'run-0',
+      protocolVersion: '1.1',
+      tools: [{ name: 'tool-1', description: 'description-1', parameters: {} }],
+      context: [{ description: 'description-2', value: 'value-2' }],
+      resume: [{ interruptId: 'interrupt-1', status: 'cancelled' as const }],
+    }
+    const { extraParams: _extraParams, ...expected } = runInput
+
+    expect(aiChatRequestMapper(runInput, {})).toStrictEqual({
+      ...expected,
+      forwardedProps: {},
+      state: {},
     })
   })
 

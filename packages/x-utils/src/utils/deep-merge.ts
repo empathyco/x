@@ -7,7 +7,8 @@ enum Behaviour {
 
 /**
  * Clones deeply all of the sources objects values into the target, except the arrays,
- * which only generates a new one, but keeping the references of the sources one.
+ * which only generates a new one, but keeping the references of the sources one, and the instances
+ * of classes (`AbortSignal`, `Date`…), which are kept by reference.
  *
  * TODO Make it work with circular references.
  *
@@ -79,14 +80,40 @@ function cloneSourcesProperties(target: any, source: any): (source: any) => void
 function cloneObjectProperties(target: any, [key, value]: any): any {
   if (value === undefined) {
     delete target[key]
-  } else if (isObject(value)) {
+  } else if (isPlainObject(value)) {
     mergeObject(target, [key, value])
   } else if (Array.isArray(value)) {
     target[key] = [...value]
-  } else {
+  } else if (!isObject(value) || !isUnsafeKey(key)) {
     target[key] = value
   }
   return target
+}
+
+/**
+ * Checks if a key could be used to pollute a prototype when an object is assigned to it.
+ *
+ * @param key - The key to check.
+ * @returns True if the key is unsafe.
+ */
+function isUnsafeKey(key: unknown): boolean {
+  return key === '__proto__' || key === 'constructor' || key === 'prototype'
+}
+
+/**
+ * Checks if a value is a plain object (created with `{}`, `Object.create(null)` or a Vue reactive
+ * proxy of one). Instances of classes (`AbortSignal`, `Date`, `Headers`…) are not plain objects:
+ * they are kept by reference, because cloning their own properties would lose them.
+ *
+ * @param value - The value to check.
+ * @returns True if the value is a plain object.
+ */
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  if (!isObject(value)) {
+    return false
+  }
+  const prototype: unknown = Object.getPrototypeOf(value)
+  return prototype === Object.prototype || prototype === null
 }
 
 /**
@@ -98,7 +125,7 @@ function cloneObjectProperties(target: any, [key, value]: any): any {
  * @param source.1 - Value to clone into the target object.
  */
 function mergeObject(target: any, [key, value]: any): void {
-  if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+  if (isUnsafeKey(key)) {
     return
   }
   const mergeBehaviour = getMergeBehaviour(target[key], value)

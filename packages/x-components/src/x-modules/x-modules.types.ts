@@ -2,6 +2,7 @@ import type { AnyXStoreDefinition } from '../store/pinia/define-x-store'
 import type { AnyXStoreModule, XStoreModule } from '../store/store.types'
 import type { StoreEmitters } from '../store/utils/store-emitters.utils'
 import type { Wiring } from '../wiring/wiring.types'
+import type { AiChatXModule } from './ai-chat/x-module'
 import type { AiXModule } from './ai/x-module'
 import type { BrowseXModule } from './browse/x-module'
 import type { DeviceXModule } from './device/x-module'
@@ -53,6 +54,7 @@ export interface XModulesTree {
   url: UrlXModule
   experienceControls: ExperienceControlsXModule
   ai: AiXModule
+  aiChat: AiChatXModule
   browse: BrowseXModule
   vendor: VendorXModule
 }
