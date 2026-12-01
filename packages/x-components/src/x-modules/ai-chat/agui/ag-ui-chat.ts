@@ -1,4 +1,4 @@
-import type { AgentSubscriber, Message, RunAgentInput } from '@ag-ui/client'
+import type { AgentSubscriber, RunAgentInput } from '@ag-ui/client'
 import type {
   AgUiChat,
   AgUiChatOptions,
@@ -6,12 +6,10 @@ import type {
   AgUiRunError,
   AgUiRunParameters,
 } from './types'
-import { HttpAgent, randomUUID } from '@ag-ui/client'
+import { getRunOutcome, HttpAgent, randomUUID } from '@ag-ui/client'
 
-/**
- * Error code of the `RUN_ERROR` event that the AG-UI client emits when the request is aborted.
- */
-const ABORT_ERROR_CODE = 'abort'
+/** Error code of a run whose stream ended without `RUN_FINISHED` nor `RUN_ERROR`. */
+export const AG_UI_INCOMPLETE_RUN_CODE = 'incomplete'
 
 /**
  * Creates a conversation with an AG-UI agent.
@@ -22,12 +20,16 @@ const ABORT_ERROR_CODE = 'abort'
  * - The status of the run, including the `stopped` one, which is not an error.
  * - Immutable snapshots of the state, ready to be stored in a reactive store.
  * - Handlers for the `CUSTOM` events by name.
+ * - One run at a time: a new message or a reset stops the run in progress first.
  *
  * @param options - Options of the chat.
  * @returns The chat.
  * @internal
  */
-export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
+export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
+  if (!options.agent && !options.url && !options.fetch) {
+    throw new Error('createAgUiChat needs an `url`, a `fetch` or an `agent`.')
+  }
   const agent =
     options.agent ??
     new HttpAgent({
@@ -47,26 +49,40 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
   }
   /** Id of the run in progress. Callbacks of other runs are ignored. */
   let activeRunId: string | undefined
-  /** Completion of the run in progress. It never rejects. */
+  /** Completion of the run in progress (and of its cleanup). It never rejects. */
   let activeRun: Promise<void> | undefined
-  /** Whether the user stopped the run in progress. */
-  let stopRequested = false
+  /** Incremented on every reset, to cancel the messages waiting to be sent. */
+  let conversation = 0
 
   const update = (patch: Partial<AgUiChatState>): void => {
     state = { ...state, ...patch }
-    options.onStateChange?.(state)
+    try {
+      options.onStateChange?.(state)
+    } catch (error) {
+      console.error('[ai-chat] Error in onStateChange:', error)
+    }
+  }
+
+  /** Keeps `promise` as the active run until it settles, unless another one replaces it. */
+  const track = async (promise: Promise<void>): Promise<void> => {
+    const tracked: Promise<void> = promise.then(() => {
+      if (activeRun === tracked) {
+        activeRun = undefined
+      }
+    })
+    activeRun = tracked
+    return tracked
   }
 
   const isActiveRun = (input?: RunAgentInput): boolean =>
     activeRunId !== undefined && input?.runId === activeRunId
 
+  /**
+   * Ends the active run with an error. Runs stopped or reset by the user already left the
+   * `running` status, so their abort errors are ignored.
+   */
   const endWithError = (error: AgUiRunError): void => {
-    if (state.status !== 'running') {
-      return
-    }
-    if (stopRequested || error.code === ABORT_ERROR_CODE) {
-      update({ status: 'stopped', error: undefined })
-    } else {
+    if (state.status === 'running') {
       update({ status: 'error', error })
     }
   }
@@ -75,7 +91,7 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
     onMessagesChanged({ messages, input }) {
       // Changes without input come from local updates (`addMessage`, `setMessages`).
       if (input === undefined || isActiveRun(input)) {
-        update({ messages: [...messages] as Message[] })
+        update({ messages: [...messages] })
       }
     },
     onRunStartedEvent({ event, input }) {
@@ -83,9 +99,9 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
         update({ runId: event.runId })
       }
     },
-    onRunFinishedEvent({ input }) {
+    onRunFinishedEvent({ event, input }) {
       if (isActiveRun(input) && state.status === 'running') {
-        update({ status: 'finished' })
+        update({ status: 'finished', outcome: getRunOutcome(event)?.type })
       }
     },
     onRunErrorEvent({ event, input }) {
@@ -95,46 +111,50 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
     },
     onRunFailed({ error, input }) {
       if (isActiveRun(input)) {
-        endWithError({
-          message: error.message,
-          code: error.name === 'AbortError' ? ABORT_ERROR_CODE : undefined,
-        })
+        endWithError({ message: error.message, code: error.name })
       }
     },
     onCustomEvent({ event, input }) {
-      if (isActiveRun(input)) {
+      if (isActiveRun(input) && state.status === 'running') {
         options.customEventHandlers?.[event.name]?.(event, state)
       }
     },
   }
-  agent.subscribe(subscriber)
-  options.subscribers?.forEach(extraSubscriber => agent.subscribe(extraSubscriber))
+  const subscriptions = [subscriber, ...(options.subscribers ?? [])].map(item =>
+    agent.subscribe(item),
+  )
 
   const stop = (): void => {
-    if (state.status !== 'running') {
-      return
+    if (state.status === 'running') {
+      update({ status: 'stopped', error: undefined })
+      agent.abortRun()
     }
-    stopRequested = true
-    agent.abortRun()
-    update({ status: 'stopped', error: undefined })
   }
 
   const send = async (content: string, parameters: AgUiRunParameters = {}): Promise<void> => {
-    if (activeRun) {
+    const sendConversation = conversation
+    // Loop: another `send` may start a run while this one waits.
+    for (let pending = activeRun; pending; pending = activeRun) {
       stop()
-      await activeRun
+      await pending
+    }
+    if (sendConversation !== conversation) {
+      // The conversation was reset while this message was waiting.
+      return
     }
     const runId = randomUUID()
     activeRunId = runId
-    stopRequested = false
-    update({ status: 'running', error: undefined, runId: undefined })
+    update({ status: 'running', error: undefined, runId: undefined, outcome: undefined })
     agent.addMessage({ id: randomUUID(), role: 'user', content })
 
     const run = agent.runAgent({ ...parameters, runId }).then(
       () => {
-        // The stream ended without `RUN_FINISHED` nor `RUN_ERROR`.
-        if (activeRunId === runId && state.status === 'running') {
-          update({ status: 'finished' })
+        if (activeRunId === runId) {
+          // The stream ended without `RUN_FINISHED` nor `RUN_ERROR`: it was cut.
+          endWithError({
+            message: 'The agent stream ended before the run finished.',
+            code: AG_UI_INCOMPLETE_RUN_CODE,
+          })
         }
       },
       (error: unknown) => {
@@ -143,25 +163,33 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
         }
       },
     )
-    activeRun = run
-    await run
-    if (activeRun === run) {
-      activeRun = undefined
-    }
+    await track(run)
   }
 
   const reset = (): void => {
-    stop()
+    conversation++
     activeRunId = undefined
-    const clearMessages = (): void => agent.setMessages([])
-    clearMessages()
-    // The aborted run can still apply buffered events to the agent before it ends.
-    if (activeRun) {
-      activeRun = activeRun.then(clearMessages)
+    if (state.status === 'running') {
+      agent.abortRun()
+    }
+    const clearConversation = (): void => {
+      agent.setMessages([])
+      agent.setState({})
+      agent.pendingInterrupts = []
     }
     agent.threadId = randomUUID()
     state = { threadId: agent.threadId, status: 'idle', messages: [] }
-    options.onStateChange?.(state)
+    clearConversation()
+    // The aborted run can still apply buffered events to the agent before it ends.
+    if (activeRun) {
+      void track(activeRun.then(clearConversation))
+    }
+    update({})
+  }
+
+  const destroy = (): void => {
+    reset()
+    subscriptions.forEach(subscription => subscription.unsubscribe())
   }
 
   return {
@@ -171,5 +199,6 @@ export function createAgUiChat(options: AgUiChatOptions = {}): AgUiChat {
     send,
     stop,
     reset,
+    destroy,
   }
 }

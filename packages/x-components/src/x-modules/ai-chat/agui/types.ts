@@ -1,10 +1,11 @@
 import type {
   AbstractAgent,
   AgentSubscriber,
-  CustomEvent,
+  CustomEvent as AgUiCustomEvent,
   HttpAgentFetchFn,
   Message,
   RunAgentParameters,
+  RunFinishedOutcome,
 } from '@ag-ui/client'
 
 /**
@@ -12,9 +13,10 @@ import type {
  *
  * - `idle`: no run has been started yet in the current conversation.
  * - `running`: a run is in progress.
- * - `finished`: the last run ended with `RUN_FINISHED`.
+ * - `finished`: the last run ended with `RUN_FINISHED`. See {@link AgUiChatState.outcome}.
  * - `stopped`: the last run was stopped by the user. It is not an error.
- * - `error`: the last run ended with `RUN_ERROR` or with a network failure.
+ * - `error`: the last run ended with `RUN_ERROR`, with a network failure, or with a stream that
+ * was cut before `RUN_FINISHED`.
  *
  * @internal
  */
@@ -28,7 +30,10 @@ export type AgUiRunStatus = 'idle' | 'running' | 'finished' | 'stopped' | 'error
 export interface AgUiRunError {
   /** Human readable description of the error. */
   message: string
-  /** Error code sent by the agent in the `RUN_ERROR` event, if any. */
+  /**
+   * Error code: the one of the `RUN_ERROR` event, the name of the network error, or
+   * `incomplete` when the stream ended before `RUN_FINISHED`.
+   */
   code?: string
 }
 
@@ -51,8 +56,13 @@ export interface AgUiChatState {
   status: AgUiRunStatus
   /** Error of the last run, when its status is `error`. */
   error?: AgUiRunError
+  /**
+   * Outcome of the last run, when its status is `finished` and the agent sent one: `success`,
+   * `interrupt` (the agent waits for the user) or `cancelled`.
+   */
+  outcome?: RunFinishedOutcome['type']
   /** Messages of the conversation, in AG-UI format. */
-  messages: Message[]
+  messages: readonly Message[]
 }
 
 /**
@@ -63,7 +73,7 @@ export interface AgUiChatState {
  *
  * @internal
  */
-export type AgUiCustomEventHandler = (event: CustomEvent, state: AgUiChatState) => void
+export type AgUiCustomEventHandler = (event: AgUiCustomEvent, state: AgUiChatState) => void
 
 /**
  * Options to create an AG-UI chat.
@@ -71,7 +81,10 @@ export type AgUiCustomEventHandler = (event: CustomEvent, state: AgUiChatState) 
  * @internal
  */
 export interface AgUiChatOptions {
-  /** URL of the AG-UI agent endpoint. Ignored when `agent` is provided. */
+  /**
+   * URL of the AG-UI agent endpoint. Ignored when `agent` is provided. An `url`, a `fetch` or an
+   * `agent` is required.
+   */
   url?: string
   /** Extra headers of the agent request. Ignored when `agent` is provided. */
   headers?: Record<string, string>
@@ -86,7 +99,7 @@ export interface AgUiChatOptions {
   /**
    * Handlers of the `CUSTOM` events, by event name. They allow extending the chat with events
    * that are not part of the protocol (for example, a temporary transport) without touching the
-   * core.
+   * core. They are only called while the run is in progress.
    */
   customEventHandlers?: Record<string, AgUiCustomEventHandler>
   /** Extra AG-UI subscribers, to listen to any event or lifecycle hook of the client. */
@@ -113,8 +126,9 @@ export interface AgUiChat {
   /** Current state of the conversation. */
   readonly state: AgUiChatState
   /**
-   * Adds a user message to the conversation and runs the agent. The returned promise never
-   * rejects: failures end the run with the `error` status.
+   * Adds a user message to the conversation and runs the agent. If a run is in progress, it is
+   * stopped first. The returned promise never rejects: failures end the run with the `error`
+   * status.
    *
    * @param content - The text of the user message.
    * @param parameters - Extra parameters of the run, such as the `forwardedProps`.
@@ -123,6 +137,11 @@ export interface AgUiChat {
   send: (content: string, parameters?: AgUiRunParameters) => Promise<void>
   /** Stops the run in progress, if any. The run ends with the `stopped` status. */
   stop: () => void
-  /** Stops the run in progress, if any, and starts a new conversation. */
+  /**
+   * Stops the run in progress, if any, and starts a new conversation. Messages waiting to be
+   * sent are discarded.
+   */
   reset: () => void
+  /** Resets the chat and stops listening to the agent. The chat can't be used afterwards. */
+  destroy: () => void
 }

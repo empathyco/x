@@ -72,6 +72,7 @@ export function toSse(events: unknown[]): string {
  * @param options.hang - If true, the stream does not end after the text. It only ends when the
  * request is aborted.
  * @param options.signal - Signal of the request.
+ * @param options.failWith - If provided, the stream fails with this error after the text.
  * @returns The response.
  */
 export function createSseResponse(
@@ -80,20 +81,27 @@ export function createSseResponse(
     chunkSize = 7,
     hang = false,
     signal,
-  }: { chunkSize?: number; hang?: boolean; signal?: AbortSignal } = {},
+    failWith,
+  }: { chunkSize?: number; hang?: boolean; signal?: AbortSignal; failWith?: Error } = {},
 ): Response {
   const bytes = new TextEncoder().encode(text)
+  let offset = 0
   const stream = new ReadableStream<Uint8Array>({
     start(controller) {
-      for (let index = 0; index < bytes.length; index += chunkSize) {
-        controller.enqueue(bytes.slice(index, index + chunkSize))
-      }
-      if (!hang) {
-        controller.close()
-      }
       signal?.addEventListener('abort', () => {
         controller.error(new DOMException('The operation was aborted.', 'AbortError'))
       })
+    },
+    // One chunk per read, so an error only arrives after all the text has been read.
+    pull(controller) {
+      if (offset < bytes.length) {
+        controller.enqueue(bytes.slice(offset, offset + chunkSize))
+        offset += chunkSize
+      } else if (failWith) {
+        controller.error(failWith)
+      } else if (!hang) {
+        controller.close()
+      }
     },
   })
   return new Response(stream, {
