@@ -5,6 +5,7 @@ import {
   namespacedWireDispatchWithoutPayload,
 } from '../../wiring/namespaced-wires.factory'
 import { namespacedDebounce } from '../../wiring/namespaced-wires.operators'
+import { filter } from '../../wiring/wires.operators'
 import { createWiring } from '../../wiring/wiring.utils'
 
 /**
@@ -77,6 +78,20 @@ export const setQuerySuggestionsExtraParams = wireCommit('setParams')
 export const setSearchedQueriesInSuggestions = wireCommit('setSearchedQueries')
 
 /**
+ * Sets the query-suggestions module query from the search box query sent in the event metadata.
+ *
+ * @remarks
+ * Used to request the query suggestions only when the user interacts again with the search box,
+ * instead of when a query is accepted, as the suggestions are usually hidden at that point.
+ *
+ * @public
+ */
+export const setQuerySuggestionsQueryFromSearchBox = filter(
+  wireCommit('setQuery', ({ metadata }) => metadata.query as string),
+  ({ metadata }) => typeof metadata.query === 'string',
+)
+
+/**
  * Clears the query-suggestions module query.
  *
  * @public
@@ -124,11 +139,14 @@ export const querySuggestionsWiring = createWiring({
     setQuerySuggestionsQueryDebounce: moduleDebounce(
       setQuerySuggestionsQuery,
       ({ state }) => state.config.debounceInMs,
-      { cancelOn: 'UserAcceptedAQuery' },
+      { cancelOn: ['UserSelectedASuggestion', 'UserBlurredSearchBox'] },
     ),
   },
-  UserAcceptedAQuery: {
-    setQuerySuggestionsQuery,
+  UserFocusedSearchBox: {
+    setQuerySuggestionsQueryFromSearchBox,
+  },
+  UserClickedSearchBox: {
+    setQuerySuggestionsQueryFromSearchBox,
   },
   UserClearedQuery: {
     clearQuerySuggestionsQuery,

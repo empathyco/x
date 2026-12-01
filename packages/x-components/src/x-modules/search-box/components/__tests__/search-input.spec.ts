@@ -130,6 +130,22 @@ describe('testing search input component', () => {
     expect(listener).toHaveBeenCalled()
   })
 
+  it.each([
+    ['UserFocusedSearchBox', 'focus'],
+    ['UserClickedSearchBox', 'click'],
+  ] as const)('sends the search box query in the `%s` metadata', async (event, domEvent) => {
+    const { input, listener, wrapper } = renderSearchInput()
+    XPlugin.bus.on(event, true).subscribe(listener as any)
+
+    input.value = 'milk'
+    await wrapper.trigger(domEvent)
+
+    expect(listener).toHaveBeenCalledWith({
+      eventPayload: undefined,
+      metadata: expect.objectContaining<Partial<WireMetadata>>({ query: 'milk' }),
+    })
+  })
+
   it('emits UserBlurredSearchBox when it loses the focus', async () => {
     const { listener, wrapper } = renderSearchInput()
     XPlugin.bus.on('UserBlurredSearchBox').subscribe(listener as any)

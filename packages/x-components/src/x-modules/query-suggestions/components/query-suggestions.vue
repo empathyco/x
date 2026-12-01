@@ -68,6 +68,16 @@ props.
 | `animation`        | Animation component for `QuerySuggestions`. | `Vue`    | `"ul"`  |
 | `maxItemsToRender` | Number of query suggestions to be rendered. | `number` |         |
 
+## When are the suggestions requested?
+
+The query suggestions are requested while the user types in the search box. When the user accepts
+a query (for example by clicking a suggestion or pressing Enter), they are not requested
+immediately, as the empathize is usually closed at that point. Instead, they are requested for the
+search box query the next time the user focuses or clicks the search box, as the search box sends
+its query in the `query` metadata of those events. If the user selects a suggestion or the search box loses
+the focus while typing (the search input blurs itself when Enter is pressed), the pending request
+for the typed query is cancelled too.
+
 ## See it in action
 
 <!-- prettier-ignore-start -->

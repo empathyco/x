@@ -160,7 +160,10 @@ export default defineComponent({
      * @internal
      */
     const emitUserClickedSearchBox = (): void => {
-      $x.emit('UserClickedSearchBox', undefined, { target: inputElement.value })
+      $x.emit('UserClickedSearchBox', undefined, {
+        target: inputElement.value,
+        query: inputElement.value?.value ?? '',
+      })
     }
 
     /** Whether the next focus is the programmatic refocus after a close (its emit is skipped). */
@@ -176,7 +179,10 @@ export default defineComponent({
         suppressNextFocusEmit = false
         return
       }
-      $x.emit('UserFocusedSearchBox', undefined, { target: inputElement.value })
+      $x.emit('UserFocusedSearchBox', undefined, {
+        target: inputElement.value,
+        query: inputElement.value?.value ?? '',
+      })
     }
 
     /**
