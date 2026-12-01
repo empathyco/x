@@ -8,7 +8,6 @@ import type {
 } from './types'
 import { getRunOutcome, HttpAgent, randomUUID } from '@ag-ui/client'
 import { cancelUnaddressedInterrupts, removeIncompleteToolCalls } from './history'
-import { withNormalizedSseLineEndings } from './sse'
 
 /** Error code of a run whose stream ended without `RUN_FINISHED` nor `RUN_ERROR`. */
 export const AG_UI_INCOMPLETE_RUN_CODE = 'incomplete'
@@ -26,7 +25,6 @@ export const AG_UI_INCOMPLETE_RUN_CODE = 'incomplete'
  * - A history the agent accepts: pending interrupts are cancelled when the user sends a new
  * message, tool calls left without result by a stopped or failed run are removed, and the user
  * message of a run that could not start is removed.
- * - SSE line endings normalized to `\n`, which is the only one the client supports.
  *
  * @param options - Options of the chat.
  * @returns The chat.
@@ -41,9 +39,7 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
     new HttpAgent({
       url: options.url ?? '',
       headers: options.headers,
-      fetch: withNormalizedSseLineEndings(
-        options.fetch ?? (async (url, requestInit) => fetch(url, requestInit)),
-      ),
+      fetch: options.fetch,
       threadId: options.threadId,
     })
   if (options.agent && options.threadId) {

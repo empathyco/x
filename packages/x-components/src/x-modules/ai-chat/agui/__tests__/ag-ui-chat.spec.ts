@@ -700,25 +700,6 @@ describe('createAgUiChat', () => {
     })
   })
 
-  it('supports SSE streams with CRLF line endings', async () => {
-    const fetch = vi.fn<HttpAgentFetchFn>(async (_url, requestInit) =>
-      Promise.resolve(
-        createSseResponse(
-          toSse(getAgentStream(getInput(requestInit).runId)).replace(/\n/g, '\r\n'),
-          {
-            chunkSize: 1,
-          },
-        ),
-      ),
-    )
-    const { chat } = createChat(fetch)
-
-    await chat.send('Running shoes?')
-
-    expect(chat.state.status).toBe('finished')
-    expect(chat.state.messages[1]).toMatchObject({ content: 'These are the best running shoes.' })
-  })
-
   it('does nothing once destroyed', async () => {
     const fetch = mockFetch()
     const { chat, states } = createChat(fetch)
