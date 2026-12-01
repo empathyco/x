@@ -72,7 +72,15 @@ export default defineComponent({
     /**
      * The state related prompts.
      */
-    const { query, status, relatedPrompts } = useState('relatedPrompts')
+    const { query, status, relatedPrompts, config } = useState('relatedPrompts')
+
+    /**
+     * Whether the related prompts are only requested while they are visible. In that case, an
+     * empty group is inserted while there are no up-to-date related prompts, so the component
+     * rendered for it (usually `RelatedPromptsTagList`) can detect when that position is visible
+     * and trigger the request.
+     */
+    const requestOnlyWhenVisible = computed(() => config.value?.requestOnlyWhenVisible)
 
     /**
      * Injected query, updated when the related request(s) have succeeded.
@@ -85,11 +93,21 @@ export default defineComponent({
     const hasMoreItems = inject<Ref<boolean | undefined>>(HAS_MORE_ITEMS_KEY as string)
 
     /**
+     * The empty group inserted where the first group would be while the related prompts are not
+     * available yet and `requestOnlyWhenVisible` is enabled.
+     */
+    const placeholderGroup: RelatedPromptsGroup = {
+      modelName: 'RelatedPromptsGroup',
+      id: 'related-prompts-group-0',
+      relatedPrompts: [],
+    }
+
+    /**
      * The grouped related prompts based on the given config.
      *
      * @returns A list of related prompts groups.
      */
-    const relatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
+    const fetchedRelatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
       Object.values(
         groupItemsBy(relatedPrompts.value, (_, index) =>
           Math.floor(index / props.maxRelatedPromptsPerGroup),
@@ -120,6 +138,15 @@ export default defineComponent({
     )
 
     /**
+     * The groups to insert: the placeholder group or the fetched related prompts groups.
+     */
+    const relatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
+      fetchedRelatedPromptsGroups.value.length > 0
+        ? fetchedRelatedPromptsGroups.value
+        : [placeholderGroup],
+    )
+
+    /**
      * Checks if the number of items is smaller than the offset so a group
      * should be added to the injected items list.
      *
@@ -143,7 +170,7 @@ export default defineComponent({
       if (!injectedListItems?.value) {
         return relatedPromptsGroups.value
       }
-      if (relatedPromptsAreOutdated.value) {
+      if (relatedPromptsAreOutdated.value && !requestOnlyWhenVisible.value) {
         return injectedListItems.value
       }
       if (hasNotEnoughListItems.value) {
@@ -184,6 +211,15 @@ export default defineComponent({
 ## Events
 
 This component emits no events.
+
+## Request only when visible
+
+When the `requestOnlyWhenVisible` option of the related prompts module config is enabled, the
+related prompts are only requested while a `RelatedPromptsTagList` is visible in the viewport. To
+make it possible, while the related prompts of the current request are not available yet, this
+component inserts an empty group (with no `relatedPrompts`) where the first group would be. The
+`related-prompts-group` slot of the grid has to render a `RelatedPromptsTagList` for that group,
+which will trigger the request when it becomes visible.
 
 ## See it in action
 

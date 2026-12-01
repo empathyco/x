@@ -1,5 +1,6 @@
 import type { ComponentMountingOptions } from '@vue/test-utils'
 import { mount } from '@vue/test-utils'
+import { useElementVisibility } from '@vueuse/core'
 import { vi } from 'vitest'
 import { nextTick, reactive, ref, TransitionGroup } from 'vue'
 import { getRelatedPromptsStub } from '../../../../__stubs__/related-prompts-stubs.factory'
@@ -15,9 +16,21 @@ class MockResizeObserver implements ResizeObserver {
 
 window.ResizeObserver = MockResizeObserver as any
 
+vi.mock('@vueuse/core', async importOriginal => ({
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
+  useElementVisibility: vi.fn(),
+}))
+
+const isElementVisible = ref(false)
+
 const relatedPromptsStub = getRelatedPromptsStub(5)
+const stateRelatedPromptsStub = ref(relatedPromptsStub)
 const selectedPromptIndexStub = ref(-1)
 const queryStub = reactive({ search: 'query' })
+const configStub = ref({ requestOnlyWhenVisible: false })
+const statusStub = ref('success')
+const requestStub = ref<{ query: string } | null>({ query: 'query' })
+const lastRequestStub = ref<{ query: string } | null>({ query: 'query' })
 const propsStub = {
   buttonClass: 'button-class',
   tagClass: 'related-prompt-class',
@@ -29,7 +42,13 @@ const propsStub = {
 const xUseStateMock = vi.fn((module: string, paths: string[]) => {
   void module
   void paths
-  return { selectedPrompt: selectedPromptIndexStub, relatedPrompts: ref(relatedPromptsStub) }
+  return {
+    selectedPrompt: selectedPromptIndexStub,
+    relatedPrompts: stateRelatedPromptsStub,
+    config: configStub,
+    status: statusStub,
+    lastRequest: lastRequestStub,
+  }
 })
 const xEmitMock = vi.fn((event: string, payload: number) => {
   void event
@@ -47,6 +66,7 @@ vi.mock('../../../../composables', () => ({
     query: queryStub,
   })),
   useState: (module: string, paths: string[]) => xUseStateMock(module, paths),
+  useGetter: () => ({ request: requestStub }),
 }))
 
 const maxWidthStub = '100px'
@@ -103,6 +123,13 @@ describe('relatedPromptsTagList component', () => {
     vi.restoreAllMocks()
     vi.useFakeTimers()
     selectedPromptIndexStub.value = -1
+    isElementVisible.value = false
+    stateRelatedPromptsStub.value = relatedPromptsStub
+    configStub.value = { requestOnlyWhenVisible: false }
+    statusStub.value = 'success'
+    requestStub.value = { query: 'query' }
+    lastRequestStub.value = { query: 'query' }
+    vi.mocked(useElementVisibility).mockReturnValue(isElementVisible)
   })
 
   afterEach(() => {
@@ -115,6 +142,8 @@ describe('relatedPromptsTagList component', () => {
     vi.runAllTimers() // setTimeout from inmediate watch callback implementation
     await nextTick()
 
+    // The panel class makes it not shrink in flex containers (the prompts are absolute)
+    expect(sut.slidingPanel.classes()).toContain('x-related-prompts-tag-list-panel')
     expect(sut.slidingPanel.props().resetOnContentChange).toBeFalsy()
     expect(sut.slidingPanel.props().buttonClass).toBe(propsStub.buttonClass)
     expect(sut.slidingPanel.props().showButtons).toBeTruthy()
@@ -298,6 +327,92 @@ describe('relatedPromptsTagList component', () => {
     await nextTick()
     expect(withSelection.slidingPanel.props().fade).toBe(false)
     withSelection.wrapper.unmount()
+  })
+
+  it('emits `RelatedPromptsVisibilityChanged` when its visibility changes', async () => {
+    const sut = render()
+
+    expect(useElementVisibility).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ threshold: 0, rootMargin: '0px 0px 1px 0px' }),
+    )
+
+    isElementVisible.value = true
+    await nextTick()
+    expect(xEmitMock).toHaveBeenLastCalledWith('RelatedPromptsVisibilityChanged', true)
+
+    isElementVisible.value = false
+    await nextTick()
+    expect(xEmitMock).toHaveBeenLastCalledWith('RelatedPromptsVisibilityChanged', false)
+
+    isElementVisible.value = true
+    await nextTick()
+    xEmitMock.mockClear()
+    sut.wrapper.unmount()
+    expect(xEmitMock).toHaveBeenCalledWith('RelatedPromptsVisibilityChanged', false)
+    expect(xEmitMock).toHaveBeenCalledWith('RelatedPromptsUnmounted', undefined)
+  })
+
+  describe('placeholder', () => {
+    const placeholderClass = 'x-related-prompts-tag-list--placeholder'
+
+    it('has the placeholder class only while there are no related prompts', async () => {
+      stateRelatedPromptsStub.value = []
+      const sut = render()
+
+      expect(sut.slidingPanel.classes()).toContain(placeholderClass)
+      expect(sut.listItems).toHaveLength(0)
+
+      stateRelatedPromptsStub.value = relatedPromptsStub
+      await nextTick()
+      expect(sut.slidingPanel.classes()).not.toContain(placeholderClass)
+      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+    })
+
+    it('renders the related prompts when `requestOnlyWhenVisible` is disabled', () => {
+      statusStub.value = 'initial'
+      lastRequestStub.value = null
+      const sut = render()
+
+      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+    })
+
+    it('renders no related prompts while the current request has not been made', () => {
+      configStub.value = { requestOnlyWhenVisible: true }
+      lastRequestStub.value = { query: 'previous query' }
+      const sut = render()
+
+      expect(sut.listItems).toHaveLength(0)
+    })
+
+    it('renders no related prompts while the current request is loading', () => {
+      configStub.value = { requestOnlyWhenVisible: true }
+      statusStub.value = 'loading'
+      const sut = render()
+
+      expect(sut.listItems).toHaveLength(0)
+    })
+
+    it('renders the related prompts once the current request succeeded or failed', async () => {
+      configStub.value = { requestOnlyWhenVisible: true }
+      const sut = render()
+
+      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+
+      statusStub.value = 'error'
+      lastRequestStub.value = { query: 'previous query' }
+      await nextTick()
+      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+    })
+
+    it('renders the related prompts when there is no request', () => {
+      configStub.value = { requestOnlyWhenVisible: true }
+      statusStub.value = 'initial'
+      requestStub.value = null
+      const sut = render()
+
+      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+    })
   })
 
   // TODO: Test the transition group callbacks

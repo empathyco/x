@@ -1,9 +1,11 @@
 import type { RelatedPrompt, RelatedPromptsRequest, RelatedTag } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { XActionContext, XStoreModule } from '../../../store'
+import type { ConfigMutations } from '../../../store/utils/config-store.utils'
 import type { QueryMutations, QueryState } from '../../../store/utils/query.utils'
 import type { StatusMutations, StatusState } from '../../../store/utils/status-store.utils'
 import type { UrlParams } from '../../../types'
+import type { RelatedPromptsConfig } from '../config.types'
 
 /**
  * Related prompts module state.
@@ -21,6 +23,12 @@ export interface RelatedPromptsState extends StatusState, QueryState {
   params: Dictionary<unknown>
   /** The list of the related tags, related to the `query` property of the state. */
   relatedTags: RelatedTag[]
+  /** Configuration options of the related prompts module. */
+  config: RelatedPromptsConfig
+  /** Whether the `RelatedPromptsTagList` component is visible in the viewport or not. */
+  isVisible: boolean
+  /** The last request used to fetch the related prompts. */
+  lastRequest: RelatedPromptsRequest | null
 }
 
 /**
@@ -43,7 +51,8 @@ export interface RelatedPromptsGetters {
  *
  * @public
  */
-export interface RelatedPromptsMutations extends StatusMutations, QueryMutations {
+export interface RelatedPromptsMutations
+  extends StatusMutations, QueryMutations, ConfigMutations<RelatedPromptsState> {
   /**
    * Sets the extra params of the module.
    *
@@ -82,6 +91,18 @@ export interface RelatedPromptsMutations extends StatusMutations, QueryMutations
    * Resets the selected related prompt number.
    */
   resetSelectedPrompt: () => void
+  /**
+   * Sets whether the `RelatedPromptsTagList` component is visible in the viewport or not.
+   *
+   * @param isVisible - The new visibility value.
+   */
+  setIsVisible: (isVisible: boolean) => void
+  /**
+   * Sets the last request used to fetch the related prompts.
+   *
+   * @param lastRequest - The request used to fetch the related prompts.
+   */
+  setLastRequest: (lastRequest: RelatedPromptsRequest | null) => void
 }
 
 /**

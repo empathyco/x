@@ -69,6 +69,14 @@ describe('testing related prompts module actions', () => {
       expect(store.state.status).toEqual('success')
     })
 
+    it('should save the request as the last request', async () => {
+      resetRelatedPromptsStateWith(store, { query: 'honeyboo' })
+      const request = store.getters.request
+
+      await store.dispatch('fetchAndSaveRelatedPrompts', request)
+      expect(store.state.lastRequest).toEqual(request)
+    })
+
     it('should not clear related prompts in the state if the query is empty', async () => {
       resetRelatedPromptsStateWith(store, { relatedPrompts: mockedRelatedPrompts })
 

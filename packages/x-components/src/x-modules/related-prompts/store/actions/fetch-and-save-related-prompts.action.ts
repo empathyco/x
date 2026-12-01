@@ -7,7 +7,8 @@ const { fetchAndSave, cancelPrevious } = createFetchAndSaveActions<
   RelatedPromptsRequest | null,
   RelatedPrompt[] | null
 >({
-  async fetch({ dispatch }, request) {
+  async fetch({ commit, dispatch }, request) {
+    commit('setLastRequest', request)
     return dispatch('fetchRelatedPrompts', request)
   },
   onSuccess({ commit }, relatedPrompts) {
