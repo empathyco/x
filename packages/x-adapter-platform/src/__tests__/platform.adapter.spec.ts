@@ -1,6 +1,12 @@
-import type { Filter, NextQueriesRequest, RelatedTagsRequest } from '@empathyco/x-types'
+import type {
+  AiChatFollowupsRequest,
+  AiChatRequest,
+  Filter,
+  NextQueriesRequest,
+  RelatedTagsRequest,
+} from '@empathyco/x-types'
 import type { DeepPartial } from '@empathyco/x-utils'
-import type { PlatformExperienceControlsResponse } from '../types'
+import type { PlatformAdapter, PlatformExperienceControlsResponse } from '../types'
 import type { PlatformNextQueriesResponse } from '../types/responses/next-queries-response.model'
 import type { PlatformPopularSearchesResponse } from '../types/responses/popular-searches-response.model'
 import type { PlatformQuerySuggestionsResponse } from '../types/responses/query-suggestions-response.model'
@@ -845,6 +851,265 @@ describe('platformAdapter tests', () => {
           modelName: 'HierarchicalFacet',
         },
       ],
+    })
+  })
+
+  describe('ai chat endpoints', () => {
+    const serviceUrl = 'https://knowledge-engine-agent-retail.empathy.ai/open/agent/v1/instance-1'
+    const stagingServiceUrl =
+      'https://knowledge-engine-agent-retail.staging.empathy.co/open/agent/v1/instance-1'
+    const environments = [
+      { env: undefined, url: serviceUrl },
+      { env: '', url: serviceUrl },
+      { env: 'staging', url: stagingServiceUrl },
+      { env: 'test', url: stagingServiceUrl },
+    ]
+    const chatRequest: AiChatRequest = {
+      threadId: 'thread-1',
+      runId: 'run-1',
+      messages: [{ id: 'message-1', role: 'user', content: 'query-1' }],
+      extraParams: { instance: 'instance-1' },
+    }
+    const chatBody = {
+      threadId: 'thread-1',
+      runId: 'run-1',
+      protocolVersion: '1.0',
+      tools: [],
+      context: [],
+      forwardedProps: {},
+      state: {},
+      messages: chatRequest.messages,
+    }
+    const chatInit = {
+      method: 'POST',
+      headers: { accept: 'text/event-stream', 'Content-Type': 'application/json' },
+      signal: expect.anything(),
+      body: JSON.stringify(chatBody),
+    }
+    const followupsRequest: AiChatFollowupsRequest = {
+      conversationId: 'thread-1',
+      extraParams: { instance: 'instance-1' },
+    }
+    const platformFollowups = { suggestions: [{ label: 'label-1', prompt: 'prompt-1' }] }
+    const followups = { followups: [{ label: 'label-1', prompt: 'prompt-1' }] }
+
+    function mockFetch(response: unknown) {
+      const fetchMock = vi.fn(getFetchMock(response))
+      window.fetch = fetchMock as any
+      return fetchMock
+    }
+
+    function mockTextResponse(text: string, { ok = true, status = 200 } = {}) {
+      window.fetch = vi.fn(async () =>
+        Promise.resolve({ ok, status, text: async () => Promise.resolve(text) }),
+      ) as any
+    }
+
+    function mockNetworkError() {
+      window.fetch = vi.fn(async () => Promise.reject(new TypeError('Failed to fetch'))) as any
+    }
+
+    it.each(environments)(
+      'should call the ai chat endpoint of the environment "$env"',
+      async ({ env, url }) => {
+        const fetchMock = mockFetch({})
+
+        await platformAdapter.aiChat({
+          ...chatRequest,
+          extraParams: { instance: 'instance-1', env },
+        })
+
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+        expect(fetchMock).toHaveBeenCalledWith(`${url}/agui`, chatInit)
+      },
+    )
+
+    it('should send the whole AG-UI run input to the ai chat endpoint', async () => {
+      const fetchMock = mockFetch({})
+      const request: AiChatRequest = {
+        ...chatRequest,
+        messages: [
+          { id: 'message-1', role: 'user', content: 'query-1' },
+          {
+            id: 'message-2',
+            role: 'assistant',
+            toolCalls: [
+              { id: 'call-1', type: 'function', function: { name: 'tool-1', arguments: '{}' } },
+            ],
+          },
+          { id: 'message-3', role: 'tool', content: '', toolCallId: 'call-1' },
+          { id: 'message-4', role: 'user', content: 'query-2' },
+        ],
+        forwardedProps: { 'key-a': 'value-a', tagging: { session: 'session-1' }, nested: {} },
+        state: { 'key-b': 'value-b' },
+      }
+
+      await platformAdapter.aiChat(request)
+
+      expect(fetchMock).toHaveBeenCalledWith(`${serviceUrl}/agui`, {
+        ...chatInit,
+        body: JSON.stringify({
+          ...chatBody,
+          forwardedProps: request.forwardedProps,
+          state: request.state,
+          messages: request.messages,
+        }),
+      })
+    })
+
+    it.each([
+      { ok: true, status: 200 },
+      { ok: false, status: 500 },
+    ])(
+      'should resolve the raw response of the ai chat endpoint with status $status',
+      async ({ ok, status }) => {
+        const rawResponse = { ok, status, text: vi.fn(), json: vi.fn() }
+        window.fetch = vi.fn(async () => Promise.resolve(rawResponse)) as any
+
+        await expect(platformAdapter.aiChat(chatRequest)).resolves.toBe(rawResponse)
+        expect(rawResponse.text).not.toHaveBeenCalled()
+        expect(rawResponse.json).not.toHaveBeenCalled()
+      },
+    )
+
+    it('should abort the previous ai chat request', async () => {
+      const fetchMock = mockFetch({})
+
+      const first = platformAdapter.aiChat(chatRequest)
+      const second = platformAdapter.aiChat(chatRequest)
+
+      await expect(first).rejects.toThrow('Aborted')
+      await expect(second).resolves.toBeDefined()
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(true)
+      expect(fetchMock.mock.calls[1][1].signal?.aborted).toBe(false)
+    })
+
+    it.each(environments)(
+      'should call the ai chat follow-ups endpoint of the environment "$env"',
+      async ({ env, url }) => {
+        const fetchMock = mockFetch(platformFollowups)
+
+        const response = await platformAdapter.aiChatFollowups({
+          ...followupsRequest,
+          extraParams: { instance: 'instance-1', env },
+        })
+
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+        expect(fetchMock).toHaveBeenCalledWith(`${url}/suggestions/followup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: expect.anything(),
+          body: JSON.stringify({ conversationId: 'thread-1' }),
+        })
+        expect(response).toStrictEqual(followups)
+      },
+    )
+
+    it('should resolve no follow-ups when the request fails', async () => {
+      mockNetworkError()
+
+      await expect(platformAdapter.aiChatFollowups(followupsRequest)).resolves.toStrictEqual({
+        followups: [],
+      })
+    })
+
+    it('should resolve no follow-ups when the response is not ok', async () => {
+      mockTextResponse(JSON.stringify(platformFollowups), { ok: false, status: 500 })
+
+      await expect(platformAdapter.aiChatFollowups(followupsRequest)).resolves.toStrictEqual({
+        followups: [],
+      })
+    })
+
+    it.each([
+      'not-json',
+      '',
+      'null',
+      '{}',
+      '{"suggestions":null}',
+      '{"suggestions":{}}',
+      '{"suggestions":[null,3,{"label":1}]}',
+    ])('should resolve no follow-ups when the response body is "%s"', async body => {
+      mockTextResponse(body)
+
+      await expect(platformAdapter.aiChatFollowups(followupsRequest)).resolves.toStrictEqual({
+        followups: [],
+      })
+    })
+
+    it('should resolve no follow-ups for an aborted request', async () => {
+      mockFetch(platformFollowups)
+
+      const first = platformAdapter.aiChatFollowups(followupsRequest)
+      const second = platformAdapter.aiChatFollowups(followupsRequest)
+
+      await expect(first).resolves.toStrictEqual({ followups: [] })
+      await expect(second).resolves.toStrictEqual(followups)
+    })
+
+    it('should not abort the ai chat request when asking for the follow-ups', async () => {
+      const fetchMock = mockFetch(platformFollowups)
+
+      const chat = platformAdapter.aiChat(chatRequest)
+      const response = platformAdapter.aiChatFollowups(followupsRequest)
+
+      await expect(chat).resolves.toBeDefined()
+      await expect(response).resolves.toStrictEqual(followups)
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(false)
+    })
+
+    it('should keep resolving no follow-ups on errors after extending the endpoint', async () => {
+      const adapter = platformAdapter.aiChatFollowups.extends({
+        endpoint: 'https://example.com/followups',
+      })
+      mockNetworkError()
+
+      await expect(adapter(followupsRequest)).resolves.toStrictEqual({ followups: [] })
+      expect(window.fetch).toHaveBeenCalledWith('https://example.com/followups', expect.anything())
+    })
+
+    it('should allow overriding the endpoint of the ai chat endpoints', async () => {
+      const adapter: PlatformAdapter = { ...platformAdapter }
+      adapter.aiChat = adapter.aiChat.extends({ endpoint: 'https://example.com/agui' })
+      adapter.aiChatFollowups = adapter.aiChatFollowups.extends({
+        endpoint: 'https://example.com/followups',
+      })
+      const fetchMock = mockFetch(platformFollowups)
+
+      await adapter.aiChat(chatRequest)
+      await expect(adapter.aiChatFollowups(followupsRequest)).resolves.toStrictEqual(followups)
+
+      expect(fetchMock).toHaveBeenNthCalledWith(1, 'https://example.com/agui', chatInit)
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        2,
+        'https://example.com/followups',
+        expect.objectContaining({ body: JSON.stringify({ conversationId: 'thread-1' }) }),
+      )
+    })
+
+    it('should allow overriding the request mapper of the ai chat endpoints', async () => {
+      const chatAdapter = platformAdapter.aiChat.extends({
+        requestMapper: ({ threadId }: AiChatRequest) => ({ id: threadId }),
+      })
+      const followupsAdapter = platformAdapter.aiChatFollowups.extends({
+        requestMapper: ({ conversationId }: AiChatFollowupsRequest) => ({ id: conversationId }),
+      })
+      const fetchMock = mockFetch(platformFollowups)
+
+      await chatAdapter(chatRequest)
+      await followupsAdapter(followupsRequest)
+
+      const body = JSON.stringify({ id: 'thread-1' })
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        1,
+        `${serviceUrl}/agui`,
+        expect.objectContaining({ body }),
+      )
+      expect(fetchMock).toHaveBeenNthCalledWith(
+        2,
+        `${serviceUrl}/suggestions/followup`,
+        expect.objectContaining({ body }),
+      )
     })
   })
 })

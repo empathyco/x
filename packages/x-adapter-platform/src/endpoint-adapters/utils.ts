@@ -50,6 +50,21 @@ export function getAiSuggestionsServiceUrl(from: ExtraParamsRequest): string {
 }
 
 /**
+ * Gets the AI chat agent service URL for the given request.
+ *
+ * @param from - The request.
+ *
+ * @returns The service URL. Any `env` points to the staging service.
+ *
+ * @internal
+ */
+export function getAiChatServiceUrl(from: ExtraParamsRequest): string {
+  return from.extraParams?.env
+    ? 'https://knowledge-engine-agent-retail.staging.empathy.co/open/agent/v1'
+    : 'https://knowledge-engine-agent-retail.empathy.ai/open/agent/v1'
+}
+
+/**
  * Gets the Questions service URL for the given request.
  *
  * @param from - The request.

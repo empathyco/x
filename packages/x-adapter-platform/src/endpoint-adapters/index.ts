@@ -1,3 +1,5 @@
+export * from './ai/chat-followups.endpoint-adapter'
+export * from './ai/chat.endpoint-adapter'
 export * from './ai/suggestions-search.endpoint-adapter'
 export * from './ai/suggestions.endpoint-adapter'
 export * from './browse.endpoint-adapter'
