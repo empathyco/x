@@ -1,4 +1,6 @@
 import type { PlatformAdapter } from './types/platform-adapter.types'
+import { aiChatFollowupsEndpointAdapter } from './endpoint-adapters/ai/chat-followups.endpoint-adapter'
+import { aiChatEndpointAdapter } from './endpoint-adapters/ai/chat.endpoint-adapter'
 import { aiSuggestionsSearchEndpointAdapter } from './endpoint-adapters/ai/suggestions-search.endpoint-adapter'
 import { aiSuggestionsEndpointAdapter } from './endpoint-adapters/ai/suggestions.endpoint-adapter'
 import { browseEndpointAdapter } from './endpoint-adapters/browse.endpoint-adapter'
@@ -36,4 +38,6 @@ export const platformAdapter: PlatformAdapter = {
   aiSuggestionsSearch: aiSuggestionsSearchEndpointAdapter,
   facets: facetsEndpointAdapter,
   browse: browseEndpointAdapter,
+  aiChat: aiChatEndpointAdapter,
+  aiChatFollowups: aiChatFollowupsEndpointAdapter,
 }
