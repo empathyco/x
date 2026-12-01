@@ -7,6 +7,8 @@ import type {
   AgUiRunParameters,
 } from './types'
 import { getRunOutcome, HttpAgent, randomUUID } from '@ag-ui/client'
+import { cancelUnaddressedInterrupts, removeIncompleteToolCalls } from './history'
+import { withNormalizedSseLineEndings } from './sse'
 
 /** Error code of a run whose stream ended without `RUN_FINISHED` nor `RUN_ERROR`. */
 export const AG_UI_INCOMPLETE_RUN_CODE = 'incomplete'
@@ -21,6 +23,10 @@ export const AG_UI_INCOMPLETE_RUN_CODE = 'incomplete'
  * - Immutable snapshots of the state, ready to be stored in a reactive store.
  * - Handlers for the `CUSTOM` events by name.
  * - One run at a time: a new message or a reset stops the run in progress first.
+ * - A history the agent accepts: pending interrupts are cancelled when the user sends a new
+ * message, tool calls left without result by a stopped or failed run are removed, and the user
+ * message of a run that could not start is removed.
+ * - SSE line endings normalized to `\n`, which is the only one the client supports.
  *
  * @param options - Options of the chat.
  * @returns The chat.
@@ -35,7 +41,9 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
     new HttpAgent({
       url: options.url ?? '',
       headers: options.headers,
-      fetch: options.fetch,
+      fetch: withNormalizedSseLineEndings(
+        options.fetch ?? (async (url, requestInit) => fetch(url, requestInit)),
+      ),
       threadId: options.threadId,
     })
   if (options.agent && options.threadId) {
@@ -46,6 +54,7 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
     threadId: agent.threadId,
     status: 'idle',
     messages: [...agent.messages],
+    interrupts: [],
   }
   /** Id of the run in progress. Callbacks of other runs are ignored. */
   let activeRunId: string | undefined
@@ -53,6 +62,12 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
   let activeRun: Promise<void> | undefined
   /** Incremented on every reset, to cancel the messages waiting to be sent. */
   let conversation = 0
+  /** Ids of the messages of the last run, when it was stopped or failed, to repair them. */
+  let messagesToRepair: ReadonlySet<string> | undefined
+  /** Id of the last run that passed the client checks and started. */
+  let initializedRunId: string | undefined
+  /** Whether the chat was destroyed. */
+  let destroyed = false
 
   const update = (patch: Partial<AgUiChatState>): void => {
     state = { ...state, ...patch }
@@ -88,6 +103,9 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
   }
 
   const subscriber: AgentSubscriber = {
+    onRunInitialized({ input }) {
+      initializedRunId = input.runId
+    },
     onMessagesChanged({ messages, input }) {
       // Changes without input come from local updates (`addMessage`, `setMessages`).
       if (input === undefined || isActiveRun(input)) {
@@ -101,7 +119,12 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
     },
     onRunFinishedEvent({ event, input }) {
       if (isActiveRun(input) && state.status === 'running') {
-        update({ status: 'finished', outcome: getRunOutcome(event)?.type })
+        const outcome = getRunOutcome(event)
+        update({
+          status: 'finished',
+          outcome: outcome?.type,
+          interrupts: outcome?.type === 'interrupt' ? outcome.interrupts : [],
+        })
       }
     },
     onRunErrorEvent({ event, input }) {
@@ -132,42 +155,82 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
   }
 
   const send = async (content: string, parameters: AgUiRunParameters = {}): Promise<void> => {
+    if (destroyed) {
+      return
+    }
     const sendConversation = conversation
     // Loop: another `send` may start a run while this one waits.
     for (let pending = activeRun; pending; pending = activeRun) {
       stop()
       await pending
     }
-    if (sendConversation !== conversation) {
-      // The conversation was reset while this message was waiting.
+    if (destroyed || sendConversation !== conversation) {
+      // The chat was destroyed or the conversation reset while this message was waiting.
       return
     }
+    if (messagesToRepair) {
+      const repaired = removeIncompleteToolCalls(agent.messages, messagesToRepair)
+      messagesToRepair = undefined
+      if (repaired !== agent.messages) {
+        agent.setMessages([...repaired])
+      }
+    }
     const runId = randomUUID()
+    const userMessageId = randomUUID()
+    const previousIds = new Set(agent.messages.map(({ id }) => id))
     activeRunId = runId
-    update({ status: 'running', error: undefined, runId: undefined, outcome: undefined })
-    agent.addMessage({ id: randomUUID(), role: 'user', content })
+    update({
+      status: 'running',
+      error: undefined,
+      runId: undefined,
+      outcome: undefined,
+      interrupts: [],
+    })
+    agent.addMessage({ id: userMessageId, role: 'user', content })
 
-    const run = agent.runAgent({ ...parameters, runId }).then(
-      () => {
-        if (activeRunId === runId) {
-          // The stream ended without `RUN_FINISHED` nor `RUN_ERROR`: it was cut.
-          endWithError({
-            message: 'The agent stream ended before the run finished.',
-            code: AG_UI_INCOMPLETE_RUN_CODE,
-          })
-        }
-      },
-      (error: unknown) => {
-        if (activeRunId === runId) {
+    const run = agent
+      .runAgent({
+        ...parameters,
+        runId,
+        resume: cancelUnaddressedInterrupts(agent.pendingInterrupts, parameters.resume),
+      })
+      .then(
+        () => {
+          if (activeRunId === runId) {
+            // The stream ended without `RUN_FINISHED` nor `RUN_ERROR`: it was cut.
+            endWithError({
+              message: 'The agent stream ended before the run finished.',
+              code: AG_UI_INCOMPLETE_RUN_CODE,
+            })
+          }
+        },
+        (error: unknown) => {
+          if (activeRunId !== runId) {
+            return
+          }
+          if (initializedRunId !== runId) {
+            // The client refused the run before sending it: its user message is not history.
+            agent.setMessages(agent.messages.filter(({ id }) => id !== userMessageId))
+          }
           endWithError({ message: error instanceof Error ? error.message : String(error) })
+        },
+      )
+      .then(() => {
+        if (activeRunId === runId && state.status !== 'finished') {
+          messagesToRepair = new Set(
+            agent.messages.map(({ id }) => id).filter(id => !previousIds.has(id)),
+          )
         }
-      },
-    )
+      })
     await track(run)
   }
 
   const reset = (): void => {
+    if (destroyed) {
+      return
+    }
     conversation++
+    messagesToRepair = undefined
     activeRunId = undefined
     if (state.status === 'running') {
       agent.abortRun()
@@ -178,7 +241,7 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
       agent.pendingInterrupts = []
     }
     agent.threadId = randomUUID()
-    state = { threadId: agent.threadId, status: 'idle', messages: [] }
+    state = { threadId: agent.threadId, status: 'idle', messages: [], interrupts: [] }
     clearConversation()
     // The aborted run can still apply buffered events to the agent before it ends.
     if (activeRun) {
@@ -189,6 +252,7 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
 
   const destroy = (): void => {
     reset()
+    destroyed = true
     subscriptions.forEach(subscription => subscription.unsubscribe())
   }
 

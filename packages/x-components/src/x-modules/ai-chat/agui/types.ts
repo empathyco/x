@@ -3,6 +3,7 @@ import type {
   AgentSubscriber,
   CustomEvent as AgUiCustomEvent,
   HttpAgentFetchFn,
+  Interrupt,
   Message,
   RunAgentParameters,
   RunFinishedOutcome,
@@ -61,6 +62,12 @@ export interface AgUiChatState {
    * `interrupt` (the agent waits for the user) or `cancelled`.
    */
   outcome?: RunFinishedOutcome['type']
+  /**
+   * Interrupts of the last run, when its outcome is `interrupt`: the agent waits for the user.
+   * Answer them with the `resume` parameter of the next `send`. The ones not answered are
+   * cancelled.
+   */
+  interrupts: readonly Interrupt[]
   /** Messages of the conversation, in AG-UI format. */
   messages: readonly Message[]
 }
@@ -115,7 +122,10 @@ export interface AgUiChatOptions {
  *
  * @internal
  */
-export type AgUiRunParameters = Pick<RunAgentParameters, 'forwardedProps' | 'context' | 'tools'>
+export type AgUiRunParameters = Pick<
+  RunAgentParameters,
+  'forwardedProps' | 'context' | 'tools' | 'resume'
+>
 
 /**
  * AG-UI chat: a conversation with an AG-UI agent.
@@ -127,8 +137,9 @@ export interface AgUiChat {
   readonly state: AgUiChatState
   /**
    * Adds a user message to the conversation and runs the agent. If a run is in progress, it is
-   * stopped first. The returned promise never rejects: failures end the run with the `error`
-   * status.
+   * stopped first. Pending interrupts not answered in `parameters.resume` are cancelled. The
+   * returned promise never rejects: failures end the run with the `error` status. After
+   * `destroy`, it does nothing.
    *
    * @param content - The text of the user message.
    * @param parameters - Extra parameters of the run, such as the `forwardedProps`.
@@ -142,6 +153,8 @@ export interface AgUiChat {
    * sent are discarded.
    */
   reset: () => void
-  /** Resets the chat and stops listening to the agent. The chat can't be used afterwards. */
+  /**
+   * Resets the chat and stops listening to the agent. Afterwards, every method does nothing.
+   */
   destroy: () => void
 }

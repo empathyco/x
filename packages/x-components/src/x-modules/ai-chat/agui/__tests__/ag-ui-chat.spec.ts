@@ -43,7 +43,12 @@ describe('createAgUiChat', () => {
   it('starts idle and empty', () => {
     const { chat } = createChat(mockFetch())
 
-    expect(chat.state).toEqual({ threadId: THREAD_ID, status: 'idle', messages: [] })
+    expect(chat.state).toEqual({
+      threadId: THREAD_ID,
+      status: 'idle',
+      messages: [],
+      interrupts: [],
+    })
   })
 
   it('sends the conversation to the agent as an AG-UI run', async () => {
@@ -283,6 +288,7 @@ describe('createAgUiChat', () => {
       threadId: expect.any(String),
       status: 'idle',
       messages: [],
+      interrupts: [],
     })
     expect(chat.state.threadId).not.toBe(THREAD_ID)
 
@@ -534,5 +540,196 @@ describe('createAgUiChat', () => {
 
     expect(chat.state.threadId).toBe('given-thread')
     expect(getInput(fetch.mock.calls[0][1]).threadId).toBe('given-thread')
+  })
+
+  describe('interrupts', () => {
+    const interruptStream = (runId: string, expiresAt?: string) => [
+      { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+      {
+        type: EventType.RUN_FINISHED,
+        threadId: THREAD_ID,
+        runId,
+        outcome: { type: 'interrupt', interrupts: [{ id: 'i1', reason: 'confirm', expiresAt }] },
+      },
+    ]
+    const finishedStream = (runId: string) => [
+      { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+      { type: EventType.RUN_FINISHED, threadId: THREAD_ID, runId },
+    ]
+
+    it('exposes the interrupts of the run', async () => {
+      const { chat } = createChat(mockFetch(({ runId }) => interruptStream(runId)))
+
+      await chat.send('Buy it')
+
+      expect(chat.state).toMatchObject({
+        status: 'finished',
+        outcome: 'interrupt',
+        interrupts: [{ id: 'i1', reason: 'confirm' }],
+      })
+    })
+
+    it('cancels the pending interrupts when a new message is sent', async () => {
+      let calls = 0
+      const fetch = mockFetch(({ runId }) =>
+        calls++ === 0 ? interruptStream(runId) : finishedStream(runId),
+      )
+      const { chat } = createChat(fetch)
+      await chat.send('Buy it')
+
+      await chat.send('Actually, show me other options')
+
+      expect(fetch).toHaveBeenCalledTimes(2)
+      expect(getInput(fetch.mock.calls[1][1]).resume).toEqual([
+        { interruptId: 'i1', status: 'cancelled' },
+      ])
+      expect(chat.state).toMatchObject({ status: 'finished', interrupts: [] })
+    })
+
+    it('sends the answers of the interrupts given in resume', async () => {
+      let calls = 0
+      const fetch = mockFetch(({ runId }) =>
+        calls++ === 0 ? interruptStream(runId) : finishedStream(runId),
+      )
+      const { chat } = createChat(fetch)
+      await chat.send('Buy it')
+
+      await chat.send('Yes', {
+        resume: [{ interruptId: 'i1', status: 'resolved', payload: { confirmed: true } }],
+      })
+
+      expect(getInput(fetch.mock.calls[1][1]).resume).toEqual([
+        { interruptId: 'i1', status: 'resolved', payload: { confirmed: true } },
+      ])
+      expect(chat.state.status).toBe('finished')
+    })
+
+    it('removes the user message of a run the client refuses to send', async () => {
+      let calls = 0
+      const fetch = mockFetch(({ runId }) =>
+        calls++ === 0 ? interruptStream(runId, '2000-01-01T00:00:00Z') : finishedStream(runId),
+      )
+      const { chat } = createChat(fetch)
+      await chat.send('Buy it')
+      const messages = chat.state.messages
+
+      // An expired interrupt can only be cancelled: answering it is refused before the request.
+      await chat.send('Yes', { resume: [{ interruptId: 'i1', status: 'resolved' }] })
+
+      expect(fetch).toHaveBeenCalledTimes(1)
+      expect(chat.state.status).toBe('error')
+      expect(chat.state.error?.message).toContain('expired')
+      expect(chat.state.messages).toEqual(messages)
+    })
+  })
+
+  describe('history repair', () => {
+    const toolCallStream = (runId: string) => [
+      { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+      { type: EventType.TEXT_MESSAGE_START, messageId: 'assistant-1', role: 'assistant' },
+      { type: EventType.TEXT_MESSAGE_CONTENT, messageId: 'assistant-1', delta: 'Searching' },
+      { type: EventType.TEXT_MESSAGE_END, messageId: 'assistant-1' },
+      {
+        type: EventType.TOOL_CALL_START,
+        toolCallId: 'tool-1',
+        toolCallName: 'search_products',
+        parentMessageId: 'assistant-1',
+      },
+      { type: EventType.TOOL_CALL_ARGS, toolCallId: 'tool-1', delta: '{"q":' },
+    ]
+
+    function getSecondRunAssistant(fetch: ReturnType<typeof mockFetch>) {
+      return getInput(fetch.mock.calls[1][1]).messages.find(({ id }) => id === 'assistant-1')
+    }
+
+    it('removes the tool calls without result of a stopped run before the next one', async () => {
+      let calls = 0
+      const fetch = vi.fn<HttpAgentFetchFn>(async (_url, requestInit) => {
+        const { runId } = getInput(requestInit)
+        const first = calls++ === 0
+        const events = first ? toolCallStream(runId) : getAgentStream(runId)
+        return Promise.resolve(
+          createSseResponse(toSse(events), {
+            hang: first,
+            signal: requestInit.signal ?? undefined,
+          }),
+        )
+      })
+      const { chat } = createChat(fetch)
+      const run = chat.send('Running shoes?')
+      await vi.waitFor(() => expect(getSteps(chat.state.messages)).toHaveLength(1))
+      chat.stop()
+      await run
+
+      await chat.send('Hiking boots?')
+
+      expect(getSecondRunAssistant(fetch)).toEqual({
+        id: 'assistant-1',
+        role: 'assistant',
+        content: 'Searching',
+      })
+      expect(chat.state.status).toBe('finished')
+    })
+
+    it('removes the tool calls without result of a failed run before the next one', async () => {
+      let calls = 0
+      const fetch = mockFetch(({ runId }) =>
+        calls++ === 0
+          ? [...toolCallStream(runId), { type: EventType.RUN_ERROR, message: 'Tool crashed' }]
+          : getAgentStream(runId),
+      )
+      const { chat } = createChat(fetch)
+      await chat.send('Running shoes?')
+      expect(chat.state.status).toBe('error')
+
+      await chat.send('Hiking boots?')
+
+      expect(getSecondRunAssistant(fetch)).not.toHaveProperty('toolCalls')
+    })
+
+    it('keeps the tool calls of finished runs', async () => {
+      const fetch = mockFetch()
+      const { chat } = createChat(fetch)
+      await chat.send('Running shoes?')
+
+      await chat.send('Hiking boots?')
+
+      expect(getSecondRunAssistant(fetch)).toMatchObject({
+        toolCalls: [expect.objectContaining({ id: 'tool-1' })],
+      })
+    })
+  })
+
+  it('supports SSE streams with CRLF line endings', async () => {
+    const fetch = vi.fn<HttpAgentFetchFn>(async (_url, requestInit) =>
+      Promise.resolve(
+        createSseResponse(
+          toSse(getAgentStream(getInput(requestInit).runId)).replace(/\n/g, '\r\n'),
+          {
+            chunkSize: 1,
+          },
+        ),
+      ),
+    )
+    const { chat } = createChat(fetch)
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('finished')
+    expect(chat.state.messages[1]).toMatchObject({ content: 'These are the best running shoes.' })
+  })
+
+  it('does nothing once destroyed', async () => {
+    const fetch = mockFetch()
+    const { chat, states } = createChat(fetch)
+    chat.destroy()
+    const notified = states.length
+
+    await chat.send('Running shoes?')
+    chat.stop()
+    chat.reset()
+
+    expect(fetch).not.toHaveBeenCalled()
+    expect(states).toHaveLength(notified)
   })
 })
