@@ -1,0 +1,340 @@
+import type { HttpAgentFetchFn, RunAgentInput } from '@ag-ui/client'
+import type { AgUiChatOptions, AgUiChatState } from '../types'
+import { EventType } from '@ag-ui/client'
+import { describe, expect, it, vi } from 'vitest'
+import { createAgUiChat } from '../ag-ui-chat'
+import { getActivities, getSteps } from '../selectors'
+import { createSseResponse, getAgentStream, THREAD_ID, toSse } from './fixtures'
+
+const AGENT_URL = 'https://agent.empathy.co/ag-ui'
+
+function getInput(requestInit: RequestInit): RunAgentInput {
+  return JSON.parse(requestInit.body as string) as RunAgentInput
+}
+
+/** Fetch that answers every run with the events built by `getEvents`. */
+function mockFetch(
+  getEvents: (input: RunAgentInput) => unknown[] = input => getAgentStream(input.runId),
+  options: { hang?: boolean } = {},
+) {
+  return vi.fn<HttpAgentFetchFn>(async (_url, requestInit) =>
+    Promise.resolve(
+      createSseResponse(toSse(getEvents(getInput(requestInit))), {
+        ...options,
+        signal: requestInit.signal ?? undefined,
+      }),
+    ),
+  )
+}
+
+function createChat(fetch: HttpAgentFetchFn, options: AgUiChatOptions = {}) {
+  const states: AgUiChatState[] = []
+  const chat = createAgUiChat({
+    url: AGENT_URL,
+    threadId: THREAD_ID,
+    fetch,
+    onStateChange: state => states.push(state),
+    ...options,
+  })
+  return { chat, states }
+}
+
+describe('createAgUiChat', () => {
+  it('starts idle and empty', () => {
+    const { chat } = createChat(mockFetch())
+
+    expect(chat.state).toEqual({ threadId: THREAD_ID, status: 'idle', messages: [] })
+  })
+
+  it('sends the conversation to the agent as an AG-UI run', async () => {
+    const fetch = mockFetch()
+    const { chat } = createChat(fetch, { headers: { 'x-instance': 'empathy' } })
+
+    await chat.send('Running shoes?', { forwardedProps: { lang: 'en' } })
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+    const [url, requestInit] = fetch.mock.calls[0]
+    expect(url).toBe(AGENT_URL)
+    expect(requestInit.method).toBe('POST')
+    expect(requestInit.headers).toMatchObject({
+      Accept: 'text/event-stream',
+      'x-instance': 'empathy',
+    })
+    expect(getInput(requestInit)).toMatchObject({
+      threadId: THREAD_ID,
+      forwardedProps: { lang: 'en' },
+      messages: [{ role: 'user', content: 'Running shoes?' }],
+    })
+  })
+
+  it('builds the messages, steps, activities and run status of a recorded stream', async () => {
+    const fetch = mockFetch()
+    const { chat, states } = createChat(fetch)
+
+    await chat.send('Running shoes?')
+
+    const { state } = chat
+    expect(state.status).toBe('finished')
+    expect(state.error).toBeUndefined()
+    expect(state.runId).toBe(getInput(fetch.mock.calls[0][1]).runId)
+    expect(state.messages.map(({ role }) => role)).toEqual([
+      'user',
+      'assistant',
+      'tool',
+      'activity',
+    ])
+    expect(state.messages[1]).toMatchObject({
+      id: 'assistant-1',
+      role: 'assistant',
+      content: 'These are the best running shoes.',
+    })
+    expect(getSteps(state.messages)).toEqual([
+      {
+        id: 'tool-1',
+        messageId: 'assistant-1',
+        name: 'search_products',
+        rawArgs: '{"query":"running shoes"}',
+        args: { query: 'running shoes' },
+        done: true,
+        result: '12 products found',
+        error: undefined,
+      },
+    ])
+    expect(getActivities(state.messages, 'a2ui-surface')).toEqual([
+      expect.objectContaining({
+        id: 'surface-1',
+        content: {
+          surfaceId: 'products',
+          components: [{ id: 'result-1', component: 'Result' }],
+        },
+      }),
+    ])
+    // Streaming: the answer is notified chunk by chunk, always with new snapshots.
+    expect(states.map(({ status }) => status)).toContain('running')
+    expect(new Set(states).size).toBe(states.length)
+    expect(
+      states.map(({ messages }) => messages.find(({ id }) => id === 'assistant-1')?.content),
+    ).toEqual(expect.arrayContaining(['These are ', 'These are the best ']))
+  })
+
+  it('ignores the events unknown to the protocol', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const { chat } = createChat(mockFetch())
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('finished')
+    expect(chat.state.error).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("'SOME_FUTURE_EVENT'"))
+    warn.mockRestore()
+  })
+
+  it('passes the CUSTOM events to the handler of their name', async () => {
+    const route = vi.fn()
+    const metadata = vi.fn()
+    const { chat } = createChat(mockFetch(), { customEventHandlers: { route, metadata } })
+
+    await chat.send('Running shoes?')
+
+    expect(route).toHaveBeenCalledTimes(1)
+    expect(route).toHaveBeenCalledWith(
+      expect.objectContaining({ type: EventType.CUSTOM, name: 'route', value: 'products' }),
+      expect.objectContaining({ status: 'running' }),
+    )
+    expect(metadata).toHaveBeenCalledWith(
+      expect.objectContaining({ value: { products: ['sku-1'] } }),
+      expect.objectContaining({
+        messages: expect.arrayContaining([expect.objectContaining({ id: 'assistant-1' })]),
+      }),
+    )
+  })
+
+  it('keeps the history of the conversation between runs', async () => {
+    let answer = 0
+    const fetch = mockFetch(({ runId }) => [
+      { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+      { type: EventType.TEXT_MESSAGE_START, messageId: `answer-${++answer}`, role: 'assistant' },
+      { type: EventType.TEXT_MESSAGE_CONTENT, messageId: `answer-${answer}`, delta: 'Answer' },
+      { type: EventType.TEXT_MESSAGE_END, messageId: `answer-${answer}` },
+      { type: EventType.RUN_FINISHED, threadId: THREAD_ID, runId },
+    ])
+    const { chat } = createChat(fetch)
+
+    await chat.send('First question')
+    await chat.send('Second question')
+
+    expect(getInput(fetch.mock.calls[1][1]).messages.map(({ role }) => role)).toEqual([
+      'user',
+      'assistant',
+      'user',
+    ])
+    expect(chat.state.messages).toHaveLength(4)
+    expect(chat.state.status).toBe('finished')
+  })
+
+  it('stops the run without error when the user stops it', async () => {
+    const fetch = mockFetch(
+      ({ runId }) => [
+        { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+        { type: EventType.TEXT_MESSAGE_START, messageId: 'assistant-1', role: 'assistant' },
+        { type: EventType.TEXT_MESSAGE_CONTENT, messageId: 'assistant-1', delta: 'Partial' },
+      ],
+      { hang: true },
+    )
+    const { chat } = createChat(fetch)
+
+    const run = chat.send('Running shoes?')
+    await vi.waitFor(() => expect(chat.state.messages[1]?.content).toBe('Partial'))
+    chat.stop()
+    await run
+
+    expect(fetch.mock.calls[0][1].signal?.aborted).toBe(true)
+    expect(chat.state.status).toBe('stopped')
+    expect(chat.state.error).toBeUndefined()
+    expect(chat.state.messages[1]).toMatchObject({ content: 'Partial' })
+  })
+
+  it('stops the run without error when it is stopped before the response arrives', async () => {
+    const fetch = vi.fn<HttpAgentFetchFn>(
+      async (_url, { signal }) =>
+        new Promise((_resolve, reject) =>
+          signal?.addEventListener('abort', () =>
+            reject(new DOMException('The operation was aborted.', 'AbortError')),
+          ),
+        ),
+    )
+    const { chat } = createChat(fetch)
+
+    const run = chat.send('Running shoes?')
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+    chat.stop()
+    await run
+
+    expect(chat.state.status).toBe('stopped')
+    expect(chat.state.error).toBeUndefined()
+  })
+
+  it('ends the run with an error when the agent sends RUN_ERROR', async () => {
+    const { chat } = createChat(
+      mockFetch(({ runId }) => [
+        { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+        { type: EventType.RUN_ERROR, message: 'Agent overloaded', code: 'overloaded' },
+      ]),
+    )
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('error')
+    expect(chat.state.error).toEqual({ message: 'Agent overloaded', code: 'overloaded' })
+  })
+
+  it('ends the run with an error when the network fails', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetch = vi.fn<HttpAgentFetchFn>(async () =>
+      Promise.reject(new TypeError('Failed to fetch')),
+    )
+    const { chat } = createChat(fetch)
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('error')
+    expect(chat.state.error).toEqual({ message: 'Failed to fetch', code: undefined })
+    error.mockRestore()
+  })
+
+  it('ends the run with an error when the agent answers with an HTTP error', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const fetch = vi.fn<HttpAgentFetchFn>(async () =>
+      Promise.resolve(new Response('Internal error', { status: 500 })),
+    )
+    const { chat } = createChat(fetch)
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('error')
+    expect(chat.state.error?.message).toContain('500')
+    error.mockRestore()
+  })
+
+  it('ends the run with an error when the stream breaks the protocol', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const { chat } = createChat(
+      mockFetch(({ runId }) => [
+        { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+        { type: EventType.TEXT_MESSAGE_CONTENT, messageId: 'never-started', delta: 'Oops' },
+      ]),
+    )
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('error')
+    expect(chat.state.error?.message).toBeTruthy()
+    error.mockRestore()
+  })
+
+  it('starts a new conversation on reset', async () => {
+    const fetch = mockFetch()
+    const { chat } = createChat(fetch)
+    await chat.send('Running shoes?')
+
+    chat.reset()
+
+    expect(chat.state).toEqual({
+      threadId: expect.any(String),
+      status: 'idle',
+      messages: [],
+    })
+    expect(chat.state.threadId).not.toBe(THREAD_ID)
+
+    await chat.send('Hiking boots?')
+    expect(getInput(fetch.mock.calls[1][1])).toMatchObject({
+      threadId: chat.state.threadId,
+      messages: [{ role: 'user', content: 'Hiking boots?' }],
+    })
+  })
+
+  it('stops the run in progress on reset and ignores its late events', async () => {
+    const fetch = mockFetch(
+      ({ runId }) => [
+        { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+        { type: EventType.TEXT_MESSAGE_START, messageId: 'assistant-1', role: 'assistant' },
+        { type: EventType.TEXT_MESSAGE_CONTENT, messageId: 'assistant-1', delta: 'Partial' },
+      ],
+      { hang: true },
+    )
+    const { chat } = createChat(fetch)
+
+    const run = chat.send('Running shoes?')
+    await vi.waitFor(() => expect(chat.state.messages).toHaveLength(2))
+    chat.reset()
+    await run
+
+    expect(fetch.mock.calls[0][1].signal?.aborted).toBe(true)
+    expect(chat.state.status).toBe('idle')
+    expect(chat.state.messages).toEqual([])
+  })
+
+  it('stops the run in progress when a new message is sent', async () => {
+    let calls = 0
+    const fetch = vi.fn<HttpAgentFetchFn>(async (_url, requestInit) => {
+      const { runId } = getInput(requestInit)
+      const first = calls++ === 0
+      const events = first
+        ? [{ type: EventType.RUN_STARTED, threadId: THREAD_ID, runId }]
+        : getAgentStream(runId)
+      return Promise.resolve(
+        createSseResponse(toSse(events), { hang: first, signal: requestInit.signal ?? undefined }),
+      )
+    })
+    const { chat } = createChat(fetch)
+
+    const firstRun = chat.send('First question')
+    await vi.waitFor(() => expect(chat.state.runId).toBeDefined())
+    await chat.send('Second question')
+    await firstRun
+
+    expect(fetch.mock.calls[0][1].signal?.aborted).toBe(true)
+    expect(chat.state.status).toBe('finished')
+    expect(chat.state.messages.filter(({ role }) => role === 'user')).toHaveLength(2)
+  })
+})
