@@ -3,6 +3,14 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.17.0](https://github.com/empathyco/x/compare/@empathyco/x-utils@1.1.0...@empathyco/x-utils@1.17.0) (2026-12-01)
+## 16.0.0 (2026-11-30)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
 ## [1.16.0](https://github.com/empathyco/x/compare/@empathyco/x-utils@1.1.0...@empathyco/x-utils@1.16.0) (2026-11-30)
 
 ### Features
