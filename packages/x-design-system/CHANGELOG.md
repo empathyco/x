@@ -3,6 +3,15 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.22.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.22.0) (2026-12-02)
+## 16.0.0 (2026-11-30)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+* **xds:** support right-to-left documents in the design system components (#2211)
+
+
 ## [1.21.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.21.0) (2026-12-02)
 ## 16.0.0 (2026-11-30)
 
