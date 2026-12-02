@@ -63,20 +63,43 @@ jobs:
       - name: Publish packages to NPM
         run: pnpm run release:publish
 
+      # Tag every package with the version in its package.json, at the release commit. Do not rely on
+      # tools that may not be installed in the runner, and do not hide errors: the next release
+      # computes the changed packages and their versions from these tags (they must be annotated).
       - name: Create Git tags for published packages
+        id: tags
         run: |
-          # Get changed packages and create tags
-          changed_packages=$(lerna changed --json 2>/dev/null || echo "[]")
-          if [ "$changed_packages" != "[]" ]; then
-            echo "$changed_packages" | jq -r '.[] | "\(.name)@\(.version)"' | while read -r tag; do
+          for manifest in packages/*/package.json; do
+            [ "$(jq -r '.private // false' "$manifest")" = "true" ] && continue
+            tag=$(jq -r '"\(.name)@\(.version)"' "$manifest")
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              echo "Tag already exists: $tag"
+            else
               echo "Creating tag: $tag"
               git tag -a "$tag" -m "$tag"
-            done
-          else
-            echo "No packages to tag"
-          fi
+              [ "$manifest" = "packages/x-components/package.json" ] && echo "x_components_tag=$tag" >> "$GITHUB_OUTPUT"
+            fi
+          done
+          exit 0
 
       - name: Push commits and tags
         run: |
           git push origin ${{ github.ref_name }}
           git push origin --tags
+
+      # The release notes are the section of this version in the CHANGELOG.md, which lists the
+      # breaking changes. Only x-components has GitHub releases.
+      - name: Create the GitHub release of x-components
+        if: steps.tags.outputs.x_components_tag != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TAG: ${{ steps.tags.outputs.x_components_tag }}
+        run: |
+          version="${TAG##*@}"
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
+            packages/x-components/CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            gh release create "$TAG" --verify-tag --title "v$version" --notes-file release-notes.md
+          else
+            gh release create "$TAG" --verify-tag --title "v$version" --generate-notes
+          fi

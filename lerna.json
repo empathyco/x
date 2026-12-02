@@ -1,6 +1,6 @@
 {
   "version": "independent",
-  "ignoreChanges": ["pnpm-lock.yaml"],
+  "ignoreChanges": ["pnpm-lock.yaml", "**/CHANGELOG.md"],
   "changelogPreset": {
     "name": "conventionalcommits",
     "issuePrefixes": ["EX-"],
