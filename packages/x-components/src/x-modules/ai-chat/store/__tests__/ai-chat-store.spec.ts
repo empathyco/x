@@ -1,5 +1,7 @@
+import type { XComponentsAdapter } from '@empathyco/x-types'
 import type { XPluginOptions } from '../../../../plugins'
 import type { AiChatState } from '../types'
+import { endpointAdapterFactory, fetchRawHttpClient } from '@empathyco/x-adapter'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
@@ -11,7 +13,7 @@ import { aiChatXModule } from '../../x-module'
 function installAiChat(adapter?: { aiChat: ReturnType<typeof vi.fn> }) {
   const aiChat = adapter?.aiChat ?? defaultAiChat()
   const options: Partial<XPluginOptions> = {
-    adapter: { ...getMockedAdapter(), aiChat },
+    adapter: { ...getMockedAdapter(), aiChat: aiChat as XComponentsAdapter['aiChat'] },
     initialXModules: [aiChatXModule],
   }
   mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
@@ -125,6 +127,62 @@ describe('aiChat store', () => {
     await waitFor(() => getModuleState().status === 'stopped', 'the run to stop')
   })
 
+  it('aborts the request of an adapter created with the endpoint adapter factory', async () => {
+    const signals: AbortSignal[] = []
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      signals.push(init.signal!)
+      return createSseResponse(toSse([{ type: 'RUN_STARTED', threadId: 't', runId: 'run-1' }]), {
+        hang: true,
+        signal: init.signal!,
+      })
+    })
+    vi.stubGlobal('fetch', fetchMock)
+    installAiChat({
+      aiChat: vi.fn(
+        endpointAdapterFactory({
+          endpoint: 'https://agent.empathy.co/agui',
+          httpClient: fetchRawHttpClient,
+          defaultRequestOptions: { id: 'ai-chat', properties: { method: 'POST' } },
+        }),
+      ),
+    })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
+    await waitFor(() => signals.length > 0, 'the request to be sent')
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(signals[0]).toBeInstanceOf(AbortSignal)
+    expect(signals[0].aborted).toBe(false)
+
+    void XPlugin.store.dispatch('x/aiChat/stopChat')
+    await waitFor(() => getModuleState().status === 'stopped', 'the run to stop')
+    expect(signals[0].aborted).toBe(true)
+    vi.unstubAllGlobals()
+  })
+
+  it('aborts the run in progress when the plugin is reset', async () => {
+    let signal: AbortSignal | undefined
+    installAiChat({
+      aiChat: vi.fn(
+        async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+          signal = options?.properties?.signal
+          return createSseResponse(
+            toSse([{ type: 'RUN_STARTED', threadId: 't', runId: 'run-1' }]),
+            {
+              hang: true,
+              signal,
+            },
+          )
+        },
+      ),
+    })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
+    await waitFor(() => signal !== undefined, 'the request to be sent')
+
+    XPlugin.resetInstance()
+    expect(signal?.aborted).toBe(true)
+  })
+
   it('resets the conversation', async () => {
     installAiChat()
     void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query')
@@ -149,7 +207,7 @@ describe('aiChat store (Vuex fallback backend)', () => {
   it('sends a message and updates the state when the module is forced to Vuex', async () => {
     const aiChat = defaultAiChat()
     const options: Partial<XPluginOptions> = {
-      adapter: { ...getMockedAdapter(), aiChat },
+      adapter: { ...getMockedAdapter(), aiChat: aiChat as XComponentsAdapter['aiChat'] },
       initialXModules: [aiChatXModule],
       __PRIVATE__xModules: {
         aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
@@ -181,9 +239,9 @@ describe('aiChat wiring', () => {
     void XPlugin.bus.emit(
       'SearchResponseChanged',
       { totalResults: 7, request: {}, status: 'success' } as never,
-      { feature: 'search-box' },
+      { feature: 'search_box', moduleName: 'search' },
     )
     await waitFor(() => getModuleState().searchTotalResults === 7, 'the total results to be set')
-    expect(getModuleState().origin).toBe('search-box:none')
+    expect(getModuleState().origin).toBe('search_box:none')
   })
 })

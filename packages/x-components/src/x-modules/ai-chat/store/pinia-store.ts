@@ -3,60 +3,32 @@ import type { QueryOrigin, QueryOriginInit } from '../../../types'
 import type { AgUiChatState } from '../agui'
 import type { AiChatConfig } from '../config.types'
 import type { AiChatMessageInput, AiChatState } from './types'
-import { randomUUID } from '@ag-ui/client'
 import { defineXStore } from '../../../store/pinia/define-x-store'
 import { createOrigin } from '../../../utils/origin'
-import { getAiChatController } from './chat.controller'
+import { disposeAiChatController, getAiChatController } from './chat.controller'
+import { applyChatState, createAiChatState } from './module'
 
 /**
- * The state of the AI chat module, as a slice of a Pinia store.
+ * Gets the AG-UI chat that backs the Pinia store. It is not part of the state, as it is not
+ * serializable: the chat controller keeps it, keyed by the store.
  *
- * @internal
- */
-interface AiChatStoreApi extends AiChatState {
-  applyChatState: (snapshot: AgUiChatState) => void
-}
-
-/**
- * Creates the initial state of the AI chat module.
- *
- * @returns The initial state.
- * @internal
- */
-export function createAiChatState(): AiChatState {
-  return {
-    config: {},
-    params: {},
-    origin: null,
-    searchTotalResults: 0,
-    threadId: randomUUID(),
-    runId: undefined,
-    status: 'idle',
-    error: undefined,
-    outcome: undefined,
-    interrupts: [],
-    messages: [],
-  }
-}
-
-/**
- * Gets the AG-UI chat that backs the store of `self`.
- *
- * @param self - The store that owns the chat.
+ * @param store - The Pinia store.
  * @returns The AG-UI chat.
  * @internal
  */
-function chatOf(self: AiChatStoreApi) {
-  return getAiChatController(self, {
-    getParams: () => self.params,
-    getThreadId: () => self.threadId,
-    getCustomEventHandlers: () => self.config.customEventHandlers,
-    onStateChange: snapshot => self.applyChatState(snapshot),
+function chatOf(store: AiChatState & { applyChatState: (snapshot: AgUiChatState) => void }) {
+  return getAiChatController(store, {
+    getParams: () => store.params,
+    getThreadId: () => store.threadId,
+    getCustomEventHandlers: () => store.config.customEventHandlers,
+    onStateChange: snapshot => {
+      store.applyChatState(snapshot)
+    },
   })
 }
 
 /**
- * The Pinia store of the AI chat module.
+ * The Pinia store of the AI chat module. It mirrors the Vuex {@link aiChatXStoreModule}.
  *
  * The state is exposed through the Vuex store by the coexistence layer, so the public Vuex API
  * keeps working. See issue #2210.
@@ -67,46 +39,44 @@ export const aiChatXStore = defineXStore('aiChat', {
   state: createAiChatState,
   actions: {
     setConfig(config: AiChatConfig) {
-      ;(this as unknown as AiChatState).config = config
+      this.config = config
     },
     mergeConfig(config: Partial<AiChatConfig>) {
-      Object.assign((this as unknown as AiChatState).config, config)
+      Object.assign(this.config, config)
     },
     setParams(params: Dictionary<unknown>) {
-      ;(this as unknown as AiChatState).params = params
+      this.params = params
     },
     setOrigin(origin: QueryOrigin | null) {
-      ;(this as unknown as AiChatState).origin = origin
+      this.origin = origin
     },
     setSearchTotalResults(totalResults: number) {
-      ;(this as unknown as AiChatState).searchTotalResults = totalResults
+      this.searchTotalResults = totalResults
     },
     applyChatState(snapshot: AgUiChatState) {
-      const state = this as unknown as AiChatState
-      state.threadId = snapshot.threadId
-      state.runId = snapshot.runId
-      state.status = snapshot.status
-      state.error = snapshot.error
-      state.outcome = snapshot.outcome
-      state.interrupts = snapshot.interrupts
-      state.messages = snapshot.messages
+      this.$patch(state => {
+        applyChatState(state, snapshot)
+      })
     },
     saveOrigin(queryOriginInit: QueryOriginInit) {
-      ;(this as unknown as AiChatState).origin = createOrigin(queryOriginInit) as QueryOrigin | null
+      this.origin = createOrigin(queryOriginInit) as QueryOrigin | null
     },
-    async sendChatMessage(input: AiChatMessageInput) {
+    async sendChatMessage(input: AiChatMessageInput): Promise<void> {
       const { content, parameters } = typeof input === 'string' ? { content: input } : input
-      return chatOf(this as unknown as AiChatStoreApi).send(content, parameters)
+      return chatOf(this).send(content, parameters)
     },
     stopChat() {
-      chatOf(this as unknown as AiChatStoreApi).stop()
+      chatOf(this).stop()
     },
     resetChat() {
-      chatOf(this as unknown as AiChatStoreApi).reset()
+      chatOf(this).reset()
     },
   },
   bridge: {
     mutations: ['setParams', 'setOrigin', 'setSearchTotalResults', 'setConfig', 'mergeConfig'],
     actions: ['sendChatMessage', 'stopChat', 'resetChat', 'saveOrigin'],
+  },
+  dispose: store => {
+    disposeAiChatController(store)
   },
 })

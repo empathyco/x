@@ -200,6 +200,13 @@ export class XPlugin {
   protected unlinkReplaceStateFns: Array<() => void> = []
 
   /**
+   * Functions to release the resources of the Pinia stores that are not part of their state.
+   *
+   * @internal
+   */
+  protected disposePiniaStoreFns: Array<() => void> = []
+
+  /**
    * The Vue application instance, passed by the installation method.
    *
    * @internal
@@ -438,6 +445,12 @@ export class XPlugin {
       actions: piniaStore.bridge.actions,
     })
     this.unlinkReplaceStateFns.push(linkReplaceState(this.store, name, piniaStoreInstance))
+    if (piniaStore.dispose) {
+      const dispose = piniaStore.dispose
+      this.disposePiniaStoreFns.push(() => {
+        dispose(piniaStoreInstance)
+      })
+    }
     this.piniaStores.set(name, piniaStoreInstance)
   }
 
@@ -538,6 +551,14 @@ export class XPlugin {
       unlink()
     })
     this.unlinkReplaceStateFns = []
+    this.disposePiniaStoreFns.forEach(dispose => {
+      try {
+        dispose()
+      } catch (error) {
+        console.error('[XPlugin] Error disposing a Pinia store:', error)
+      }
+    })
+    this.disposePiniaStoreFns = []
     this.piniaStores.forEach(piniaStore => {
       piniaStore.$dispose()
       if (this.pinia) {

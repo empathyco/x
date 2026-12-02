@@ -7,11 +7,33 @@ import type {
   AiChatState,
   AiChatXStoreModule,
 } from './types'
+import { randomUUID } from '@ag-ui/client'
 import { XPlugin } from '../../../plugins'
 import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
 import { createOrigin } from '../../../utils/origin'
 import { getAiChatController } from './chat.controller'
-import { createAiChatState } from './pinia-store'
+
+/**
+ * Creates the initial state of the AI chat module.
+ *
+ * @returns The initial state.
+ * @internal
+ */
+export function createAiChatState(): AiChatState {
+  return {
+    config: {},
+    params: {},
+    origin: null,
+    searchTotalResults: 0,
+    threadId: randomUUID(),
+    runId: undefined,
+    status: 'idle',
+    error: undefined,
+    outcome: undefined,
+    interrupts: [],
+    messages: [],
+  }
+}
 
 /**
  * Gets the AG-UI chat that backs the module, exposing it through the Vuex store.
@@ -36,7 +58,7 @@ function chatOf(context: AiChatActionContext) {
  * @param snapshot - The snapshot to apply.
  * @internal
  */
-function applyChatState(state: AiChatState, snapshot: AgUiChatState): void {
+export function applyChatState(state: AiChatState, snapshot: AgUiChatState): void {
   state.threadId = snapshot.threadId
   state.runId = snapshot.runId
   state.status = snapshot.status

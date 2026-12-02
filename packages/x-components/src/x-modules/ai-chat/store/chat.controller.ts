@@ -46,11 +46,15 @@ export function getAiChatController(owner: object, options: AiChatControllerOpti
     chat = createAgUiChat({
       threadId: options.getThreadId?.(),
       fetch: async (_url, init) => {
-        // The adapter builds the URL and the body of the request. The run input is read from the
-        // body of the agent, and the `extraParams` are the ones of the store at request time.
+        // `fetch` is the extension point of the official `HttpAgent` to change the transport. The
+        // agent has already validated the run input (`enforceOutgoingInput`) and serialized it in
+        // the body, so it is parsed back to send it through the adapter, which builds the URL and
+        // the body of the request. Overriding `HttpAgent.run` instead would skip that validation.
+        // The `extraParams` are the ones of the store at request time.
         const runInput = JSON.parse(String(init.body)) as RunAgentInput
         const request: AiChatRequest = { ...runInput, extraParams: options.getParams() }
-        // The adapter is not `cancelable`: the agent aborts the request through the `signal`.
+        // With a `signal`, the adapter does not cancel the request by id: the agent aborts it on
+        // stop, new message or new conversation.
         return XPlugin.adapter.aiChat!(request, { properties: { signal: init.signal } })
       },
       customEventHandlers: options.getCustomEventHandlers?.(),

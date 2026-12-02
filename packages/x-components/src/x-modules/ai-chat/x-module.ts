@@ -21,6 +21,9 @@ export type AiChatXModule = XModule<AiChatXStoreModule>
  * issue #2210). The Vuex `storeModule` is the fallback, used when the host overrides the getters,
  * mutations or actions of the module through `__PRIVATE__xModules`.
  *
+ * @remarks Pinia is an optional peer dependency of X Components, but this module imports it, so
+ * the projects that import the `AI chat` entry point must have `pinia` installed.
+ *
  * @public
  */
 export const aiChatXModule: AiChatXModule = {
