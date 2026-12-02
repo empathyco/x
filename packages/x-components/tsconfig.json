@@ -9,7 +9,9 @@
     "module": "esnext",
     "moduleResolution": "node",
     "paths": {
-      "@x/*": ["src/*"] // For demo purposes
+      "@x/*": ["src/*"], // For demo purposes
+      // `moduleResolution: node` does not read the `exports` of the package: only for the contract tests
+      "@a2ui/web_core/v0_9": ["../../node_modules/@a2ui/web_core/src/v0_9/index.d.ts"]
     },
     "types": ["vitest/globals", "node"],
     "strict": true,
