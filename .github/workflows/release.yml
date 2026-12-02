@@ -29,8 +29,7 @@ jobs:
       - name: Git checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          # The latest commit of the branch, not the one that triggered the run. The runs are
-          # queued, so that commit may not include the release commit of a previous run.
+          # Latest commit: a queued run may not include the previous release commit
           ref: ${{ github.ref_name }}
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
@@ -55,25 +54,19 @@ jobs:
       - name: Tests
         run: pnpm run test:unit
 
-      # Versions the packages, writes the changelogs and creates the release commit and one annotated
-      # tag per package (`name@version`). The next release computes the changed packages and their
-      # versions from these tags. The commit message has `[skip ci]` (see `lerna.json`).
+      # Creates the release commit and the annotated tags (the next release is computed from them)
       - name: Prepare the release (version, commit and tag the packages)
         run: pnpm run release:prepare
 
-      # Push before publishing. If `main` moved while this run was working, the push is rejected and
-      # nothing is published: the run of the newer commit releases everything. Publishing first left
-      # versions in npm that were not in `main`, and the next run found them "already published".
+      # Before publishing: if `main` moved, nothing is published and the newer run takes over
       - name: Push commits and tags
         run: git push --atomic origin ${{ github.ref_name }} --tags
 
-      # Publishes the versions that are not in npm yet, so it can be retried if it fails.
+      # Only publishes what is not in npm yet, so it can be retried
       - name: Publish packages to NPM
         run: pnpm run release:publish
 
-      # The release notes are the section of this version in the CHANGELOG.md, which lists the
-      # breaking changes. Only x-components has GitHub releases. `--verify-tag` fails instead of
-      # creating a lightweight tag if the tag is missing.
+      # Only x-components has releases, with its CHANGELOG section as notes
       - name: Create the GitHub release of x-components
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
