@@ -136,6 +136,18 @@ describe('fetch httpClient testing', () => {
       ).toHaveLength(3)
     })
 
+    it('uses the signal of the request properties instead of cancelling by id', async () => {
+      const controller = new AbortController()
+      await Promise.all([
+        fetchRawHttpClient(endpoint, { properties: { signal: controller.signal } }),
+        fetchRawHttpClient(endpoint, { properties: { signal: controller.signal } }),
+      ])
+
+      expect(window.fetch).toHaveBeenCalledTimes(2)
+      expect(window.fetch).toHaveBeenNthCalledWith(1, endpoint, { signal: controller.signal })
+      expect(window.fetch).toHaveBeenNthCalledWith(2, endpoint, { signal: controller.signal })
+    })
+
     describe('when `sendParamsInBody` is `true`', () => {
       it('sends the data in the body', async () => {
         await fetchRawHttpClient(endpoint, {

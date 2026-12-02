@@ -158,6 +158,33 @@ describe('adapterFactory tests', () => {
     expect(extendedResponse).toEqual(extendedMappedResponse)
   })
 
+  it('should keep the signal of the request properties by reference', async () => {
+    const controller = new AbortController()
+    const { endpointAdapter, options, mockedHttpClient } = createEndpointAdapterFactoryOptions<
+      TestRequest,
+      TestResponse
+    >({
+      options: {
+        defaultRequestOptions: {
+          id: 'test',
+          properties: { method: 'POST', headers: { a: '1' } },
+        },
+      },
+    })
+
+    await endpointAdapter(request, {
+      properties: { signal: controller.signal, headers: { b: '2' } },
+    })
+
+    expect(mockedHttpClient).toHaveBeenCalledWith(options.endpoint, {
+      id: 'test',
+      properties: { method: 'POST', headers: { a: '1', b: '2' }, signal: controller.signal },
+      parameters: request,
+    })
+    const [, requestOptions] = mockedHttpClient.mock.calls[0] as unknown as [string, RequestOptions]
+    expect(requestOptions.properties?.signal).toBe(controller.signal)
+  })
+
   it('should use the raw request if no requestMapper is provided', async () => {
     const { endpointAdapter, options, mockedHttpClient, mockedRequestMapper } =
       createEndpointAdapterFactoryOptions<TestRequest, TestResponse>({

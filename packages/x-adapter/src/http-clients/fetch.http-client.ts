@@ -7,6 +7,8 @@ import { buildUrl, toJson } from './utils'
  * The `fetchRawHttpClient()` function is a http client implementation using the `fetch` WebAPI.
  *
  * @remarks This fucntion will replace the current `fetchHttpClient` in a possible future breaking change.
+ * When the request properties have a `signal`, the caller owns the cancellation of the request, so
+ * it is not cancelled by id.
  *
  * @param endpoint - The endpoint to make the request to.
  * @param options - The request options.
@@ -32,7 +34,8 @@ export const fetchRawHttpClient: HttpClient = async (
     sendEmptyParams = false,
   } = {},
 ) => {
-  const signal = cancelable ? { signal: abortAndGetNewAbortSignal(id) } : {}
+  const signal =
+    properties?.signal != null ? {} : cancelable ? { signal: abortAndGetNewAbortSignal(id) } : {}
   if (!sendEmptyParams) {
     parameters = cleanEmpty(parameters)
   }

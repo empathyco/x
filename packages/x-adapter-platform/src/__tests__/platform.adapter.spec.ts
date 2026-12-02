@@ -883,6 +883,7 @@ describe('platformAdapter tests', () => {
     const chatInit = {
       method: 'POST',
       headers: { accept: 'text/event-stream', 'Content-Type': 'application/json' },
+      signal: expect.anything(),
       body: JSON.stringify(chatBody),
     }
     const followupsRequest: AiChatFollowupsRequest = {
@@ -971,22 +972,30 @@ describe('platformAdapter tests', () => {
       },
     )
 
-    it('should not abort the previous ai chat request', async () => {
+    it('should abort the previous ai chat request', async () => {
       const fetchMock = mockFetch({})
 
-      await Promise.all([platformAdapter.aiChat(chatRequest), platformAdapter.aiChat(chatRequest)])
+      const first = platformAdapter.aiChat(chatRequest)
+      const second = platformAdapter.aiChat(chatRequest)
 
-      expect(fetchMock).toHaveBeenCalledTimes(2)
-      expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('signal')
+      await expect(first).rejects.toThrow('Aborted')
+      await expect(second).resolves.toBeDefined()
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(true)
+      expect(fetchMock.mock.calls[1][1].signal?.aborted).toBe(false)
     })
 
     it('should use the signal of the request properties to abort the ai chat request', async () => {
       const fetchMock = mockFetch({})
       const controller = new AbortController()
 
-      await platformAdapter.aiChat(chatRequest, { properties: { signal: controller.signal } })
+      await Promise.all([
+        platformAdapter.aiChat(chatRequest, { properties: { signal: controller.signal } }),
+        platformAdapter.aiChat(chatRequest, { properties: { signal: controller.signal } }),
+      ])
 
+      expect(fetchMock).toHaveBeenCalledTimes(2)
       expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal)
+      expect(fetchMock.mock.calls[1][1].signal).toBe(controller.signal)
     })
 
     it.each(environments)(
@@ -1060,7 +1069,7 @@ describe('platformAdapter tests', () => {
 
       await expect(chat).resolves.toBeDefined()
       await expect(response).resolves.toStrictEqual(followups)
-      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(false)
     })
 
     it('should keep resolving no follow-ups on errors after extending the endpoint', async () => {

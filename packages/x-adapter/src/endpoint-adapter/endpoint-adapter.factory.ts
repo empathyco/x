@@ -1,3 +1,4 @@
+import type { RequestOptions } from '../http-clients/types'
 import type { Mapper } from '../mappers/types'
 import type {
   EndpointAdapterFactory,
@@ -39,7 +40,7 @@ export const endpointAdapterFactory: EndpointAdapterFactory = <Request, Response
 
     return httpClient(
       endpoint,
-      deepMerge({}, defaultRequestOptions, requestOptions, { parameters: requestParameters }),
+      mergeRequestOptions(defaultRequestOptions, requestOptions, { parameters: requestParameters }),
     ).then(response => responseMapper(response, { endpoint, requestParameters }))
   }
 
@@ -52,6 +53,34 @@ export const endpointAdapterFactory: EndpointAdapterFactory = <Request, Response
     } as EndpointAdapterOptions<NewRequest, NewResponse>)
 
   return endpointAdapter
+}
+
+/**
+ * Deep merges the request options. The `signal` of the request properties is kept by reference,
+ * as a deep merge would clone the `AbortSignal` into a plain object. The last signal wins.
+ *
+ * @param options - The request options to merge, from lower to higher priority.
+ *
+ * @returns The merged request options.
+ * @internal
+ */
+function mergeRequestOptions(
+  ...options: Omit<RequestOptions, 'endpoint'>[]
+): Omit<RequestOptions, 'endpoint'> {
+  let signal: AbortSignal | null | undefined
+  const optionsWithoutSignal = options.map(option => {
+    if (option.properties?.signal === undefined) {
+      return option
+    }
+    const { signal: optionSignal, ...properties } = option.properties
+    signal = optionSignal
+    return { ...option, properties }
+  })
+  const mergedOptions: Omit<RequestOptions, 'endpoint'> = deepMerge({}, ...optionsWithoutSignal)
+  if (signal !== undefined) {
+    mergedOptions.properties = { ...mergedOptions.properties, signal }
+  }
+  return mergedOptions
 }
 
 /**
