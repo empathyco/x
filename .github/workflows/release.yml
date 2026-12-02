@@ -72,22 +72,22 @@ jobs:
         run: pnpm run release:publish
 
       # The release notes are the section of this version in the CHANGELOG.md, which lists the
-      # breaking changes. Only x-components has GitHub releases.
-      - name: Get the release notes of x-components
-        id: release
+      # breaking changes. Only x-components has GitHub releases. `--verify-tag` fails instead of
+      # creating a lightweight tag if the tag is missing.
+      - name: Create the GitHub release of x-components
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           tag=$(jq -r '"\(.name)@\(.version)"' packages/x-components/package.json)
           version="${tag##*@}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists: $tag"
+            exit 0
+          fi
           awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
             packages/x-components/CHANGELOG.md > release-notes.md
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Create the GitHub release of x-components
-        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
-        with:
-          token: ${{ steps.app-token.outputs.token }}
-          tag: ${{ steps.release.outputs.tag }}
-          name: v${{ steps.release.outputs.version }}
-          bodyFile: release-notes.md
-          skipIfReleaseExists: true
+          if [ -s release-notes.md ]; then
+            gh release create "$tag" --verify-tag --title "v$version" --notes-file release-notes.md
+          else
+            gh release create "$tag" --verify-tag --title "v$version" --generate-notes
+          fi
