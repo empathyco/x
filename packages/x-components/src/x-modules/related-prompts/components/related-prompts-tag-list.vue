@@ -3,7 +3,7 @@
     :key="x.query.search"
     ref="slidingPanelRef"
     class="x-related-prompts-tag-list-panel"
-    :class="{ 'x-related-prompts-tag-list--placeholder': relatedPrompts.length === 0 }"
+    :class="{ 'x-related-prompts-tag-list--placeholder': visibleRelatedPrompts.length === 0 }"
     :fade="selectedPromptIndex === -1"
     :reset-on-content-change="false"
     :button-class="buttonClass"
@@ -157,24 +157,25 @@ export default defineComponent({
       relatedPrompts,
       selectedPrompt: selectedPromptIndex,
       status,
-      config,
       lastRequest,
     } = useState('relatedPrompts')
     const { request } = useGetter('relatedPrompts')
-
     /**
-     * Whether the component is a placeholder: `requestOnlyWhenVisible` is enabled and the related
-     * prompts of the current request have not been fetched yet. While it is a placeholder, it
-     * renders no related prompts (the ones in the state may belong to a previous request) and it
-     * has zero height, so no gap is left if the request returns no related prompts.
+     * Whether the related prompts in the state belong to the current request.
+     */
+    const isUpToDate = computed(
+      () =>
+        status.value === 'success' &&
+        deepEqual(lastRequest.value ?? undefined, request.value ?? undefined),
+    )
+    /**
+     * Whether the component is a placeholder: the related prompts of the current request have not
+     * been fetched yet. While it is a placeholder, it renders no related prompts (the ones in the
+     * state may belong to a previous request) and it has zero height, so no gap is left if the
+     * request returns no related prompts.
      */
     const showPlaceholder = computed(
-      () =>
-        !!config.value?.requestOnlyWhenVisible &&
-        !!request.value &&
-        status.value !== 'error' &&
-        (status.value !== 'success' ||
-          !deepEqual(lastRequest.value ?? undefined, request.value ?? undefined)),
+      () => !!request.value && status.value !== 'error' && !isUpToDate.value,
     )
 
     const clickedListItemIndex = ref<number | null>(null)
@@ -184,21 +185,12 @@ export default defineComponent({
     const slidingPanelRef = ref<InstanceType<typeof SlidingPanel>>()
 
     /**
-     * The root element of the component. It is `null` while nothing is rendered.
-     */
-    const element = computed(() => {
-      const el: unknown = slidingPanelRef.value?.$el
-      return el instanceof HTMLElement ? el : null
-    })
-
-    /**
      * Whether the component is visible in its scroll container. Zero threshold so the placeholder,
      * which has no height, is detected as visible. The 1px bottom `rootMargin`, computed against
      * the nearest scroll container, makes it visible also when it is the last element of the
      * scrollable content, where it would lie on the bottom edge of the container.
      */
-    const isElementVisible = useElementVisibility(element, {
-      threshold: 0,
+    const isElementVisible = useElementVisibility(slidingPanelRef, {
       rootMargin: '0px 0px 1px 0px',
     })
 
@@ -392,8 +384,6 @@ export default defineComponent({
       visibleRelatedPrompts,
       listItems,
       slidingPanelRef,
-      relatedPrompts,
-      showPlaceholder,
       isAnimating,
       x,
     }
@@ -456,10 +446,10 @@ When the `requestOnlyWhenVisible` option of the related prompts module config is
 related prompts are only requested while this component is visible in the viewport. If it becomes
 visible again with the same request as the last one, the request is not repeated.
 
-While the related prompts of the current request have not been fetched yet, the component renders
-no related prompts and has the `x-related-prompts-tag-list--placeholder` class, which sets its
-height, vertical margins and paddings to `0`. Its visibility is still detected while it is in the
-viewport, and no gap is left if the request returns no related prompts.
+Regardless of that option, while the related prompts of the current request have not been fetched
+yet, the component renders no related prompts and has the `x-related-prompts-tag-list--placeholder`
+class, which sets its height, vertical margins and paddings to `0`. Its visibility is still detected
+while it is in the viewport, and no gap is left if the request returns no related prompts.
 
 ```js
 new XInstaller({

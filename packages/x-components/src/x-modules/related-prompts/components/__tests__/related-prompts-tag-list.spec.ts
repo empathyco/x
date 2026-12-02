@@ -27,7 +27,6 @@ const relatedPromptsStub = getRelatedPromptsStub(5)
 const stateRelatedPromptsStub = ref(relatedPromptsStub)
 const selectedPromptIndexStub = ref(-1)
 const queryStub = reactive({ search: 'query' })
-const configStub = ref({ requestOnlyWhenVisible: false })
 const statusStub = ref('success')
 const requestStub = ref<{ query: string } | null>({ query: 'query' })
 const lastRequestStub = ref<{ query: string } | null>({ query: 'query' })
@@ -45,7 +44,6 @@ const xUseStateMock = vi.fn((module: string, paths: string[]) => {
   return {
     selectedPrompt: selectedPromptIndexStub,
     relatedPrompts: stateRelatedPromptsStub,
-    config: configStub,
     status: statusStub,
     lastRequest: lastRequestStub,
   }
@@ -125,7 +123,6 @@ describe('relatedPromptsTagList component', () => {
     selectedPromptIndexStub.value = -1
     isElementVisible.value = false
     stateRelatedPromptsStub.value = relatedPromptsStub
-    configStub.value = { requestOnlyWhenVisible: false }
     statusStub.value = 'success'
     requestStub.value = { query: 'query' }
     lastRequestStub.value = { query: 'query' }
@@ -334,7 +331,7 @@ describe('relatedPromptsTagList component', () => {
 
     expect(useElementVisibility).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ threshold: 0, rootMargin: '0px 0px 1px 0px' }),
+      expect.objectContaining({ rootMargin: '0px 0px 1px 0px' }),
     )
 
     isElementVisible.value = true
@@ -369,16 +366,7 @@ describe('relatedPromptsTagList component', () => {
       expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
     })
 
-    it('renders the related prompts when `requestOnlyWhenVisible` is disabled', () => {
-      statusStub.value = 'initial'
-      lastRequestStub.value = null
-      const sut = render()
-
-      expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
-    })
-
     it('renders no related prompts while the current request has not been made', () => {
-      configStub.value = { requestOnlyWhenVisible: true }
       lastRequestStub.value = { query: 'previous query' }
       const sut = render()
 
@@ -386,15 +374,14 @@ describe('relatedPromptsTagList component', () => {
     })
 
     it('renders no related prompts while the current request is loading', () => {
-      configStub.value = { requestOnlyWhenVisible: true }
       statusStub.value = 'loading'
       const sut = render()
 
       expect(sut.listItems).toHaveLength(0)
+      expect(sut.slidingPanel.classes()).toContain(placeholderClass)
     })
 
     it('renders the related prompts once the current request succeeded or failed', async () => {
-      configStub.value = { requestOnlyWhenVisible: true }
       const sut = render()
 
       expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
@@ -406,7 +393,6 @@ describe('relatedPromptsTagList component', () => {
     })
 
     it('renders the related prompts when there is no request', () => {
-      configStub.value = { requestOnlyWhenVisible: true }
       statusStub.value = 'initial'
       requestStub.value = null
       const sut = render()

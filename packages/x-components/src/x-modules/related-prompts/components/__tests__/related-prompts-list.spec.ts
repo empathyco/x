@@ -107,14 +107,15 @@ describe('testing RelatedPromptsList component', () => {
       expect(getRenderedItems()).toHaveLength(5)
     })
 
-    it('does not insert any group when the related prompts are outdated', async () => {
+    it('inserts an empty group when the related prompts are outdated', async () => {
       const { getRenderedItems } = await render({
         requestOnlyWhenVisible: false,
         relatedPrompts: getRelatedPromptsStub(2),
         query: 'shirt',
       })
-
-      expect(getGroups(getRenderedItems())).toHaveLength(0)
+      expect(getGroups(getRenderedItems())).toEqual([
+        { modelName: 'RelatedPromptsGroup', prompts: '0' },
+      ])
     })
   })
 
@@ -141,14 +142,13 @@ describe('testing RelatedPromptsList component', () => {
       expect(getRenderedItems()[2]).toEqual({ modelName: 'RelatedPromptsGroup', prompts: '2' })
     })
 
-    it('keeps inserting the group when the related prompts are outdated', async () => {
+    it('inserts an empty group when the related prompts are outdated', async () => {
       const { getRenderedItems } = await render({
         relatedPrompts: getRelatedPromptsStub(2),
         query: 'shirt',
         lastRequest: { query: 'shirt', extraParams: {} },
       })
-
-      expect(getRenderedItems()[2]).toEqual({ modelName: 'RelatedPromptsGroup', prompts: '2' })
+      expect(getRenderedItems()[2]).toEqual({ modelName: 'RelatedPromptsGroup', prompts: '0' })
       expect(getRenderedItems()).toHaveLength(5)
     })
   })
