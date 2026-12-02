@@ -55,30 +55,11 @@ jobs:
       - name: Tests
         run: pnpm run test:unit
 
-      - name: Prepare the release (version packages)
+      # Versions the packages, writes the changelogs and creates the release commit and one annotated
+      # tag per package (`name@version`). The next release computes the changed packages and their
+      # versions from these tags. The commit message has `[skip ci]` (see `lerna.json`).
+      - name: Prepare the release (version, commit and tag the packages)
         run: pnpm run release:prepare
-
-      - name: Commit release changes
-        run: |
-          git add .
-          git commit -m "chore(release): prepare release [skip ci]" || echo "No changes to commit"
-
-      # Tag every package with the version in its package.json, at the release commit. Do not rely on
-      # tools that may not be installed in the runner, and do not hide errors: the next release
-      # computes the changed packages and their versions from these tags (they must be annotated).
-      - name: Create Git tags for published packages
-        run: |
-          for manifest in packages/*/package.json; do
-            [ "$(jq -r '.private // false' "$manifest")" = "true" ] && continue
-            tag=$(jq -r '"\(.name)@\(.version)"' "$manifest")
-            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
-              echo "Tag already exists: $tag"
-            else
-              echo "Creating tag: $tag"
-              git tag -a "$tag" -m "$tag"
-            fi
-          done
-          exit 0
 
       # Push before publishing. If `main` moved while this run was working, the push is rejected and
       # nothing is published: the run of the newer commit releases everything. Publishing first left
@@ -92,20 +73,21 @@ jobs:
 
       # The release notes are the section of this version in the CHANGELOG.md, which lists the
       # breaking changes. Only x-components has GitHub releases.
-      - name: Create the GitHub release of x-components
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+      - name: Get the release notes of x-components
+        id: release
         run: |
           tag=$(jq -r '"\(.name)@\(.version)"' packages/x-components/package.json)
           version="${tag##*@}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists: $tag"
-            exit 0
-          fi
           awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
             packages/x-components/CHANGELOG.md > release-notes.md
-          if [ -s release-notes.md ]; then
-            gh release create "$tag" --verify-tag --title "v$version" --notes-file release-notes.md
-          else
-            gh release create "$tag" --verify-tag --title "v$version" --generate-notes
-          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Create the GitHub release of x-components
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          tag: ${{ steps.release.outputs.tag }}
+          name: v${{ steps.release.outputs.version }}
+          bodyFile: release-notes.md
+          skipIfReleaseExists: true
