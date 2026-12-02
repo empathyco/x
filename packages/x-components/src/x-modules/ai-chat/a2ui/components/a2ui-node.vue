@@ -1,3 +1,4 @@
+<script lang="ts">
 import type { Component, VNode } from 'vue'
 import type { A2uiChildReference } from '../resolve'
 import { camelize, defineComponent, h, inject, onErrorCaptured } from 'vue'
@@ -31,7 +32,7 @@ function getDeclaredProps(component: Component): Set<string> {
  *
  * @internal
  */
-export const A2uiNode = defineComponent({
+const A2uiNode = defineComponent({
   name: 'AiChatA2uiNode',
   props: {
     /** Id of the component to render. */
@@ -97,3 +98,6 @@ export const A2uiNode = defineComponent({
     }
   },
 })
+
+export default A2uiNode
+</script>

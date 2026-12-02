@@ -8,22 +8,19 @@
       :surface="surface"
       :catalog="mergedCatalog"
       :classes="{ result: ui?.result }"
+      :result-slot="$slots.result"
       data-test="a2ui-surface"
-    >
-      <template v-if="$slots.result" #result="{ result }">
-        <slot name="result" :result="result" />
-      </template>
-    </A2uiSurfaceView>
+    />
   </div>
 </template>
 
-<script lang="ts">
+<script setup lang="ts">
 import type { PropType } from 'vue'
 import type { A2uiCatalog } from '../a2ui/catalog'
 import type { AiChatA2uiSurfaceUi } from './ui.types'
-import { computed, defineComponent } from 'vue'
+import { computed } from 'vue'
 import { AI_CHAT_A2UI_CATALOG_ID, aiChatA2uiCatalog } from '../a2ui/catalog'
-import { A2uiSurfaceView } from '../a2ui/components/a2ui-surface-view'
+import A2uiSurfaceView from '../a2ui/components/a2ui-surface-view.vue'
 import { warnA2ui } from '../a2ui/log'
 import { processA2uiOperations } from '../a2ui/processor'
 
@@ -37,51 +34,46 @@ import { processA2uiOperations } from '../a2ui/processor'
  *
  * @public
  */
-export default defineComponent({
-  name: 'AiChatA2uiSurface',
-  components: { A2uiSurfaceView },
-  props: {
-    /**
-     * The A2UI operations of the agent, in order. Use `getA2uiOperations` to get them from an
-     * activity message. The surfaces are rebuilt whenever they change.
-     */
-    operations: {
-      type: Array as PropType<readonly unknown[]>,
-      required: true,
-    },
-    /** The components to add to the default catalog (or to replace its ones). */
-    catalog: Object as PropType<A2uiCatalog>,
-    /**
-     * Identifier of the catalog of the surfaces to render. The surfaces that the agent creates with
-     * another catalog are ignored.
-     */
-    catalogId: {
-      type: String,
-      default: AI_CHAT_A2UI_CATALOG_ID,
-    },
-    /** The classes to add to the elements of the component. */
-    ui: Object as PropType<AiChatA2uiSurfaceUi>,
-  },
-  setup(props) {
-    const mergedCatalog = computed<A2uiCatalog>(() => ({
-      ...aiChatA2uiCatalog,
-      ...props.catalog,
-    }))
+defineOptions({ name: 'AiChatA2uiSurface' })
 
-    const surfaces = computed(() =>
-      [...processA2uiOperations(props.operations).values()].filter(surface => {
-        const isRenderable = surface.catalogId === props.catalogId
-        if (!isRenderable) {
-          warnA2ui(
-            `Ignoring the surface "${surface.surfaceId}" of the catalog "${surface.catalogId}": ` +
-              `the catalog is "${props.catalogId}".`,
-          )
-        }
-        return isRenderable
-      }),
-    )
-
-    return { mergedCatalog, surfaces }
+const props = defineProps({
+  /**
+   * The A2UI operations of the agent, in order. Use `getA2uiOperations` to get them from an
+   * activity message. The surfaces are rebuilt whenever they change.
+   */
+  operations: {
+    type: Array as PropType<readonly unknown[]>,
+    required: true,
   },
+  /** The components to add to the default catalog (or to replace its ones). */
+  catalog: Object as PropType<A2uiCatalog>,
+  /**
+   * Identifier of the catalog of the surfaces to render. The surfaces that the agent creates with
+   * another catalog are ignored.
+   */
+  catalogId: {
+    type: String,
+    default: AI_CHAT_A2UI_CATALOG_ID,
+  },
+  /** The classes to add to the elements of the component. */
+  ui: Object as PropType<AiChatA2uiSurfaceUi>,
 })
+
+const mergedCatalog = computed<A2uiCatalog>(() => ({
+  ...aiChatA2uiCatalog,
+  ...props.catalog,
+}))
+
+const surfaces = computed(() =>
+  [...processA2uiOperations(props.operations).values()].filter(surface => {
+    const isRenderable = surface.catalogId === props.catalogId
+    if (!isRenderable) {
+      warnA2ui(
+        `Ignoring the surface "${surface.surfaceId}" of the catalog "${surface.catalogId}": ` +
+          `the catalog is "${props.catalogId}".`,
+      )
+    }
+    return isRenderable
+  }),
+)
 </script>

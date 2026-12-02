@@ -1,4 +1,5 @@
-import type { InjectionKey, Slots } from 'vue'
+import type { InjectionKey, Slot } from 'vue'
+import type { AiChatUiClass } from '../components/ui.types'
 import type { A2uiCatalog } from './catalog'
 import type { A2uiSurface } from './types'
 
@@ -13,10 +14,10 @@ export interface A2uiRenderContext {
   surface: A2uiSurface
   /** The components that can be rendered. */
   catalog: A2uiCatalog
-  /** The slots of the renderer, so the components of the catalog can use them. */
-  slots: Slots
+  /** The slots of the renderer that the components of the catalog use. */
+  slots: { result?: Slot }
   /** The classes that the components of the catalog add to their elements. */
-  classes: { result?: unknown }
+  classes: { result?: AiChatUiClass }
 }
 
 /**

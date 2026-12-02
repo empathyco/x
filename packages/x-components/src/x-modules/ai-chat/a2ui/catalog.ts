@@ -1,5 +1,5 @@
 import type { Component } from 'vue'
-import { A2uiResult } from './components/a2ui-result'
+import A2uiResult from './components/a2ui-result.vue'
 
 /**
  * Identifier of the A2UI catalog that the AI chat renders by default. The agent sends it in the
