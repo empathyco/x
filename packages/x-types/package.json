@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-types",
-  "version": "11.17.0",
+  "version": "11.18.0",
   "description": "Empathy search types",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -52,8 +52,8 @@
   },
   "dependencies": {
     "@ag-ui/core": "1.0.5",
-    "@empathyco/x-adapter": "16.0.0",
-    "@empathyco/x-utils": "1.18.0"
+    "@empathyco/x-adapter": "17.0.0",
+    "@empathyco/x-utils": "1.19.0"
   },
   "devDependencies": {
     "@microsoft/api-documenter": "7.30.21",
