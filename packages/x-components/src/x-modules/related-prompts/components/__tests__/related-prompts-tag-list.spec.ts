@@ -376,7 +376,6 @@ describe('relatedPromptsTagList component', () => {
     it('renders no related prompts while the current request is loading', () => {
       statusStub.value = 'loading'
       const sut = render()
-
       expect(sut.listItems).toHaveLength(0)
       expect(sut.slidingPanel.classes()).toContain(placeholderClass)
     })
