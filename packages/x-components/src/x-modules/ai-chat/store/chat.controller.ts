@@ -57,7 +57,10 @@ export function getAiChatController(owner: object, options: AiChatControllerOpti
         // stop, new message or new conversation.
         return XPlugin.adapter.aiChat!(request, { properties: { signal: init.signal } })
       },
-      customEventHandlers: options.getCustomEventHandlers?.(),
+      // A getter, so the handlers of the config are read when each event arrives.
+      get customEventHandlers() {
+        return options.getCustomEventHandlers?.()
+      },
       onStateChange: options.onStateChange,
     })
     chatsByOwner.set(owner, chat)

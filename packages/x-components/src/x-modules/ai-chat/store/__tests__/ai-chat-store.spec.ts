@@ -45,6 +45,7 @@ async function waitFor(condition: () => boolean, what: string): Promise<void> {
 describe('aiChat store', () => {
   afterEach(() => {
     XPlugin.resetInstance()
+    vi.unstubAllGlobals()
   })
 
   it('exposes the initial state', () => {
@@ -156,7 +157,6 @@ describe('aiChat store', () => {
     void XPlugin.store.dispatch('x/aiChat/stopChat')
     await waitFor(() => getModuleState().status === 'stopped', 'the run to stop')
     expect(signals[0].aborted).toBe(true)
-    vi.unstubAllGlobals()
   })
 
   it('aborts the run in progress when the plugin is reset', async () => {
@@ -181,6 +181,36 @@ describe('aiChat store', () => {
 
     XPlugin.resetInstance()
     expect(signal?.aborted).toBe(true)
+  })
+
+  it('uses the custom event handlers that are set after the first message', async () => {
+    installAiChat()
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'first')
+    await waitFor(() => getModuleState().status === 'finished', 'the first run to finish')
+
+    const route = vi.fn()
+    XPlugin.store.commit('x/aiChat/mergeConfig', { customEventHandlers: { route } })
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'second')
+    await waitFor(() => route.mock.calls.length > 0, 'the handler to be called')
+
+    expect(route).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'route' }),
+      expect.anything(),
+    )
+  })
+
+  it('applies a snapshot of the chat committed through the bridge', () => {
+    installAiChat()
+
+    XPlugin.store.commit('x/aiChat/applyChatState', {
+      threadId: 'thread-bridge',
+      status: 'running',
+      messages: [],
+      interrupts: [],
+    })
+
+    expect(getModuleState().threadId).toBe('thread-bridge')
+    expect(getModuleState().status).toBe('running')
   })
 
   it('resets the conversation', async () => {

@@ -73,7 +73,14 @@ export const aiChatXStore = defineXStore('aiChat', {
     },
   },
   bridge: {
-    mutations: ['setParams', 'setOrigin', 'setSearchTotalResults', 'setConfig', 'mergeConfig'],
+    mutations: [
+      'setParams',
+      'setOrigin',
+      'setSearchTotalResults',
+      'setConfig',
+      'mergeConfig',
+      'applyChatState',
+    ],
     actions: ['sendChatMessage', 'stopChat', 'resetChat', 'saveOrigin'],
   },
   dispose: store => {
