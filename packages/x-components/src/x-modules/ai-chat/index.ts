@@ -1,3 +1,4 @@
+export * from './a2ui'
 export type {
   AgUiChatState,
   AgUiCustomEventHandler,
@@ -5,6 +6,7 @@ export type {
   AgUiRunParameters,
   AgUiRunStatus,
 } from './agui'
+export * from './components'
 export * from './config.types'
 export * from './events.types'
 export * from './store'

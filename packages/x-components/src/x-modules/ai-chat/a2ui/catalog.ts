@@ -1,0 +1,28 @@
+import type { Component } from 'vue'
+import { A2uiResult } from './components/a2ui-result'
+
+/**
+ * Identifier of the A2UI catalog that the AI chat renders by default. The agent sends it in the
+ * `createSurface` operation of its surfaces.
+ *
+ * @public
+ */
+export const AI_CHAT_A2UI_CATALOG_ID = 'empathy/ai-mode/v1'
+
+/**
+ * The components that an A2UI surface can render, by the name that the agent uses in the
+ * `component` property of its nodes. The Vue component receives the properties of the node (with
+ * their data bindings already resolved) as props, and the children of the node in its default slot.
+ *
+ * @public
+ */
+export type A2uiCatalog = Readonly<Record<string, Component>>
+
+/**
+ * The default A2UI catalog of the AI chat. It only has `Result`, which renders the `#result` slot
+ * with the product that the agent sends in its `product` property (an item of the `catalog.content`
+ * of the search API).
+ *
+ * @public
+ */
+export const aiChatA2uiCatalog: A2uiCatalog = Object.freeze({ Result: A2uiResult })

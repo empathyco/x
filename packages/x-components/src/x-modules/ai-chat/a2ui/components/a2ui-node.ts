@@ -1,0 +1,77 @@
+import type { VNode } from 'vue'
+import type { A2uiChildReference } from '../resolve'
+import { defineComponent, h, inject, onErrorCaptured } from 'vue'
+import { A2UI_RENDER_CONTEXT } from '../context'
+import { warnA2ui } from '../log'
+import { resolveChildren, resolveDynamicValue } from '../resolve'
+
+/** Maximum depth of components, so a component that contains itself does not freeze the chat. */
+const MAX_DEPTH = 32
+
+/**
+ * Renders a component of an A2UI surface with the component of the catalog that its `component`
+ * name points to. It renders nothing if the component does not exist, is unknown, or fails: the
+ * chat must never break because of the content of the agent.
+ *
+ * @internal
+ */
+export const A2uiNode = defineComponent({
+  name: 'AiChatA2uiNode',
+  props: {
+    /** Id of the component to render. */
+    id: { type: String, required: true },
+    /** JSON Pointer of the item of the data model that the component is rendered for. */
+    scope: { type: String, default: '' },
+    /** Number of components that contain this one. */
+    depth: { type: Number, default: 0 },
+  },
+  setup(props) {
+    const getContext = inject(A2UI_RENDER_CONTEXT)
+
+    onErrorCaptured((error, _instance, info) => {
+      warnA2ui(`The component "${props.id}" failed (${info}).`, error)
+      // The failing component renders nothing, and the error does not go any further.
+      return false
+    })
+
+    return (): VNode | null => {
+      const context = getContext?.()
+      if (!context || props.depth > MAX_DEPTH) {
+        warnA2ui(`The component "${props.id}" is too deep, or it is out of a surface.`)
+        return null
+      }
+      const { surface, catalog } = context
+      const node = surface.components[props.id]
+      if (!node) {
+        warnA2ui(`The component "${props.id}" does not exist in the surface.`)
+        return null
+      }
+      const component = Object.prototype.hasOwnProperty.call(catalog, node.component)
+        ? catalog[node.component]
+        : undefined
+      if (!component) {
+        warnA2ui(`The component "${node.component}" is not in the catalog.`)
+        return null
+      }
+
+      const { id: _id, component: _name, children, ...properties } = node
+      const resolvedProperties = Object.fromEntries(
+        Object.entries(properties).map(([name, value]) => [
+          name,
+          resolveDynamicValue(value, surface.dataModel, props.scope),
+        ]),
+      )
+      const childReferences: A2uiChildReference[] = resolveChildren(
+        children,
+        surface.dataModel,
+        props.scope,
+      )
+      return h(component, resolvedProperties, {
+        default: () =>
+          childReferences.map(({ id, scope }, index) =>
+            h(A2uiNode, { key: `${id}${scope}${index}`, id, scope, depth: props.depth + 1 }),
+          ),
+      })
+    }
+  },
+})
