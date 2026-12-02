@@ -1,39 +1,16 @@
 import type { Dictionary } from '@empathyco/x-utils'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
-import type { AgUiChatState, AgUiRunParameters } from '../agui'
 import type {
   AiChatActionContext,
   AiChatMessageInput,
   AiChatState,
   AiChatXStoreModule,
 } from './types'
-import { randomUUID } from '@ag-ui/client'
 import { XPlugin } from '../../../plugins'
 import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
 import { createOrigin } from '../../../utils/origin'
 import { getAiChatController } from './chat.controller'
-
-/**
- * Creates the initial state of the AI chat module.
- *
- * @returns The initial state.
- * @internal
- */
-export function createAiChatState(): AiChatState {
-  return {
-    config: {},
-    params: {},
-    origin: null,
-    searchTotalResults: 0,
-    threadId: randomUUID(),
-    runId: undefined,
-    status: 'idle',
-    error: undefined,
-    outcome: undefined,
-    interrupts: [],
-    messages: [],
-  }
-}
+import { applyChatState, createAiChatState, parseChatMessageInput } from './utils'
 
 /**
  * Gets the AG-UI chat that backs the module, exposing it through the Vuex store.
@@ -52,28 +29,15 @@ function chatOf(context: AiChatActionContext) {
 }
 
 /**
- * Applies a snapshot of the AG-UI conversation to the state.
- *
- * @param state - The state of the module.
- * @param snapshot - The snapshot to apply.
- * @internal
- */
-export function applyChatState(state: AiChatState, snapshot: AgUiChatState): void {
-  state.threadId = snapshot.threadId
-  state.runId = snapshot.runId
-  state.status = snapshot.status
-  state.error = snapshot.error
-  state.outcome = snapshot.outcome
-  state.interrupts = snapshot.interrupts
-  state.messages = snapshot.messages
-}
-
-/**
  * {@link XStoreModule} for the ai chat module.
  *
  * This is the Vuex fallback of the module. When the module has a Pinia store (the default), the
  * state is held by Pinia and exposed through Vuex by the coexistence layer, and this module is not
  * registered. See issue #2210.
+ *
+ * @remarks Unlike the Pinia store, it has no `dispose` hook, so `XPlugin.resetInstance()` does not
+ * abort a run in progress. It is only used when the host overrides the module through
+ * `__PRIVATE__xModules`, and it will be removed with the migration.
  *
  * @internal
  */
@@ -96,8 +60,7 @@ export const aiChatXStoreModule: AiChatXStoreModule = {
   },
   actions: {
     async sendChatMessage(context, input: AiChatMessageInput) {
-      const { content, parameters }: { content: string; parameters?: AgUiRunParameters } =
-        typeof input === 'string' ? { content: input } : input
+      const { content, parameters } = parseChatMessageInput(input)
       return chatOf(context).send(content, parameters)
     },
     stopChat(context) {

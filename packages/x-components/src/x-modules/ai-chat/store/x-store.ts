@@ -1,12 +1,25 @@
 import type { Dictionary } from '@empathyco/x-utils'
+import type { XStoreGetters, XStoreThis } from '../../../store/pinia/define-x-store'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
 import type { AgUiChatState } from '../agui'
 import type { AiChatConfig } from '../config.types'
-import type { AiChatMessageInput, AiChatState } from './types'
+import type { AiChatMessageInput, AiChatMutations, AiChatState } from './types'
 import { defineXStore } from '../../../store/pinia/define-x-store'
 import { createOrigin } from '../../../utils/origin'
 import { disposeAiChatController, getAiChatController } from './chat.controller'
-import { applyChatState, createAiChatState } from './module'
+import { applyChatState, createAiChatState, parseChatMessageInput } from './utils'
+
+/**
+ * The Pinia store of the module, as the actions receive it. The `applyChatState` action is typed
+ * from the public mutations, so it cannot drift.
+ *
+ * @internal
+ */
+type AiChatStore = XStoreThis<
+  AiChatState,
+  XStoreGetters<AiChatState>,
+  Pick<AiChatMutations, 'applyChatState'>
+>
 
 /**
  * Gets the AG-UI chat that backs the Pinia store. It is not part of the state, as it is not
@@ -16,7 +29,7 @@ import { applyChatState, createAiChatState } from './module'
  * @returns The AG-UI chat.
  * @internal
  */
-function chatOf(store: AiChatState & { applyChatState: (snapshot: AgUiChatState) => void }) {
+function chatOf(store: AiChatStore) {
   return getAiChatController(store, {
     getParams: () => store.params,
     getThreadId: () => store.threadId,
@@ -28,7 +41,7 @@ function chatOf(store: AiChatState & { applyChatState: (snapshot: AgUiChatState)
 }
 
 /**
- * The Pinia store of the AI chat module. It mirrors the Vuex {@link aiChatXStoreModule}.
+ * The Pinia store of the AI chat module. It mirrors the Vuex {@link aiChatXStoreModule}, sharing the helpers of `utils.ts`.
  *
  * The state is exposed through the Vuex store by the coexistence layer, so the public Vuex API
  * keeps working. See issue #2210.
@@ -62,7 +75,7 @@ export const aiChatXStore = defineXStore('aiChat', {
       this.origin = createOrigin(queryOriginInit) as QueryOrigin | null
     },
     async sendChatMessage(input: AiChatMessageInput): Promise<void> {
-      const { content, parameters } = typeof input === 'string' ? { content: input } : input
+      const { content, parameters } = parseChatMessageInput(input)
       return chatOf(this).send(content, parameters)
     },
     stopChat() {
@@ -79,6 +92,7 @@ export const aiChatXStore = defineXStore('aiChat', {
       'setSearchTotalResults',
       'setConfig',
       'mergeConfig',
+      // An action in Pinia, but a mutation of the Vuex contract (`AiChatMutations`): keep it here.
       'applyChatState',
     ],
     actions: ['sendChatMessage', 'stopChat', 'resetChat', 'saveOrigin'],

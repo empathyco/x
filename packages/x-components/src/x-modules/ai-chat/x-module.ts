@@ -3,7 +3,7 @@ import type { AiChatXStoreModule } from './store/types'
 import { XPlugin } from '../../plugins'
 import { aiChatEmitters } from './store/emitters'
 import { aiChatXStoreModule } from './store/module'
-import { aiChatXStore } from './store/pinia-store'
+import { aiChatXStore } from './store/x-store'
 import { aiChatWiring } from './wiring'
 
 /**

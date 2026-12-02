@@ -1,4 +1,4 @@
 export * from './emitters'
 export * from './module'
-export * from './pinia-store'
 export * from './types'
+export * from './x-store'
