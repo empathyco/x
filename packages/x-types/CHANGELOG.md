@@ -3,170 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [11.20.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.20.0) (2026-12-02)
+## [11.20.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.19.0...@empathyco/x-types@11.20.0) (2026-12-02)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.19.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.18.0...@empathyco/x-types@11.19.0) (2026-12-02)
 
 ### Features
 
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
 * **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
 
 
-## [11.19.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.19.0) (2026-12-02)
+## [11.18.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.17.0...@empathyco/x-types@11.18.0) (2026-12-01)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.17.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.16.0...@empathyco/x-types@11.17.0) (2026-12-01)
 
 ### Features
 
 * **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-* **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-## 16.0.0 (2026-11-30)
 
-### Features
 
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.18.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.18.0) (2026-12-01)
-
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.17.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.17.0) (2026-12-01)
-
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.16.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.16.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.15.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.15.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.14.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.14.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.13.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.13.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.12.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.12.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.11.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.11.0) (2026-11-26)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.10.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.10.0) (2026-11-26)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.9.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.9.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.8.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.8.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.7.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.7.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.6.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.6.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.5.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.5.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.4.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.4.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.3.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.3.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.2.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.2.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.1.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.1.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [11.0.6](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.0.6) (2026-11-13)
+## [11.16.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.15.0...@empathyco/x-types@11.16.0) (2026-12-01)
 
 **Note:** Version bump only for package @empathyco/x-types
 
@@ -174,7 +41,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [11.0.5](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.0.5) (2026-11-12)
+## [11.15.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.14.0...@empathyco/x-types@11.15.0) (2026-11-30)
 
 **Note:** Version bump only for package @empathyco/x-types
 
@@ -182,7 +49,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [11.0.4](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.0.4) (2026-11-10)
+## [11.14.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.13.0...@empathyco/x-types@11.14.0) (2026-11-30)
 
 **Note:** Version bump only for package @empathyco/x-types
 
@@ -190,7 +57,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [11.0.3](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.0.3) (2026-11-09)
+## [11.13.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.12.0...@empathyco/x-types@11.13.0) (2026-11-30)
 
 **Note:** Version bump only for package @empathyco/x-types
 
@@ -198,7 +65,134 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [11.0.2](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.0...@empathyco/x-types@11.0.2) (2026-11-05)
+## [11.12.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.11.0...@empathyco/x-types@11.12.0) (2026-11-30)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.11.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.10.0...@empathyco/x-types@11.11.0) (2026-11-26)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.10.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.9.0...@empathyco/x-types@11.10.0) (2026-11-26)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.9.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.8.0...@empathyco/x-types@11.9.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.8.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.7.0...@empathyco/x-types@11.8.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.7.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.6.0...@empathyco/x-types@11.7.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.6.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.5.0...@empathyco/x-types@11.6.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.5.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.4.0...@empathyco/x-types@11.5.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.4.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.3.0...@empathyco/x-types@11.4.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.3.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.2.0...@empathyco/x-types@11.3.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.2.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.1.0...@empathyco/x-types@11.2.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.1.0](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.6...@empathyco/x-types@11.1.0) (2026-11-23)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
+## [11.0.6](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.5...@empathyco/x-types@11.0.6) (2026-11-13)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.0.5](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.4...@empathyco/x-types@11.0.5) (2026-11-12)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.0.4](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.3...@empathyco/x-types@11.0.4) (2026-11-10)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.0.3](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.2...@empathyco/x-types@11.0.3) (2026-11-09)
+
+**Note:** Version bump only for package @empathyco/x-types
+
+
+
+
+
+## [11.0.2](https://github.com/empathyco/x/compare/@empathyco/x-types@11.0.1...@empathyco/x-types@11.0.2) (2026-11-05)
 
 **Note:** Version bump only for package @empathyco/x-types
 

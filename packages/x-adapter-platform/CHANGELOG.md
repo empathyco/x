@@ -3,819 +3,100 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [13.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@13.0.0) (2026-12-02)
+## [13.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@12.0.0...@empathyco/x-adapter-platform@13.0.0) (2026-12-02)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 12.0.0.
+
+
+
+
+
+## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@11.0.0...@empathyco/x-adapter-platform@12.0.0) (2026-12-02)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 11.0.0.
 
 ### Features
 
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
 * **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
 
 
-## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@12.0.0) (2026-12-02)
+## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@10.0.0...@empathyco/x-adapter-platform@11.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 10.0.0.
+
+
+
+
+
+## [10.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@9.0.0...@empathyco/x-adapter-platform@10.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 9.0.0.
 
 ### Features
 
 * **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-* **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-## 16.0.0 (2026-11-30)
+
+
+## [9.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@8.0.0...@empathyco/x-adapter-platform@9.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 8.0.0.
+
+
+
+
+
+## [8.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@7.0.0...@empathyco/x-adapter-platform@8.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 7.0.0.
+
+
+
+
+
+## [7.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@6.0.0...@empathyco/x-adapter-platform@7.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 6.0.0.
+
+
+
+
+
+## [6.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@5.0.0...@empathyco/x-adapter-platform@6.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 5.0.0.
+
+
+
+
+
+## [5.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@4.0.0...@empathyco/x-adapter-platform@5.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 4.0.0.
+
+
+
+
+
+## [4.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@3.0.0...@empathyco/x-adapter-platform@4.0.0) (2026-11-26)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 3.0.0.
+
+
+
+
+
+## [3.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.9.0...@empathyco/x-adapter-platform@3.0.0) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
 
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
+* **adapter:** the schemas exported by `@empathyco/x-adapter-platform` (`resultSchema`, `facetSchema`, request and response schemas...) are now `TransformSchema`s instead of path based `MutableSchema`s, and `FacetConfig.schema` has the same type. The modifications written as path based schemas (`$override({ name: 'title' })`) must be migrated to a `transform` function. `$override` shallow merges the returned object, the properties returned as `undefined` are ignored (use `$replace` to remove a mapped property) and the mapped objects no longer contain `undefined` properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of `@empathyco/x-adapter` are deprecated.
 
 ### Features
 
 * **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
 
 
-## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@11.0.0) (2026-12-01)
-
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [10.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@10.0.0) (2026-12-01)
-
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [9.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@9.0.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [8.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@8.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [7.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@7.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [6.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@6.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [5.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@5.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [4.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@4.0.0) (2026-11-26)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [3.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@3.0.0) (2026-11-26)
-
-### ⚠ BREAKING CHANGES
-
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now
-`MutableZodSchema`s. Overrides written as path based schemas
-(`resultSchema.$override({ brand: 'brand' })`) must be migrated to
-`resultSchema.$override({ transform: source => ({ brand: source.brand }) })`.
-`FacetConfig.schema` is now a `MutableZodSchema`.
-
-* feat(x-adapter-platform)!: document the migration to mutable zod schemas
-* **adapter:** the schemas of `@empathyco/x-adapter-platform` are now `MutableZodSchema`s. The modifications written as path based schemas (`resultSchema.$override({ brand: 'brand' })`) must be migrated to `resultSchema.$override({ transform: source => ({ brand: source.brand }) })`. `FacetConfig.schema` is now a `MutableZodSchema`.
-
-* refactor(x-adapter-platform): map the platform schemas without validators
-
-The memory problem of the path based schemas is fixed by the `transform`
-functions, not by the validation. So, as a first phase, the platform
-schemas do not validate their source:
-
-- Remove the `zod` dependency of `@empathyco/x-adapter-platform`.
-- Declare the source of each schema with the new `Platform*Source` types.
-  They are the same types that the removed validators inferred, so adding
-  the validators back is not a breaking change.
-
-`@empathyco/x-adapter` still supports the optional `source` validator.
-
-* refactor(adapter): rename the new schemas to transform schemas
-
-Zod is not part of the public API: `@empathyco/x-adapter` only knows about
-an optional validator with a `safeParse` method. Name the new schemas after
-what defines them, the `transform` function:
-
-- `createMutableZodSchema` -> `createTransformSchema`
-- `MutableZodSchema` -> `TransformSchema`
-- `ZodSchemaDefinition` -> `TransformSchemaDefinition`
-- `ZodSchemaOverride` -> `TransformSchemaOverride`
-- `isMutableZodSchema` -> `isTransformSchema`
-- `zSchemaMapperFactory` -> `transformSchemaMapperFactory`
-
-* fix(adapter): chain source validators and cover schema customization
-
-Each source validator now receives the data accumulated by the previous
-ones, so a later validator does not undo the values they coerced.
-
-Add tests for the schemas customization ($override, $extends and the Zod
-source) and for the browse and related prompts mappers, and document the
-migration in the x-adapter-platform README.
-* **adapter:** the schemas exported by `@empathyco/x-adapter-platform`
-(`resultSchema`, `facetSchema`, request and response schemas...) are now
-`TransformSchema`s instead of path based `MutableSchema`s, and
-`FacetConfig.schema` has the same type. The modifications written as path
-based schemas (`$override({ name: 'title' })`) must be migrated to a
-`transform` function. `$override` shallow merges the returned object, the
-properties returned as `undefined` are ignored (use `$replace` to remove
-a mapped property) and the mapped objects no longer contain `undefined`
-properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
-`@empathyco/x-adapter` are deprecated.
-
-* docs(adapter): document the Zod 4 requirement and extend the platform skill
-
-### Features
-
-* **adapter:** add transform schemas and deprecate path based schemas (#2162)
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.9.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.9.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.8.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.8.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.7.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.7.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.6.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.6.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.5.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.5.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.4.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.4.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.3.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.3.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.2.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.2.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.1.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.1.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.0.6](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.0.6) (2026-11-13)
+## [2.9.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.8.0...@empathyco/x-adapter-platform@2.9.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-adapter-platform
 
@@ -823,7 +104,7 @@ properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
 
 
 
-## [2.0.5](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.0.5) (2026-11-12)
+## [2.8.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.7.0...@empathyco/x-adapter-platform@2.8.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-adapter-platform
 
@@ -831,7 +112,7 @@ properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
 
 
 
-## [2.0.4](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.0.4) (2026-11-10)
+## [2.7.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.6.0...@empathyco/x-adapter-platform@2.7.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-adapter-platform
 
@@ -839,7 +120,7 @@ properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
 
 
 
-## [2.0.3](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.0.3) (2026-11-09)
+## [2.6.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.5.0...@empathyco/x-adapter-platform@2.6.0) (2026-11-24)
 
 **Note:** Version bump only for package @empathyco/x-adapter-platform
 
@@ -847,7 +128,78 @@ properties. `Schema`, `schemaMapperFactory` and `createMutableSchema` of
 
 
 
-## [2.0.2](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.0...@empathyco/x-adapter-platform@2.0.2) (2026-11-05)
+## [2.5.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.4.0...@empathyco/x-adapter-platform@2.5.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.4.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.3.0...@empathyco/x-adapter-platform@2.4.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.3.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.2.0...@empathyco/x-adapter-platform@2.3.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.2.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.1.0...@empathyco/x-adapter-platform@2.2.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.1.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.6...@empathyco/x-adapter-platform@2.1.0) (2026-11-23)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
+## [2.0.6](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.5...@empathyco/x-adapter-platform@2.0.6) (2026-11-13)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.0.5](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.4...@empathyco/x-adapter-platform@2.0.5) (2026-11-12)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.0.4](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.3...@empathyco/x-adapter-platform@2.0.4) (2026-11-10)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.0.3](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.2...@empathyco/x-adapter-platform@2.0.3) (2026-11-09)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [2.0.2](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@2.0.1...@empathyco/x-adapter-platform@2.0.2) (2026-11-05)
 
 **Note:** Version bump only for package @empathyco/x-adapter-platform
 

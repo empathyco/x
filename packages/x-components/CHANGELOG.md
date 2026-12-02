@@ -3,358 +3,94 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [21.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@21.0.0) (2026-12-02)
+## [21.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@20.0.0...@empathyco/x-components@21.0.0) (2026-12-02)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 20.0.0.
+
+**Note:** The package published to npm as 21.0.0 was built before the last commit below ("feat(ai-chat): add the A2UI v0.9 renderer with the Result component") landed, so it does not include it. That commit ships with the next version.
 
 ### Features
 
-* **ai-chat:** add the A2UI v0.9 renderer with the Result component (ENG-2773) (#2228)
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-* **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-* **ai-chat:** AG-UI chat on top of the official client (ENG-2771) (#2224)
-* **query-suggestions:** delay the request after accepting a query until the search box is used (ENG-2542) (#2222)
 * request related prompts only when visible (#2226)
-## 16.0.0 (2026-11-30)
+* **ai-chat:** add the A2UI v0.9 renderer with the Result component (ENG-2773) (#2228)
 
-### ⚠ BREAKING CHANGES
 
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
+## [20.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@19.0.0...@empathyco/x-components@20.0.0) (2026-12-02)
 
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 19.0.0.
 
 ### Features
 
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
-
-### Code Refactoring
-
-* **store:** add Pinia coexistence layer (#2213)
-
-
-## [20.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@20.0.0) (2026-12-02)
-
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
 * **ai-chat:** add the AI chat x-module on top of the AG-UI client (ENG-2772) (#2227)
-* **ai-chat:** AG-UI chat on top of the official client (ENG-2771) (#2224)
-* **query-suggestions:** delay the request after accepting a query until the search box is used (ENG-2542) (#2222)
-## 16.0.0 (2026-11-30)
 
-### ⚠ BREAKING CHANGES
 
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
+## [19.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@18.0.0...@empathyco/x-components@19.0.0) (2026-12-01)
 
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 18.0.0.
 
 ### Features
 
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
-
-### Code Refactoring
-
-* **store:** add Pinia coexistence layer (#2213)
+* **ai-chat:** AG-UI chat on top of the official client (ENG-2771) (#2224)
 
 
-## [19.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@19.0.0) (2026-12-01)
+## [18.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@17.0.0...@empathyco/x-components@18.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 17.0.0.
 
 ### Features
 
 * **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-* **ai-chat:** AG-UI chat on top of the official client (ENG-2771) (#2224)
-* **query-suggestions:** delay the request after accepting a query until the search box is used (ENG-2542) (#2222)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
-
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
-
-### Code Refactoring
-
-* **store:** add Pinia coexistence layer (#2213)
 
 
-## [18.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@18.0.0) (2026-12-01)
+## [17.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@16.0.0...@empathyco/x-components@17.0.0) (2026-12-01)
 
-### Features
-
-* **ai-chat:** add the AI chat models and adapter endpoints (ENG-2770) (#2225)
-* **query-suggestions:** delay the request after accepting a query until the search box is used (ENG-2542) (#2222)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
-
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
-
-### Code Refactoring
-
-* **store:** add Pinia coexistence layer (#2213)
-
-
-## [17.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@17.0.0) (2026-12-01)
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 16.0.0.
 
 ### Features
 
 * **query-suggestions:** delay the request after accepting a query until the search box is used (ENG-2542) (#2222)
-## 16.0.0 (2026-11-30)
 
-### ⚠ BREAKING CHANGES
 
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
+## [16.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@15.0.0...@empathyco/x-components@16.0.0) (2026-11-30)
 
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 15.0.0.
 
 ### Code Refactoring
 
 * **store:** add Pinia coexistence layer (#2213)
 
 
-## [16.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@16.0.0) (2026-11-30)
+## [15.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@14.0.0...@empathyco/x-components@15.0.0) (2026-11-30)
 
-### ⚠ BREAKING CHANGES
-
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
-
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-### Bug Fixes
-
-* **search:** support Escape key and focus management in search modals (#2216)
-
-### Code Refactoring
-
-* **store:** add Pinia coexistence layer (#2213)
-
-
-## [15.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@15.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
-
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 14.0.0.
 
 ### Bug Fixes
 
 * **search:** support Escape key and focus management in search modals (#2216)
 
 
-## [14.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@14.0.0) (2026-11-30)
+## [14.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@13.0.0...@empathyco/x-components@14.0.0) (2026-11-30)
 
 ### ⚠ BREAKING CHANGES
 
 * **vendor:** the `x-base-grid__vendor-banner--row` CSS class is no longer added to the `VendorBanner` items without position. Use `x-base-grid__item--full-width`, which is added to every item rendered full width by the `BaseGrid`.
 
-* fix(base-grid): simulate the dense placement of the grid to compute the row index (ENG-2681)
-
-* refactor(related-prompts): keep RelatedPrompt typed with the base model (ENG-2681)
-
-* fix(vendor): address review of vendor related prompts (ENG-2681)
-
-- Default the injected location to 'none', like the BaseGrid, so the columns are received without a LocationProvider.
-- Skip and warn about groups whose id is already used in the grid.
-- Document how rows are counted and emit the vendor mounted/view events as not replaceable in the demo.
-- Add tests for the resets, the location, the full-width class and the list edge cases.
-
-* chore(demo): remove unnecessary comments in vendor related prompt (ENG-2681)
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
 ### Features
 
 * **vendor:** add vendor related prompts inserted by grid row (ENG-2681) (#2217)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
 
 
-## [13.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@13.0.0) (2026-11-30)
+## [13.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@12.0.0...@empathyco/x-components@13.0.0) (2026-11-30)
 
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 12.0.0.
 
 
-## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.0...@empathyco/x-components@12.0.0) (2026-11-26)
 
-### ⚠ BREAKING CHANGES
 
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
 
-ENG-2693
+## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@11.0.1...@empathyco/x-components@12.0.0) (2026-11-26)
 
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 11.0.1. The commit below is breaking for `@empathyco/x-archetype-utils` and only changed documentation in this package.
 
 ### Features
 
@@ -369,232 +105,108 @@ Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
 
 
 
-## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@11.0.0) (2026-11-25)
+## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.17.0...@empathyco/x-components@11.0.0) (2026-11-25)
 
 ### ⚠ BREAKING CHANGES
 
 * **queries-preview:** the `scrollTarget` prop of `QueryPreview` and the `scrollTargetId` option of `useOnDisplay` (both added in 10.3.0) are removed. `QueryPreview` with `loadWhenVisible` now computes its visibility against the nearest ancestor that is actually scrolling it, or the viewport when there is none. Custom code using `useOnDisplay` with `scrollTargetId` should use `scrollContainerAsRoot: true` instead.
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add no-results fallback (#2205)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* set query suggestions debounce to 500 ms (#2209)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-* **x-components:** make SlidingPanel, AnimateTranslate, BaseRating, BaseSwitch and BaseTeleport direction-aware (#2212)
-
 ### Bug Fixes
 
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
 * **queries-preview:** compute visibility against the nearest scroll container (#2215)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
 
 
-## [10.17.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.17.0) (2026-11-25)
+## [10.17.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.16.0...@empathyco/x-components@10.17.0) (2026-11-25)
 
 ### Features
 
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add no-results fallback (#2205)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* set query suggestions debounce to 500 ms (#2209)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
 * **x-components:** make SlidingPanel, AnimateTranslate, BaseRating, BaseSwitch and BaseTeleport direction-aware (#2212)
 
-### Bug Fixes
 
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
+## [10.16.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.15.0...@empathyco/x-components@10.16.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-components
 
 
-## [10.16.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.16.0) (2026-11-25)
+
+
+
+## [10.15.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.14.0...@empathyco/x-components@10.15.0) (2026-11-24)
 
 ### Features
 
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add no-results fallback (#2205)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
 * set query suggestions debounce to 500 ms (#2209)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
 
 
-## [10.15.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.15.0) (2026-11-24)
+## [10.14.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.13.0...@empathyco/x-components@10.14.0) (2026-11-24)
 
 ### Features
 
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
 * **search:** add no-results fallback (#2205)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* set query suggestions debounce to 500 ms (#2209)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
+
+
+## [10.13.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.12.0...@empathyco/x-components@10.13.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-components
+
+
+
+
+
+## [10.12.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.11.0...@empathyco/x-components@10.12.0) (2026-11-23)
 
 ### Bug Fixes
 
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
 * **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
 
 
-## [10.14.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.14.0) (2026-11-24)
-
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add no-results fallback (#2205)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
+## [10.11.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.10.0...@empathyco/x-components@10.11.0) (2026-11-23)
 
 ### Bug Fixes
 
 * **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
 
 
-## [10.13.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.13.0) (2026-11-23)
+## [10.10.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.9.0...@empathyco/x-components@10.10.0) (2026-11-23)
 
 ### Features
 
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
 * **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
 
 
-## [10.12.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.12.0) (2026-11-23)
+## [10.9.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.8.0...@empathyco/x-components@10.9.0) (2026-11-13)
 
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-* **vendor:** don't render the search results duplicated by vendor results (ENG-2618) (#2208)
+**Note:** Version bump only for package @empathyco/x-components
 
 
-## [10.11.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.11.0) (2026-11-23)
+
+
+
+## [10.8.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.7.0...@empathyco/x-components@10.8.0) (2026-11-12)
 
 ### Features
 
 * **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
+
+
+## [10.7.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.6.0...@empathyco/x-components@10.7.0) (2026-11-10)
 
 ### Bug Fixes
 
-* **ai:** set AI suggestions status to error when requests fail (ENG-2552) (#2204)
-* change CSS selector for only child teleport (#2197)
 * remove parent selector when BaseTeleport is unmounted (#2198)
 
 
-## [10.10.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.10.0) (2026-11-23)
-
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-
-
-## [10.9.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.9.0) (2026-11-13)
-
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-
-
-## [10.8.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.8.0) (2026-11-12)
-
-### Features
-
-* **base-modal:** add scrollLock prop to control page scroll behavior (#2200)
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-
-
-## [10.7.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.7.0) (2026-11-10)
-
-### Features
-
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
-
-### Bug Fixes
-
-* change CSS selector for only child teleport (#2197)
-* remove parent selector when BaseTeleport is unmounted (#2198)
-
-
-## [10.6.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.6.0) (2026-11-09)
-
-### Features
-
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
-* **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
+## [10.6.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.5.0...@empathyco/x-components@10.6.0) (2026-11-09)
 
 ### Bug Fixes
 
 * change CSS selector for only child teleport (#2197)
 
 
-## [10.5.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.3.0...@empathyco/x-components@10.5.0) (2026-11-05)
+## [10.5.0](https://github.com/empathyco/x/compare/@empathyco/x-components@10.4.0...@empathyco/x-components@10.5.0) (2026-11-05)
 
 ### Features
 
-* **search:** add priceFacetId to SearchConfig and update request accordingly (#2194)
 * **x-components:** add responsive image props and loading events to BaseResultImage (#2195)
 
 
