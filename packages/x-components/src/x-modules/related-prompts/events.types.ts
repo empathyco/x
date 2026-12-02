@@ -14,6 +14,11 @@ export interface RelatedPromptsXEvents {
    */
   RelatedPromptsRequestUpdated: RelatedPromptsRequest | null
   /**
+   * The visibility of the `RelatedPromptsTagList` component in the viewport has changed.
+   * Payload: `true` if it is visible, `false` otherwise.
+   */
+  RelatedPromptsVisibilityChanged: boolean
+  /**
    * Selected Related Prompt has been changed.
    * Payload: Selected Related Prompt index. -1 is deselected.
    */

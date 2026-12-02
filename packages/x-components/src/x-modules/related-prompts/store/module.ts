@@ -1,4 +1,5 @@
 import type { RelatedPromptsXStoreModule } from './types'
+import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
 import { setQuery } from '../../../store/utils/query.utils'
 import { setStatus } from '../../../store/utils/status-store.utils'
 import {
@@ -24,6 +25,11 @@ export const relatedPromptsXStoreModule: RelatedPromptsXStoreModule = {
     status: 'initial',
     params: {},
     relatedTags: [],
+    config: {
+      requestOnlyWhenVisible: false,
+    },
+    isVisible: false,
+    lastRequest: null,
   }),
   getters: {
     request,
@@ -55,6 +61,14 @@ export const relatedPromptsXStoreModule: RelatedPromptsXStoreModule = {
     setRelatedPromptsRelatedTags(state, relatedTags) {
       state.relatedTags = relatedTags
     },
+    setIsVisible(state, isVisible) {
+      state.isVisible = isVisible
+    },
+    setLastRequest(state, lastRequest) {
+      state.lastRequest = lastRequest
+    },
+    setConfig,
+    mergeConfig,
   },
   actions: {
     fetchRelatedPrompts,

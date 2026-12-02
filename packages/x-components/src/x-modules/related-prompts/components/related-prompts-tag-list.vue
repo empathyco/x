@@ -1,6 +1,9 @@
 <template>
   <SlidingPanel
     :key="x.query.search"
+    ref="slidingPanelRef"
+    class="x-related-prompts-tag-list-panel"
+    :class="{ 'x-related-prompts-tag-list--placeholder': visibleRelatedPrompts.length === 0 }"
     :fade="selectedPromptIndex === -1"
     :reset-on-content-change="false"
     :button-class="buttonClass"
@@ -85,10 +88,12 @@
 
 <script lang="ts">
 import type { PropType } from 'vue'
-import { computed, defineComponent, onBeforeUnmount, ref } from 'vue'
+import { deepEqual } from '@empathyco/x-utils'
+import { useElementVisibility } from '@vueuse/core'
+import { computed, defineComponent, onBeforeUnmount, ref, watch } from 'vue'
 import DisplayEmitter from '../../../components/display-emitter.vue'
 import SlidingPanel from '../../../components/sliding-panel.vue'
-import { use$x, useState } from '../../../composables'
+import { use$x, useGetter, useState } from '../../../composables'
 import { relatedPromptsXModule } from '../x-module'
 import RelatedPrompt from './related-prompt.vue'
 
@@ -148,12 +153,50 @@ export default defineComponent({
   },
   setup(props) {
     const x = use$x()
-    const { relatedPrompts, selectedPrompt: selectedPromptIndex } = useState('relatedPrompts')
+    const {
+      relatedPrompts,
+      selectedPrompt: selectedPromptIndex,
+      status,
+      lastRequest,
+    } = useState('relatedPrompts')
+    const { request } = useGetter('relatedPrompts')
+    /**
+     * Whether the related prompts in the state belong to the current request.
+     */
+    const isUpToDate = computed(
+      () =>
+        status.value === 'success' &&
+        deepEqual(lastRequest.value ?? undefined, request.value ?? undefined),
+    )
+    /**
+     * Whether the component is a placeholder: the related prompts of the current request have not
+     * been fetched yet. While it is a placeholder, it renders no related prompts (the ones in the
+     * state may belong to a previous request) and it has zero height, so no gap is left if the
+     * request returns no related prompts.
+     */
+    const showPlaceholder = computed(
+      () => !!request.value && status.value !== 'error' && !isUpToDate.value,
+    )
 
     const clickedListItemIndex = ref<number | null>(null)
     const initialOffsetLefts: Record<number, number> = {}
     const isAnimating = ref(false)
     const listItems = ref<HTMLElement[]>([])
+    const slidingPanelRef = ref<InstanceType<typeof SlidingPanel>>()
+
+    /**
+     * Whether the component is visible in its scroll container. Zero threshold so the placeholder,
+     * which has no height, is detected as visible. The 1px bottom `rootMargin`, computed against
+     * the nearest scroll container, makes it visible also when it is the last element of the
+     * scrollable content, where it would lie on the bottom edge of the container.
+     */
+    const isElementVisible = useElementVisibility(slidingPanelRef, {
+      rootMargin: '0px 0px 1px 0px',
+    })
+
+    watch(isElementVisible, isVisible => {
+      x.emit('RelatedPromptsVisibilityChanged', isVisible)
+    })
 
     const sortedListItems = computed<HTMLElement[]>(() =>
       [...listItems.value].sort(
@@ -179,9 +222,11 @@ export default defineComponent({
     )
 
     const visibleRelatedPrompts = computed(() =>
-      selectedPromptIndex.value !== -1
-        ? [indexRelatedPrompts.value[selectedPromptIndex.value]]
-        : indexRelatedPrompts.value,
+      showPlaceholder.value
+        ? []
+        : selectedPromptIndex.value !== -1
+          ? [indexRelatedPrompts.value[selectedPromptIndex.value]]
+          : indexRelatedPrompts.value,
     )
 
     let timeOutId: number
@@ -326,6 +371,7 @@ export default defineComponent({
     })
 
     onBeforeUnmount(() => {
+      x.emit('RelatedPromptsVisibilityChanged', false)
       x.emit('RelatedPromptsUnmounted')
     })
 
@@ -337,6 +383,7 @@ export default defineComponent({
       selectedPromptIndex,
       visibleRelatedPrompts,
       listItems,
+      slidingPanelRef,
       isAnimating,
       x,
     }
@@ -345,6 +392,24 @@ export default defineComponent({
 </script>
 
 <style lang="css">
+/*
+ * The related prompts are absolutely positioned, so the panel has no content height. It must not
+ * shrink when it is placed in a flex container (e.g. a vertical scroll), or it would collapse to 0.
+ */
+.x-related-prompts-tag-list-panel {
+  flex-shrink: 0;
+}
+/*
+ * The placeholder takes no space, so no gap is left in the grid if the related prompts request
+ * returns nothing.
+ */
+.x-related-prompts-tag-list--placeholder {
+  block-size: 0;
+  min-block-size: 0;
+  margin-block: 0;
+  padding-block: 0;
+  overflow: hidden;
+}
 .x-related-prompts-tag-list-scroll-container {
   height: 100%;
   position: relative;
@@ -362,6 +427,43 @@ export default defineComponent({
 </style>
 
 <docs lang="mdx">
+## Events
+
+A list of events that the component will emit:
+
+- [`RelatedPromptsVisibilityChanged`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
+  the event is emitted when the component enters or leaves the viewport, and with `false` when it
+  is unmounted. The event payload is whether the component is visible or not.
+- [`RelatedPromptsUnmounted`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
+  the event is emitted when the component is unmounted.
+- [`UserSelectedARelatedPrompt`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
+  the event is emitted when the user selects or deselects a related prompt. The event payload is
+  the index of the related prompt.
+
+## Request only when visible
+
+When the `requestOnlyWhenVisible` option of the related prompts module config is enabled, the
+related prompts are only requested while this component is visible in the viewport. If it becomes
+visible again with the same request as the last one, the request is not repeated.
+
+Regardless of that option, while the related prompts of the current request have not been fetched
+yet, the component renders no related prompts and has the `x-related-prompts-tag-list--placeholder`
+class, which sets its height, vertical margins and paddings to `0`. Its visibility is still detected
+while it is in the viewport, and no gap is left if the request returns no related prompts.
+
+```js
+new XInstaller({
+  // ...
+  xModules: {
+    relatedPrompts: {
+      config: {
+        requestOnlyWhenVisible: true,
+      },
+    },
+  },
+}).init()
+```
+
 ## See it in action
 
 ### Basic usage

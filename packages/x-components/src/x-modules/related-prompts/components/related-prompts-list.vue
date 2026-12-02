@@ -85,11 +85,22 @@ export default defineComponent({
     const hasMoreItems = inject<Ref<boolean | undefined>>(HAS_MORE_ITEMS_KEY as string)
 
     /**
+     * The empty group inserted where the first group would be while there are no up-to-date related
+     * prompts. The component rendered for it (usually `RelatedPromptsTagList`) decides what to show
+     * meanwhile.
+     */
+    const placeholderGroup: RelatedPromptsGroup = {
+      modelName: 'RelatedPromptsGroup',
+      id: 'related-prompts-group-0',
+      relatedPrompts: [],
+    }
+
+    /**
      * The grouped related prompts based on the given config.
      *
      * @returns A list of related prompts groups.
      */
-    const relatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
+    const fetchedRelatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
       Object.values(
         groupItemsBy(relatedPrompts.value, (_, index) =>
           Math.floor(index / props.maxRelatedPromptsPerGroup),
@@ -120,6 +131,16 @@ export default defineComponent({
     )
 
     /**
+     * The groups to insert: the fetched related prompts groups when they are up to date, or the
+     * placeholder group otherwise.
+     */
+    const relatedPromptsGroups = computed<RelatedPromptsGroup[]>(() =>
+      !relatedPromptsAreOutdated.value && fetchedRelatedPromptsGroups.value.length > 0
+        ? fetchedRelatedPromptsGroups.value
+        : [placeholderGroup],
+    )
+
+    /**
      * Checks if the number of items is smaller than the offset so a group
      * should be added to the injected items list.
      *
@@ -142,9 +163,6 @@ export default defineComponent({
     const items = computed((): ListItem[] => {
       if (!injectedListItems?.value) {
         return relatedPromptsGroups.value
-      }
-      if (relatedPromptsAreOutdated.value) {
-        return injectedListItems.value
       }
       if (hasNotEnoughListItems.value) {
         return injectedListItems.value.concat(relatedPromptsGroups.value[0] ?? [])
@@ -184,6 +202,14 @@ export default defineComponent({
 ## Events
 
 This component emits no events.
+
+## Placeholder group
+
+While there are no up-to-date related prompts for the current query, this component inserts an
+empty group (with no `relatedPrompts`) where the first group would be. The `related-prompts-group`
+slot of the grid should render a `RelatedPromptsTagList` for it: it renders nothing while the
+related prompts are not available, and, when the `requestOnlyWhenVisible` option of the related
+prompts module config is enabled, it triggers the request when it becomes visible.
 
 ## See it in action
 

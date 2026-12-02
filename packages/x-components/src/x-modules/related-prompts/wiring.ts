@@ -38,6 +38,8 @@ const setRelatedPromptQuery = wireCommit('setSelectedQuery')
 const setRelatedPrompt = wireCommit('setSelectedPrompt')
 /** Sets the related prompts state `relatedTags`.*/
 const setRelatedPromptsRelatedTags = wireCommit('setRelatedPromptsRelatedTags')
+/** Sets whether the `RelatedPromptsTagList` component is visible in the viewport or not. */
+const setRelatedPromptsIsVisible = wireCommit('setIsVisible')
 /** Fetches and saves the related prompts response. */
 const fetchAndSaveRelatedPrompts = wireDispatch('fetchAndSaveRelatedPrompts')
 /** Fetches the same request and saves the related prompts response. */
@@ -87,6 +89,9 @@ export const relatedPromptsWiring = createWiring({
   },
   RelatedPromptsRequestUpdated: {
     fetchAndSaveRelatedPrompts,
+  },
+  RelatedPromptsVisibilityChanged: {
+    setRelatedPromptsIsVisible,
   },
   UserSelectedARelatedPrompt: {
     setRelatedPrompt,
