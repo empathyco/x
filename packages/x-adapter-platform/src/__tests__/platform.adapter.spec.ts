@@ -873,12 +873,12 @@ describe('platformAdapter tests', () => {
     const chatBody = {
       threadId: 'thread-1',
       runId: 'run-1',
+      messages: chatRequest.messages,
       protocolVersion: '1.0',
       tools: [],
       context: [],
       forwardedProps: {},
       state: {},
-      messages: chatRequest.messages,
     }
     const chatInit = {
       method: 'POST',
@@ -950,9 +950,9 @@ describe('platformAdapter tests', () => {
         ...chatInit,
         body: JSON.stringify({
           ...chatBody,
+          messages: request.messages,
           forwardedProps: request.forwardedProps,
           state: request.state,
-          messages: request.messages,
         }),
       })
     })
@@ -982,6 +982,20 @@ describe('platformAdapter tests', () => {
       await expect(second).resolves.toBeDefined()
       expect(fetchMock.mock.calls[0][1].signal?.aborted).toBe(true)
       expect(fetchMock.mock.calls[1][1].signal?.aborted).toBe(false)
+    })
+
+    it('should use the signal of the request properties to abort the ai chat request', async () => {
+      const fetchMock = mockFetch({})
+      const controller = new AbortController()
+
+      await Promise.all([
+        platformAdapter.aiChat(chatRequest, { properties: { signal: controller.signal } }),
+        platformAdapter.aiChat(chatRequest, { properties: { signal: controller.signal } }),
+      ])
+
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      expect(fetchMock.mock.calls[0][1].signal).toBe(controller.signal)
+      expect(fetchMock.mock.calls[1][1].signal).toBe(controller.signal)
     })
 
     it.each(environments)(

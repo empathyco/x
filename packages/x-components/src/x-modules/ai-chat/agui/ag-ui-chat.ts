@@ -135,7 +135,16 @@ export function createAgUiChat(options: AgUiChatOptions): AgUiChat {
     },
     onCustomEvent({ event, input }) {
       if (isActiveRun(input) && state.status === 'running') {
-        options.customEventHandlers?.[event.name]?.(event, state)
+        // The name comes from the agent: only own handlers are called, never the inherited ones
+        // (`constructor`, `__proto__`…). A failing handler must not break the run.
+        const handlers = options.customEventHandlers
+        if (handlers && Object.prototype.hasOwnProperty.call(handlers, event.name)) {
+          try {
+            handlers[event.name](event, state)
+          } catch (error) {
+            console.error(`[ai-chat] Error in the "${event.name}" custom event handler:`, error)
+          }
+        }
       }
     },
   }

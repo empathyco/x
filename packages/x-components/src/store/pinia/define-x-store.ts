@@ -46,16 +46,61 @@ export interface XStoreBridge {
 }
 
 /**
- * Definition of the Pinia store of an {@link XModule}. It follows the Pinia option store style.
- * Getters receive the state and the getters of the same store, but never the root ones.
+ * Getters of the Pinia store of an {@link XModule}, with the Vuex signature.
  *
  * @internal
  */
-export interface XStoreDefinitionInput<State extends Dictionary = any> {
+export type XStoreGetters<State extends Dictionary = any> = Dictionary<
+  (state: State, getters: any) => unknown
+>
+
+/**
+ * Actions of the Pinia store of an {@link XModule}.
+ *
+ * @internal
+ */
+export type XStoreActions = Dictionary<(...args: any[]) => unknown>
+
+/**
+ * The `this` of the actions of the Pinia store of an {@link XModule}: its state, its getters, its
+ * actions and the Pinia store API it uses.
+ *
+ * @internal
+ */
+export type XStoreThis<
+  State extends Dictionary = any,
+  Getters extends XStoreGetters<State> = XStoreGetters<State>,
+  Actions extends XStoreActions = XStoreActions,
+> = State & { readonly [Getter in keyof Getters]: ReturnType<Getters[Getter]> } & Actions & {
+    $id: string
+    $state: State
+    $patch: ((partialState: Partial<State>) => void) & ((mutator: (state: State) => void) => void)
+    $reset: () => void
+  }
+
+/**
+ * Definition of the Pinia store of an {@link XModule}. It follows the Pinia option store style.
+ * Getters receive the state and the getters of the same store, but never the root ones. Actions
+ * receive the store as `this`, typed with its state, getters and actions. An action that returns
+ * an expression that uses `this` needs an explicit return type, or TypeScript cannot infer the
+ * actions and `this` falls back to the untyped store.
+ *
+ * @internal
+ */
+export interface XStoreDefinitionInput<
+  State extends Dictionary = any,
+  Getters extends XStoreGetters<State> = XStoreGetters<State>,
+  Actions extends XStoreActions = XStoreActions,
+> {
   state: () => State
-  getters?: Dictionary<(state: State, getters: any) => unknown>
-  actions?: Dictionary<(this: any, ...args: any[]) => unknown>
+  getters?: Getters
+  actions?: Actions & ThisType<XStoreThis<State, Getters, Actions>>
   bridge?: XStoreBridgeDefinition
+  /**
+   * Releases the resources of the store that are not part of its state (requests in progress,
+   * subscriptions…). It is called when the plugin disposes the store.
+   */
+  dispose?: (store: XStoreThis<State, Getters, Actions>) => void
 }
 
 /**
@@ -78,6 +123,8 @@ export interface XStoreDefinition<State extends Dictionary = any> {
   getters?: Dictionary<(state: State, getters: any) => unknown>
   actions?: Dictionary<(this: any, ...args: any[]) => unknown>
   bridge: XStoreBridge
+  /** Releases the resources of the store that are not part of its state. */
+  dispose?: (store: any) => void
 }
 
 /**
@@ -129,13 +176,17 @@ export interface UseXStoreOptions {
  * descriptor that can be later used to create it with {@link useXStore}.
  *
  * @param name - The name of the {@link XModule}.
- * @param definition - The state, getters, actions and bridge of the store.
+ * @param definition - The state, getters, actions, bridge and dispose hook of the store.
  * @returns The descriptor of the store.
  * @internal
  */
-export function defineXStore<State extends Dictionary>(
+export function defineXStore<
+  State extends Dictionary,
+  Getters extends XStoreGetters<State> = XStoreGetters<State>,
+  Actions extends XStoreActions = XStoreActions,
+>(
   name: XModuleName,
-  definition: XStoreDefinitionInput<State>,
+  definition: XStoreDefinitionInput<State, Getters, Actions>,
 ): XStoreDefinition<State> {
   return {
     name,
@@ -149,6 +200,7 @@ export function defineXStore<State extends Dictionary>(
       mutations: normalizeBridgeNames(definition.bridge?.mutations),
       actions: normalizeBridgeNames(definition.bridge?.actions),
     },
+    dispose: definition.dispose as XStoreDefinition<State>['dispose'],
   }
 }
 

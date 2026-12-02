@@ -154,6 +154,42 @@ describe('createAgUiChat', () => {
     )
   })
 
+  it('does not break the run when a CUSTOM event handler throws', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const route = vi.fn(() => {
+      throw new Error('handler failed')
+    })
+    const metadata = vi.fn()
+    const { chat } = createChat(mockFetch(), { customEventHandlers: { route, metadata } })
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('finished')
+    expect(metadata).toHaveBeenCalledTimes(1)
+    expect(error).toHaveBeenCalledWith(expect.stringContaining('"route"'), expect.any(Error))
+    error.mockRestore()
+  })
+
+  it('only calls the own handlers for the name of a CUSTOM event', async () => {
+    const fetch = mockFetch(({ runId }) => [
+      { type: EventType.RUN_STARTED, threadId: THREAD_ID, runId },
+      { type: EventType.CUSTOM, name: 'constructor', value: 1 },
+      { type: EventType.CUSTOM, name: '__proto__', value: 2 },
+      { type: EventType.CUSTOM, name: 'toString', value: 3 },
+      { type: EventType.RUN_FINISHED, threadId: THREAD_ID, runId },
+    ])
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const route = vi.fn()
+    const { chat } = createChat(fetch, { customEventHandlers: { route } })
+
+    await chat.send('Running shoes?')
+
+    expect(chat.state.status).toBe('finished')
+    expect(route).not.toHaveBeenCalled()
+    expect(error).not.toHaveBeenCalled()
+    error.mockRestore()
+  })
+
   it('keeps the history of the conversation between runs', async () => {
     let answer = 0
     const fetch = mockFetch(({ runId }) => [

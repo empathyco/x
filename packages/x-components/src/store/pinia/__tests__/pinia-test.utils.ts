@@ -29,10 +29,10 @@ export function createFixturePiniaStore() {
     },
     actions: {
       setQuery(query: string) {
-        ;(this as FixtureState).query = query
+        this.query = query
       },
       async fetchSomething() {
-        ;(this as unknown as FixtureState).query = 'fetched'
+        this.query = 'fetched'
         return Promise.resolve('done-1')
       },
     },

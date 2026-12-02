@@ -1,17 +1,18 @@
-import type { AiChatForwardedProps, AiChatMessage } from '@empathyco/x-types'
+import type { AiChatForwardedProps, AiChatRequest } from '@empathyco/x-types'
 
 /**
- * Request for the AI chat agent endpoint. It is the run input of the AG-UI protocol.
+ * Request for the AI chat agent endpoint. It is the AG-UI run input (`RunAgentInput`), with the
+ * optional properties filled in.
  *
  * @public
  */
-export interface PlatformAiChatRequest {
-  threadId: string
-  runId: string
+export interface PlatformAiChatRequest extends Omit<
+  AiChatRequest,
+  'extraParams' | 'tools' | 'context' | 'forwardedProps' | 'state'
+> {
   protocolVersion: string
-  tools: unknown[]
-  context: unknown[]
+  tools: NonNullable<AiChatRequest['tools']>
+  context: NonNullable<AiChatRequest['context']>
   forwardedProps: AiChatForwardedProps
   state: unknown
-  messages: AiChatMessage[]
 }

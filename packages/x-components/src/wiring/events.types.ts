@@ -3,6 +3,7 @@ import type { ComputedRef } from 'vue'
 import type { ExtractPayload } from '../store/store.types'
 import type { ArrowKey, PropsWithType } from '../utils'
 import type { AiXEvents } from '../x-modules/ai'
+import type { AiChatXEvents } from '../x-modules/ai-chat/events.types'
 import type { BrowseXEvents } from '../x-modules/browse/events.types'
 import type { DeviceXEvents } from '../x-modules/device'
 import type { EmpathizeXEvents } from '../x-modules/empathize/events.types'
@@ -83,6 +84,7 @@ export interface XEventsTypes
     UrlXEvents,
     RelatedPromptsXEvents,
     AiXEvents,
+    AiChatXEvents,
     VendorXEvents {
   /**
    * The provided number of columns of a grid has changed.

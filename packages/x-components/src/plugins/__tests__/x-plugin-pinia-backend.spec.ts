@@ -167,6 +167,21 @@ describe('xPlugin with the pinia backend', () => {
     expect(pinia.state.value['x/searchBox']).toBeUndefined()
     expect(store.replaceState).toBe(Store.prototype.replaceState)
   })
+
+  it('calls the dispose hook of the store when resetting the instance', () => {
+    const dispose = vi.fn((store: { $id: string }) => store.$id)
+    const xModule = createFixtureXModule(true)
+    xModule.piniaStore!.dispose = dispose
+    mount(
+      { template: '<div/>' },
+      { global: { plugins: [installNewXPlugin({ initialXModules: [xModule] })] } },
+    )
+
+    XPlugin.resetInstance()
+
+    expect(dispose).toHaveBeenCalledTimes(1)
+    expect(dispose).toHaveReturnedWith('x/searchBox')
+  })
 })
 
 describe('xPlugin falling back to vuex', () => {
