@@ -16,7 +16,7 @@ export const AI_CHAT_A2UI_ACTIVITY_TYPE = 'a2ui-surface'
  * A component of an A2UI surface, as the agent sends it: a flat node with the `id` of the
  * component, the name of the catalog `component`, and its properties.
  *
- * @internal
+ * @public
  */
 export interface A2uiComponentNode {
   /** Unique identifier of the component in its surface. The root one is `root`. */
@@ -59,7 +59,7 @@ export type A2uiChildList = string[] | A2uiChildTemplate
 /**
  * A surface of A2UI, built from the operations sent by the agent.
  *
- * @internal
+ * @public
  */
 export interface A2uiSurface {
   /** Unique identifier of the surface. */

@@ -1,12 +1,28 @@
-import type { VNode } from 'vue'
+import type { Component, VNode } from 'vue'
 import type { A2uiChildReference } from '../resolve'
-import { defineComponent, h, inject, onErrorCaptured } from 'vue'
+import { camelize, defineComponent, h, inject, onErrorCaptured } from 'vue'
 import { A2UI_RENDER_CONTEXT } from '../context'
 import { warnA2ui } from '../log'
 import { resolveChildren, resolveDynamicValue } from '../resolve'
 
 /** Maximum depth of components, so a component that contains itself does not freeze the chat. */
 const MAX_DEPTH = 32
+
+/**
+ * Gets the names of the props that a component of the catalog declares.
+ *
+ * @param component - The component of the catalog.
+ * @returns The names of its props, in camel case.
+ */
+function getDeclaredProps(component: Component): Set<string> {
+  const props = (component as { props?: unknown }).props
+  const names = Array.isArray(props)
+    ? (props as string[])
+    : typeof props === 'object' && props !== null
+      ? Object.keys(props)
+      : []
+  return new Set(names.map(camelize))
+}
 
 /**
  * Renders a component of an A2UI surface with the component of the catalog that its `component`
@@ -55,11 +71,17 @@ export const A2uiNode = defineComponent({
       }
 
       const { id: _id, component: _name, children, ...properties } = node
+      // The properties come from the agent: only the ones that the component declares as props are
+      // passed. Anything else (`innerHTML`, `style`, `class`, `onClick`...) would fall through as an
+      // attribute of its root element, and the agent could inject HTML or styles in the page.
+      const declaredProps = getDeclaredProps(component)
       const resolvedProperties = Object.fromEntries(
-        Object.entries(properties).map(([name, value]) => [
-          name,
-          resolveDynamicValue(value, surface.dataModel, props.scope),
-        ]),
+        Object.entries(properties)
+          .filter(([name]) => declaredProps.has(camelize(name)))
+          .map(([name, value]) => [
+            name,
+            resolveDynamicValue(value, surface.dataModel, props.scope),
+          ]),
       )
       const childReferences: A2uiChildReference[] = resolveChildren(
         children,

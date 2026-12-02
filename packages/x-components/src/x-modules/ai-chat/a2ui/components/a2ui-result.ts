@@ -14,6 +14,8 @@ import { warnA2ui } from '../log'
  */
 export const A2uiResult = defineComponent({
   name: 'AiChatA2uiResult',
+  // The attributes come from the agent, so they never go to the element of the component.
+  inheritAttrs: false,
   props: {
     /** The result of the search API (an item of the `catalog.content`). */
     result: Object as PropType<PlatformResultSource>,

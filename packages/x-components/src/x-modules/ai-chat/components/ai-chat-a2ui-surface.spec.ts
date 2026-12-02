@@ -221,6 +221,52 @@ describe('aiChatA2uiSurface', () => {
     expect(cards(wrapper)).toEqual(['Result sku-1'])
   })
 
+  it('does not let the agent inject HTML, styles or classes through the properties of a node', () => {
+    const malicious = {
+      innerHTML: '<img src=x onerror=alert(1)>',
+      textContent: 'hacked',
+      style: 'position:fixed;inset:0',
+      class: 'evil',
+      onClick: 'alert(1)',
+      'data-evil': 'yes',
+    }
+    const wrapper = render({
+      operations: [
+        createSurfaceOperation,
+        updateComponents(
+          { id: 'root', component: 'Stack', children: ['result', 'stack'], title: 'Top' },
+          { id: 'result', component: 'Result', result: createResult('sku-1'), ...malicious },
+          { id: 'stack', component: 'Stack', ...malicious },
+        ),
+      ],
+    })
+
+    expect(wrapper.find('img').exists()).toBe(false)
+    expect(wrapper.html()).not.toContain('onerror')
+    expect(wrapper.html()).not.toContain('evil')
+    expect(wrapper.html()).not.toContain('position')
+    expect(wrapper.html()).not.toContain('hacked')
+    expect(wrapper.html()).not.toContain('alert')
+    expect(cards(wrapper)).toEqual(['Result sku-1'])
+    expect(wrapper.find('.title').text()).toBe('Top')
+  })
+
+  it('passes to a component its declared props, also when the agent names them with dashes', () => {
+    const Declared = defineComponent({
+      props: { maxItems: Number },
+      setup: props => () => h('i', { class: 'declared' }, String(props.maxItems)),
+    })
+    const wrapper = render({
+      catalog: { Declared },
+      operations: [
+        createSurfaceOperation,
+        updateComponents({ id: 'root', component: 'Declared', 'max-items': 3 }),
+      ],
+    })
+
+    expect(wrapper.find('.declared').text()).toBe('3')
+  })
+
   it('stops the components that contain themselves', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const wrapper = render({

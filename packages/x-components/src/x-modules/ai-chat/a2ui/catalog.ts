@@ -14,6 +14,10 @@ export const AI_CHAT_A2UI_CATALOG_ID = 'empathy/ai-mode/v1'
  * `component` property of its nodes. The Vue component receives the properties of the node (with
  * their data bindings already resolved) as props, and the children of the node in its default slot.
  *
+ * @remarks The properties come from the agent, so only the ones that the component declares as props
+ * are passed to it. A component must not spread its props or attributes into the DOM (for example
+ * with `v-bind="$props"` or `v-html`), or the agent could inject HTML or styles in the page.
+ *
  * @public
  */
 export type A2uiCatalog = Readonly<Record<string, Component>>
