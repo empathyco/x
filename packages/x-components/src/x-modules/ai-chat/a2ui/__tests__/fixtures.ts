@@ -1,11 +1,11 @@
 import type { PlatformResultSource } from '@empathyco/x-adapter-platform'
 import { AI_CHAT_A2UI_CATALOG_ID } from '../catalog'
 
-/** Creates a product like the ones of the `catalog.content` of the search API. */
-export function createProduct(id: string, price = 10): PlatformResultSource {
+/** Creates a result like the ones of the `catalog.content` of the search API. */
+export function createResult(id: string, price = 10): PlatformResultSource {
   return {
     __id: id,
-    __name: `Product ${id}`,
+    __name: `Result ${id}`,
     __url: `https://example.com/${id}`,
     __images: [`https://example.com/${id}.jpg`],
     __prices: { current: { value: price } },
@@ -16,7 +16,7 @@ export function createProduct(id: string, price = 10): PlatformResultSource {
   }
 }
 
-export const SURFACE_ID = 'products'
+export const SURFACE_ID = 'results'
 
 /** The operation that creates the surface of the fixtures. */
 export const createSurfaceOperation = {
@@ -24,7 +24,7 @@ export const createSurfaceOperation = {
   createSurface: { surfaceId: SURFACE_ID, catalogId: AI_CHAT_A2UI_CATALOG_ID },
 }
 
-/** The operations of a surface with a `Stack` of two `Result` nodes with inline products. */
+/** The operations of a surface with a `Stack` of two `Result` nodes with inline results. */
 export const inlineResultsOperations: unknown[] = [
   createSurfaceOperation,
   {
@@ -33,8 +33,8 @@ export const inlineResultsOperations: unknown[] = [
       surfaceId: SURFACE_ID,
       components: [
         { id: 'root', component: 'Stack', children: ['result-1', 'result-2'] },
-        { id: 'result-1', component: 'Result', product: createProduct('sku-1') },
-        { id: 'result-2', component: 'Result', product: createProduct('sku-2', 20) },
+        { id: 'result-1', component: 'Result', result: createResult('sku-1') },
+        { id: 'result-2', component: 'Result', result: createResult('sku-2', 20) },
       ],
     },
   },
@@ -48,8 +48,8 @@ export const templateResultsOperations: unknown[] = [
     updateComponents: {
       surfaceId: SURFACE_ID,
       components: [
-        { id: 'root', component: 'Stack', children: { componentId: 'item', path: '/products' } },
-        { id: 'item', component: 'Result', product: { path: '.' } },
+        { id: 'root', component: 'Stack', children: { componentId: 'item', path: '/results' } },
+        { id: 'item', component: 'Result', result: { path: '.' } },
       ],
     },
   },
@@ -57,8 +57,8 @@ export const templateResultsOperations: unknown[] = [
     version: 'v0.9',
     updateDataModel: {
       surfaceId: SURFACE_ID,
-      path: '/products',
-      value: [createProduct('sku-1'), createProduct('sku-2', 20)],
+      path: '/results',
+      value: [createResult('sku-1'), createResult('sku-2', 20)],
     },
   },
 ]

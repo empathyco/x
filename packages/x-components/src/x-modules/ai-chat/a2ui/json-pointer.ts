@@ -4,7 +4,7 @@ const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 /**
  * Splits a JSON Pointer (RFC 6901) into its unescaped segments.
  *
- * @param pointer - The pointer. I.e. `/products/0/name`.
+ * @param pointer - The pointer. I.e. `/results/0/name`.
  * @returns The segments, or `undefined` if the pointer is not valid.
  * @internal
  */
@@ -36,7 +36,7 @@ export function escapeJsonPointerSegment(segment: string | number): string {
  * Joins a base JSON Pointer with a path. An absolute path (starting with `/`) ignores the base,
  * and an empty path or `.` is the base itself.
  *
- * @param basePath - The pointer of the scope. I.e. the item of a template: `/products/2`.
+ * @param basePath - The pointer of the scope. I.e. the item of a template: `/results/2`.
  * @param path - The absolute path, or relative to the base.
  * @returns The absolute JSON Pointer.
  * @internal

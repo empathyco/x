@@ -20,8 +20,8 @@ export type A2uiCatalog = Readonly<Record<string, Component>>
 
 /**
  * The default A2UI catalog of the AI chat. It only has `Result`, which renders the `#result` slot
- * with the product that the agent sends in its `product` property (an item of the `catalog.content`
- * of the search API).
+ * with the result that the agent sends in its `result` property (an item of the `catalog.content`
+ * of the search API), mapped with the AI chat result schema.
  *
  * @public
  */

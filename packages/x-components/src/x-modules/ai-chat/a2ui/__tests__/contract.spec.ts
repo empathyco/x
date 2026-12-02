@@ -20,7 +20,7 @@ describe('a2UI v0.9 contract', () => {
   it('accepts the other messages that the renderer handles', () => {
     ;[
       { version: 'v0.9', deleteSurface: { surfaceId: 's1' } },
-      { version: 'v0.9', updateDataModel: { surfaceId: 's1', path: '/products', value: [] } },
+      { version: 'v0.9', updateDataModel: { surfaceId: 's1', path: '/results', value: [] } },
       { version: 'v0.9', updateDataModel: { surfaceId: 's1' } },
     ].forEach(operation => {
       expect(A2uiMessageSchema.safeParse(operation).success).toBe(true)
@@ -38,10 +38,10 @@ describe('a2UI v0.9 contract', () => {
   })
 
   it('has the same data bindings and child templates as the protocol', () => {
-    expect(DataBindingSchema.safeParse({ path: '/products/0' }).success).toBe(true)
+    expect(DataBindingSchema.safeParse({ path: '/results/0' }).success).toBe(true)
     expect(DataBindingSchema.safeParse({ path: '.' }).success).toBe(true)
     expect(ChildListSchema.safeParse(['a', 'b']).success).toBe(true)
-    expect(ChildListSchema.safeParse({ componentId: 'item', path: '/products' }).success).toBe(true)
+    expect(ChildListSchema.safeParse({ componentId: 'item', path: '/results' }).success).toBe(true)
     expect(ChildListSchema.safeParse({ componentId: 'item' }).success).toBe(false)
   })
 })

@@ -16,10 +16,10 @@ describe('json pointer', () => {
   })
 
   it('resolves the paths against the scope', () => {
-    expect(resolveJsonPointer('/products/1', 'name')).toBe('/products/1/name')
-    expect(resolveJsonPointer('/products/1', '.')).toBe('/products/1')
-    expect(resolveJsonPointer('/products/1', '')).toBe('/products/1')
-    expect(resolveJsonPointer('/products/1', '/title')).toBe('/title')
+    expect(resolveJsonPointer('/results/1', 'name')).toBe('/results/1/name')
+    expect(resolveJsonPointer('/results/1', '.')).toBe('/results/1')
+    expect(resolveJsonPointer('/results/1', '')).toBe('/results/1')
+    expect(resolveJsonPointer('/results/1', '/title')).toBe('/title')
     expect(resolveJsonPointer('', 'name')).toBe('/name')
     expect(resolveJsonPointer('', '.')).toBe('/')
   })

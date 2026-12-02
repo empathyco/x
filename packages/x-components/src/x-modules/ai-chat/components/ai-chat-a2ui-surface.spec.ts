@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import { getDataTestSelector } from '../../../__tests__/utils'
 import {
-  createProduct,
+  createResult,
   createSurfaceOperation,
   inlineResultsOperations,
   SURFACE_ID,
@@ -53,11 +53,11 @@ describe('aiChatA2uiSurface', () => {
     const wrapper = render()
 
     expect(wrapper.find(getDataTestSelector('stack')).exists()).toBe(true)
-    expect(cards(wrapper)).toEqual(['Product sku-1', 'Product sku-2'])
+    expect(cards(wrapper)).toEqual(['Result sku-1', 'Result sku-2'])
     expect(wrapper.findAll(getDataTestSelector('a2ui-result'))).toHaveLength(2)
   })
 
-  it('maps the product to a result with the AI chat tagging', () => {
+  it('maps the result of the node to the result of the slot, with the AI chat tagging', () => {
     let result: Result | undefined
     render(undefined, {
       result: (scope: { result: Result }) => {
@@ -68,7 +68,7 @@ describe('aiChatA2uiSurface', () => {
 
     expect(result).toMatchObject({
       id: 'sku-1',
-      name: 'Product sku-1',
+      name: 'Result sku-1',
       price: { value: 10 },
       tagging: {
         promptClick: { url: 'https://tagging.example.com/click', params: { id: 'sku-1' } },
@@ -80,7 +80,7 @@ describe('aiChatA2uiSurface', () => {
   it('renders the results of a template, bound to the data model', () => {
     const wrapper = render({ operations: templateResultsOperations })
 
-    expect(cards(wrapper)).toEqual(['Product sku-1', 'Product sku-2'])
+    expect(cards(wrapper)).toEqual(['Result sku-1', 'Result sku-2'])
   })
 
   it('renders again when the data model changes', async () => {
@@ -93,22 +93,22 @@ describe('aiChatA2uiSurface', () => {
           version: 'v0.9',
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: '/products/1',
-            value: createProduct('sku-3'),
+            path: '/results/1',
+            value: createResult('sku-3'),
           },
         },
         {
           version: 'v0.9',
           updateDataModel: {
             surfaceId: SURFACE_ID,
-            path: '/products/-',
-            value: createProduct('sku-4'),
+            path: '/results/-',
+            value: createResult('sku-4'),
           },
         },
       ],
     })
 
-    expect(cards(wrapper)).toEqual(['Product sku-1', 'Product sku-3', 'Product sku-4'])
+    expect(cards(wrapper)).toEqual(['Result sku-1', 'Result sku-3', 'Result sku-4'])
   })
 
   it('renders the bound properties of the components of the catalog', async () => {
@@ -139,11 +139,11 @@ describe('aiChatA2uiSurface', () => {
       catalog: undefined,
       operations: [
         createSurfaceOperation,
-        updateComponents({ id: 'root', component: 'Result', product: createProduct('sku-9') }),
+        updateComponents({ id: 'root', component: 'Result', result: createResult('sku-9') }),
       ],
     })
 
-    expect(cards(wrapper)).toEqual(['Product sku-9'])
+    expect(cards(wrapper)).toEqual(['Result sku-9'])
   })
 
   it('renders nothing for the unknown components, but keeps rendering the others', () => {
@@ -155,12 +155,12 @@ describe('aiChatA2uiSurface', () => {
           { id: 'root', component: 'Stack', children: ['unknown', 'result', 'toString'] },
           { id: 'unknown', component: 'Carousel', children: ['result'] },
           { id: 'toString', component: 'toString' },
-          { id: 'result', component: 'Result', product: createProduct('sku-1') },
+          { id: 'result', component: 'Result', result: createResult('sku-1') },
         ),
       ],
     })
 
-    expect(cards(wrapper)).toEqual(['Product sku-1'])
+    expect(cards(wrapper)).toEqual(['Result sku-1'])
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"Carousel" is not in the catalog'))
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('"toString" is not in the catalog'))
   })
@@ -192,19 +192,19 @@ describe('aiChatA2uiSurface', () => {
         updateComponents(
           { id: 'root', component: 'Stack', children: ['failing', 'result'] },
           { id: 'failing', component: 'Failing' },
-          { id: 'result', component: 'Result', product: createProduct('sku-1') },
+          { id: 'result', component: 'Result', result: createResult('sku-1') },
         ),
       ],
     })
 
-    expect(cards(wrapper)).toEqual(['Product sku-1'])
+    expect(cards(wrapper)).toEqual(['Result sku-1'])
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('The component "failing" failed'),
       expect.any(Error),
     )
   })
 
-  it('does not break the chat when the product of a Result is not valid', () => {
+  it('does not break the chat when the `result` of a Result node is not valid', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined)
     const wrapper = render({
       operations: [
@@ -212,13 +212,13 @@ describe('aiChatA2uiSurface', () => {
         updateComponents(
           { id: 'root', component: 'Stack', children: ['none', 'text', 'result'] },
           { id: 'none', component: 'Result' },
-          { id: 'text', component: 'Result', product: 'not a product' },
-          { id: 'result', component: 'Result', product: createProduct('sku-1') },
+          { id: 'text', component: 'Result', result: 'not a result' },
+          { id: 'result', component: 'Result', result: createResult('sku-1') },
         ),
       ],
     })
 
-    expect(cards(wrapper)).toEqual(['Product sku-1'])
+    expect(cards(wrapper)).toEqual(['Result sku-1'])
   })
 
   it('stops the components that contain themselves', () => {
@@ -242,8 +242,8 @@ describe('aiChatA2uiSurface', () => {
 
   it('lets a project replace a component of the default catalog', () => {
     const CustomResult = defineComponent({
-      props: { product: Object },
-      setup: props => () => h('b', { class: 'custom' }, (props.product as { __id: string }).__id),
+      props: { result: Object },
+      setup: props => () => h('b', { class: 'custom' }, (props.result as { __id: string }).__id),
     })
     const wrapper = render({ catalog: { Stack, Result: CustomResult } })
 

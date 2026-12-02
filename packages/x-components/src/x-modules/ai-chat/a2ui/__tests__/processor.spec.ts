@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { processA2uiOperations } from '../processor'
 import { resolveChildren, resolveDynamicValue } from '../resolve'
 import {
-  createProduct,
+  createResult,
   createSurfaceOperation,
   inlineResultsOperations,
   SURFACE_ID,
@@ -30,19 +30,19 @@ describe('processA2uiOperations', () => {
     expect(surface.catalogId).toBe('empathy/ai-mode/v1')
     expect(Object.keys(surface.components)).toEqual(['root', 'item'])
     expect(surface.dataModel).toEqual({
-      products: [createProduct('sku-1'), createProduct('sku-2', 20)],
+      results: [createResult('sku-1'), createResult('sku-2', 20)],
     })
   })
 
   it('adds the components and replaces the ones with the same id', () => {
     const surfaces = processA2uiOperations([
       ...inlineResultsOperations,
-      updateComponents({ id: 'result-1', component: 'Result', product: createProduct('sku-3') }),
+      updateComponents({ id: 'result-1', component: 'Result', result: createResult('sku-3') }),
     ])
 
     const { components } = surfaces.get(SURFACE_ID)!
     expect(Object.keys(components)).toEqual(['root', 'result-1', 'result-2'])
-    expect(components['result-1'].product).toEqual(createProduct('sku-3'))
+    expect(components['result-1'].result).toEqual(createResult('sku-3'))
   })
 
   it('does not share the objects of the operations', () => {
@@ -128,12 +128,12 @@ describe('processA2uiOperations', () => {
 })
 
 describe('resolving values', () => {
-  const dataModel = { name: 'root', products: [{ name: 'first' }, { name: 'second' }] }
+  const dataModel = { name: 'root', results: [{ name: 'first' }, { name: 'second' }] }
 
   it('resolves the data bindings, absolute or relative to the scope', () => {
     expect(resolveDynamicValue({ path: '/name' }, dataModel, '')).toBe('root')
-    expect(resolveDynamicValue({ path: 'name' }, dataModel, '/products/1')).toBe('second')
-    expect(resolveDynamicValue({ path: '.' }, dataModel, '/products/0')).toEqual({ name: 'first' })
+    expect(resolveDynamicValue({ path: 'name' }, dataModel, '/results/1')).toBe('second')
+    expect(resolveDynamicValue({ path: '.' }, dataModel, '/results/0')).toEqual({ name: 'first' })
     expect(resolveDynamicValue({ path: '/missing' }, dataModel, '')).toBeUndefined()
   })
 
@@ -161,13 +161,11 @@ describe('resolving values', () => {
       { id: 'a', scope: '/scope' },
       { id: 'b', scope: '/scope' },
     ])
-    expect(resolveChildren({ componentId: 'item', path: '/products' }, dataModel, '')).toEqual([
-      { id: 'item', scope: '/products/0' },
-      { id: 'item', scope: '/products/1' },
+    expect(resolveChildren({ componentId: 'item', path: '/results' }, dataModel, '')).toEqual([
+      { id: 'item', scope: '/results/0' },
+      { id: 'item', scope: '/results/1' },
     ])
-    expect(resolveChildren({ componentId: 'item', path: 'products' }, dataModel, '')).toHaveLength(
-      2,
-    )
+    expect(resolveChildren({ componentId: 'item', path: 'results' }, dataModel, '')).toHaveLength(2)
   })
 
   it('has no children when the template does not point to a list, or there are no children', () => {
