@@ -162,7 +162,8 @@
     background-image: linear-gradient(--value(--color-*-50), --value(--color-*-50));
 
     @variant focus {
-      box-shadow: 0 2px 0 -0.5px --value(--color-*-25);
+      /* WCAG 1.4.11: focus indicator keeps >= 3:1 contrast against the input background. */
+      box-shadow: 0 2px 0 -0.5px --value(--color-*-50);
     }
   }
 
