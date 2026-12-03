@@ -25,7 +25,7 @@ if (process.env.NODE_ENV !== 'production') {
     {
       path: '/ai-chat',
       name: 'AI chat',
-      component: async () => import('./views/ai-chat/ai-chat-demo.vue'),
+      component: async () => import('./views/ai-chat/AiChatDemo.vue'),
     },
     {
       path: '/accessibility-check',
