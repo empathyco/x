@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.1.1](https://github.com/empathyco/x/compare/@empathyco/x-components@21.1.0...@empathyco/x-components@21.1.1) (2026-12-03)
+
+### Bug Fixes
+
+* **a11y:** raise focus indicator contrast and add missing accessible names (#2234)
+
+
 ## [21.1.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.0.0...@empathyco/x-components@21.1.0) (2026-12-03)
 
 ### Features

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.22.1](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.22.0...@empathyco/x-design-system@1.22.1) (2026-12-03)
+
+### Bug Fixes
+
+* **a11y:** raise focus indicator contrast and add missing accessible names (#2234)
+
+
 ## [1.22.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.21.0...@empathyco/x-design-system@1.22.0) (2026-12-02)
 
 **Note:** Version bump only for package @empathyco/x-design-system
