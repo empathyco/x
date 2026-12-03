@@ -19,6 +19,12 @@ const setSearchTotalResultsWire = wireCommit(
 /** Sets the origin for the AI chat requests. */
 const saveAiChatOriginWire = wireDispatch('saveOrigin', ({ metadata }) => metadata)
 
+/** Sends the message the user typed in the `AiChatPrompt` component. */
+const sendChatMessageWire = wireDispatch('sendChatMessage')
+
+/** Stops the run in progress when the user clicks the stop button of the `AiChatPrompt`. */
+const stopChatWire = wireDispatch('stopChat')
+
 /**
  * Wiring configuration for the {@link AiChatXModule | AI chat module}.
  *
@@ -31,5 +37,11 @@ export const aiChatWiring = createWiring({
   SearchResponseChanged: {
     setSearchTotalResultsWire,
     saveAiChatOriginWire,
+  },
+  UserSentAChatMessage: {
+    sendChatMessageWire,
+  },
+  UserClickedStopAiChat: {
+    stopChatWire,
   },
 })
