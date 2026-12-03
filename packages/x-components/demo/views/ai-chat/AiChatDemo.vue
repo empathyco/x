@@ -1,17 +1,6 @@
 <template>
   <main class="ai-chat-demo">
     <h1>AI chat demo</h1>
-    <p>
-      Talks to the real <code>aiChat</code> agent, through the same adapter endpoint a real host
-      uses: no mock. The instance and the <code>pivots</code> of <code>forwardedProps</code> default
-      to the demo's own snippet config, and can be edited below to try another one, for example
-      <code>wmf</code>, already live in
-      <a href="https://github.com/empathyco/empathy-x" target="_blank" rel="noopener noreferrer">
-        empathy-x
-      </a>
-      . Send a question, and click <strong>Stop</strong> while it is still answering to see the run
-      end.
-    </p>
     <form class="ai-chat-demo__config" @submit.prevent>
       <label class="ai-chat-demo__field">
         <span>Instance</span>
