@@ -35,66 +35,12 @@ export interface AiChatMarkdownRendererOptions {
  * })
  * ```
  *
- * Any renderer that is provided must be tested against hostile Markdown (HTML tags, `onerror`
- * attributes, `javascript:` links...) in the tests of the project, with the version that is
- * installed. The two recipes below are a starting point, they are not tested by this package.
- * They are safe against scripts, but they do not replicate the rest of the policy of the default
- * renderer: the allow-list of protocols (`tel:`, `ftp:`, `//host` and `data:` images pass), and
- * `target="_blank"` with `rel="noopener noreferrer"` in the links.
- *
- * @example
- * `marked` + DOMPurify. `USE_PROFILES: { html: true }` is required: without it DOMPurify lets
- * the `svg` and `math` elements pass. Even with it, the form elements pass, so they are forbidden.
- * The links that are not allowed keep their text, and the images keep their alt text.
- * ```ts
- * import DOMPurify from 'dompurify'
- * import { Marked, Renderer } from 'marked'
- *
- * const escapeHtml = (text: string) =>
- *   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
- *
- * const renderer: AiChatMarkdownRenderer = (markdown, options) => {
- *   const { allowLinks = true, allowImages = false } = options ?? {}
- *   const markedRenderer = new Renderer()
- *   if (!allowImages) {
- *     markedRenderer.image = ({ text }) => escapeHtml(text)
- *   }
- *   const html = new Marked({ gfm: true }).parse(markdown, {
- *     async: false,
- *     renderer: markedRenderer,
- *   })
- *   return DOMPurify.sanitize(html, {
- *     USE_PROFILES: { html: true },
- *     FORBID_TAGS: ['form', 'input', 'button', 'textarea', 'select', ...(allowLinks ? [] : ['a'])],
- *   })
- * }
- * ```
- *
- * @example
- * `markdown-it` with the raw HTML disabled (it already discards the `javascript:` URLs).
- * ```ts
- * import MarkdownIt from 'markdown-it'
- *
- * const md = MarkdownIt({ html: false, linkify: false })
- * const renderer: AiChatMarkdownRenderer = (markdown, options) => {
- *   const { allowLinks = true, allowImages = false } = options ?? {}
- *   // Without links or images, render the text of the tokens that are not allowed.
- *   const tokens = md.parse(markdown, {})
- *   tokens.forEach(block =>
- *     block.children?.forEach(token => {
- *       if (!allowLinks && token.type.startsWith('link_')) {
- *         token.hidden = true
- *       }
- *       if (!allowImages && token.type === 'image') {
- *         token.type = 'text'
- *         token.content = token.children?.map(child => child.content).join('') ?? ''
- *         token.children = null
- *       }
- *     }),
- *   )
- *   return md.renderer.render(tokens, md.options, {})
- * }
- * ```
+ * **Warning**: a renderer that is provided is responsible for its own sanitization (HTML, link
+ * protocols and images), and for honoring `allowLinks`, `allowImages` and `renderMode`. The
+ * security of the default renderer (escaped HTML, allow-list of links, images disabled) is only
+ * guaranteed through the Markdown components of this module. A provided renderer replaces it, and
+ * the maintainers of this library are not responsible for the security issues (such as XSS or
+ * data leaks) caused by a custom renderer or by using one outside of these components.
  *
  * @public
  */

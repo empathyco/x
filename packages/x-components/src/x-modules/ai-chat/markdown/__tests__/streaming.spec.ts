@@ -71,6 +71,9 @@ describe('streaming Markdown', () => {
     expectNoOpenSyntax(doc),
   )
 
+  // KNOWN LIMITATION, see `autocloseTable`: pending a separate ticket.
+  it.todo('does not show the pipes of the prefixes of a table without leading pipes')
+
   describe.each(containers)('inside a $name', container => {
     it.each(Object.entries(containerDocuments))(
       'does not show open syntax in the prefixes of a %s',

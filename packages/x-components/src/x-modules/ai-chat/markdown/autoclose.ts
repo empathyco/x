@@ -152,6 +152,17 @@ function isNotReady(line: string): boolean {
 /**
  * Handles the table that ends the lines.
  *
+ * KNOWN LIMITATION: only the tables whose rows start with a pipe are detected. The GFM tables
+ * without the leading pipe (`a | b` followed by `--- | ---`) are not: while they stream, they
+ * are shown as text with pipes until the block is closed. It is only cosmetic, not a security
+ * issue. It is pending a separate ticket.
+ *
+ * How to fix it: take the last line with at least one pipe that is not escaped and not inside an
+ * inline code as a candidate header, retain it until the delimiter row arrives, and then complete
+ * the rows as it is done here. Be careful that a normal paragraph with a `|` is not retained for
+ * more than one line. The test documents of the containers matrix (`streaming.spec.ts`) can be
+ * reused without the leading pipe.
+ *
  * @param lines - The lines, the last one starts with a pipe.
  * @returns The lines to render.
  */
