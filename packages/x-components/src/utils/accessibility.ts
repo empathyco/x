@@ -27,10 +27,13 @@ export const DEFAULT_ARIA_LABELS: AriaLabels = {
   sliderFilter: { min: 'minimum amount', max: 'maximum amount' },
   editableNumberRangeFilter: { min: 'minimum amount', max: 'maximum amount' },
   searchInput: { input: 'type your query here' },
+  searchButton: { button: 'Search' },
+  clearSearchInput: { button: 'Clear search' },
   clearHistoryQueries: { button: 'Clear all' },
   historyQueriesSwitch: { root: "Queries' history" },
   historyQuery: { removeButton: 'Remove' },
   removeHistoryQuery: { button: 'remove' },
   scrollToTop: { button: 'Scroll to top' },
   baseDropdown: { toggleButton: '' },
+  tabs: { root: 'Tabs' },
 }

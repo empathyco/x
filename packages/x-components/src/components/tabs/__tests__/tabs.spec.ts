@@ -1,15 +1,23 @@
+import type { AriaLabels } from '../../../types'
 import type { Tab } from '../index'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
-import { getDataTestSelector } from '../../../__tests__/utils'
+import { ariaProvide, getDataTestSelector } from '../../../__tests__/utils'
 import Tabs from '../tabs.vue'
 
-function render({ items = [] }: { items?: Tab[] } = {}) {
-  const wrapper = mount({
-    components: { Tabs },
-    data: () => ({ items }),
-    template: '<Tabs :items="items"/>',
-  })
+function render({ items = [], ariaLabels = {} }: { items?: Tab[]; ariaLabels?: AriaLabels } = {}) {
+  const wrapper = mount(
+    {
+      components: { Tabs },
+      data: () => ({ items }),
+      template: '<Tabs :items="items"/>',
+    },
+    {
+      global: {
+        provide: ariaProvide(ariaLabels),
+      },
+    },
+  )
 
   return {
     wrapper,
@@ -32,6 +40,18 @@ describe('testing Tabs component', () => {
     expect(getTabButtons()).toHaveLength(2)
     expect(getTabButtons()[0].text()).toBe('First')
     expect(getTabButtons()[1].text()).toBe('Second')
+  })
+
+  it('renders the default aria-label on the tablist', () => {
+    const { getTabsEl } = render()
+
+    expect(getTabsEl().attributes('aria-label')).toBe('Tabs')
+  })
+
+  it('resolves the tablist aria-label from the global configuration', () => {
+    const { getTabsEl } = render({ ariaLabels: { tabs: { root: 'Product categories' } } })
+
+    expect(getTabsEl().attributes('aria-label')).toBe('Product categories')
   })
 
   it('renders no tab selected initially', () => {

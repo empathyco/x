@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { vi } from 'vitest'
-import { installNewXPlugin } from '../../../../__tests__/utils'
+import { ariaProvide, installNewXPlugin } from '../../../../__tests__/utils'
 import { useState } from '../../../../composables/use-state'
 import { XPlugin } from '../../../../plugins'
 import ClearSearchInput from '../clear-search-input.vue'
@@ -47,5 +47,35 @@ describe('testing ClearSearchInput component', () => {
 
     expect(renderedSlot).toBeDefined()
     expect(renderedSlot.text()).toEqual('Clear')
+  })
+
+  it('renders the default aria-label on the button', () => {
+    const clearSearchInput = mount(ClearSearchInput, {
+      global: { plugins: [installNewXPlugin()] },
+    })
+
+    expect(clearSearchInput.attributes('aria-label')).toBe('Clear search')
+  })
+
+  it('allows overriding the aria-label of the button', () => {
+    const clearSearchInput = mount(ClearSearchInput, {
+      global: {
+        plugins: [installNewXPlugin()],
+        provide: ariaProvide({ clearSearchInput: { button: 'Clear the current query' } }),
+      },
+    })
+
+    expect(clearSearchInput.attributes('aria-label')).toBe('Clear the current query')
+  })
+
+  it('resolves the aria-label of the button from the global configuration', () => {
+    const clearSearchInput = mount(ClearSearchInput, {
+      global: {
+        plugins: [installNewXPlugin()],
+        provide: ariaProvide({ clearSearchInput: { button: 'Borrar la búsqueda' } }),
+      },
+    })
+
+    expect(clearSearchInput.attributes('aria-label')).toBe('Borrar la búsqueda')
   })
 })

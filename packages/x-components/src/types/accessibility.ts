@@ -28,6 +28,8 @@ export interface AriaLabels {
   sliderFilter?: { min?: string; max?: string }
   editableNumberRangeFilter?: { min?: string; max?: string }
   searchInput?: { input?: string }
+  searchButton?: { button?: string }
+  clearSearchInput?: { button?: string }
   clearHistoryQueries?: { button?: string }
   historyQueriesSwitch?: { root?: string }
   historyQuery?: { removeButton?: string }
