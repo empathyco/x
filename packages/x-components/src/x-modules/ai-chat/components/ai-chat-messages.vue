@@ -56,7 +56,7 @@
           <AiChatMarkdown
             :content="content"
             :streaming="isStreaming(runIndex, messageIndex)"
-            :ui="markdown?.ui"
+            :ui="ui?.content ? { root: ui.content } : undefined"
           />
         </slot>
       </div>
@@ -74,13 +74,7 @@ import type { AssistantMessage, Message, UserMessage } from '@ag-ui/client'
 import type { PropType } from 'vue'
 import type { AgUiRun, AgUiStep } from '../agui'
 import type { AiChatRunFootprint } from '../store/types'
-import type {
-  AiChatFootprintPartProps,
-  AiChatMarkdownUi,
-  AiChatMessagesUi,
-  AiChatPartProps,
-  AiChatStepsPartProps,
-} from './ui.types'
+import type { AiChatFootprintPartProps, AiChatMessagesUi, AiChatStepsPartProps } from './ui.types'
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { getRuns, isAssistantMessage } from '../agui/selectors'
 import AiChatFootprint from './ai-chat-footprint.vue'
@@ -169,11 +163,6 @@ const props = defineProps({
   },
   /** The classes to add to the elements of the component. */
   ui: Object as PropType<AiChatMessagesUi>,
-  /**
-   * The classes of the {@link AiChatMarkdown} of each assistant message, for example
-   * `:markdown="{ ui: { root: 'xds:prose' } }"` to style the answers with the design system.
-   */
-  markdown: Object as PropType<AiChatPartProps<AiChatMarkdownUi>>,
   /**
    * The props of the {@link AiChatSteps} of each run, for example
    * `:steps="{ toolLabels: { catalog_search: 'Searching the catalog' }, ui: { step: '…' } }"`.

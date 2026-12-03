@@ -69,6 +69,11 @@ export interface AiChatMessagesUi {
   assistantMessage?: AiChatUiClass
   /** The text of a message from the user (its line breaks are kept). */
   userMessageText?: AiChatUiClass
+  /**
+   * The content of a message from the assistant: the root of its rendered Markdown. For example,
+   * `'xds:prose'` styles the answers with the design system.
+   */
+  content?: AiChatUiClass
 }
 
 /**
@@ -96,6 +101,12 @@ export interface AiChatUi {
   welcome?: AiChatUiClass
   /** The element of the disclaimer, shown under the prompt. */
   disclaimer?: AiChatUiClass
+  /**
+   * The content of each answer of the assistant: the root of its rendered Markdown. For example,
+   * `:ui="{ content: 'xds:prose' }"` styles the answers with the design system. It is added to the
+   * `content` of the `ui` of the `messages` prop, if any.
+   */
+  content?: AiChatUiClass
 }
 
 /**
