@@ -114,6 +114,27 @@ describe('aiChat', () => {
     expect(wrapper.find(SEND_BUTTON).exists()).toBe(true)
   })
 
+  it('sends the `forwardedProps` prop to the agent with every message', async () => {
+    const { wrapper, aiChat } = render({ forwardedProps: { mode: 'agent', language: 'en' } })
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => aiChat.mock.calls.length > 0, 'the aiChat adapter to be called')
+
+    expect(aiChat).toHaveBeenCalledTimes(1)
+    const request = aiChat.mock.calls[0][0] as { forwardedProps?: Record<string, unknown> }
+    expect(request.forwardedProps).toStrictEqual({ mode: 'agent', language: 'en' })
+  })
+
+  it('does not send `forwardedProps` to the agent when the prop is not set', async () => {
+    const { wrapper, aiChat } = render()
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => aiChat.mock.calls.length > 0, 'the aiChat adapter to be called')
+
+    const request = aiChat.mock.calls[0][0] as { forwardedProps?: Record<string, unknown> }
+    expect(request.forwardedProps).toStrictEqual({})
+  })
+
   it('shows the stop button while a run is in progress, and stops it when clicked', async () => {
     const { wrapper } = render({}, hangingAiChat())
 

@@ -62,6 +62,7 @@
 
 <script lang="ts">
 import type { PropType } from 'vue'
+import type { AiChatMessageInput } from '../store/types'
 import type { AiChatMessagesUi, AiChatPartProps, AiChatPromptUi, AiChatUi } from './ui.types'
 import { computed, defineComponent, ref } from 'vue'
 import { use$x } from '../../../composables/use-$x'
@@ -109,8 +110,14 @@ export default defineComponent({
     messages: Object as PropType<AiChatPartProps<AiChatMessagesUi>>,
     /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
     prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
+    /**
+     * Extra properties forwarded to the agent (AG-UI `forwardedProps`) with every message, for
+     * example the UI mode or the tagging session. Read when the message is sent, so a host can
+     * keep it up to date (a computed prop, for example).
+     */
+    forwardedProps: Object as PropType<Record<string, unknown>>,
   },
-  setup() {
+  setup(props) {
     const $x = use$x()
     const { messages: chatMessages, status } = useState('aiChat')
 
@@ -121,13 +128,17 @@ export default defineComponent({
     const streaming = sending
 
     /**
-     * Emits `UserSentAChatMessage` with the content the user typed in the prompt.
+     * Emits `UserSentAChatMessage` with the content the user typed in the prompt, and the
+     * `forwardedProps` prop, if set.
      *
      * @param content - The content of the message.
      * @internal
      */
     function sendMessage(content: string): void {
-      $x.emit('UserSentAChatMessage', content, { target: promptRef.value?.inputElement })
+      const input: AiChatMessageInput = props.forwardedProps
+        ? { content, parameters: { forwardedProps: props.forwardedProps } }
+        : content
+      $x.emit('UserSentAChatMessage', input, { target: promptRef.value?.inputElement })
     }
 
     /**

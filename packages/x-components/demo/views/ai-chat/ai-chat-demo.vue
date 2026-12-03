@@ -7,23 +7,29 @@
         empathy-x
       </a>
       's <code>wmf</code> site), through the same <code>aiChat</code> adapter endpoint a real host
-      uses: no mock. Override the instance with <code>?instance=…</code> in the URL. Send a
-      question, and click <strong>Stop</strong> while it is still answering to see the run end.
+      uses: no mock, and with the same <code>forwardedProps</code> (<code>mode</code>,
+      <code>language</code>, the tagging session) that site sends. Override the instance with
+      <code>?instance=…</code> in the URL. Send a question, and click <strong>Stop</strong> while it
+      is still answering to see the run end.
     </p>
     <AiChat
       class="ai-chat-demo__chat"
       welcome-text="Ask me anything."
       :disclaimer-text="`Talking to the real \`${instance}\` agent.`"
       placeholder="Ask something…"
+      :forwarded-props="forwardedProps"
       data-test="ai-chat-demo"
     />
   </main>
 </template>
 
 <script setup lang="ts">
+import type { SnippetConfig } from '@x/x-installer'
+import { DefaultSessionService } from '@empathyco/x-utils'
+import { useState } from '@x/composables'
 import { XPlugin } from '@x/plugins'
 import { AiChat } from '@x/x-modules/ai-chat'
-import { onMounted } from 'vue'
+import { computed, inject, onMounted } from 'vue'
 
 /**
  * Demo page of the `AiChat` component (ENG-2775), wired to the real `aiChat` agent of the given
@@ -32,11 +38,24 @@ import { onMounted } from 'vue'
  * only the AI chat module's own `instance` extra param is set, so the rest of the demo keeps
  * using its own instance.
  *
+ * `forwardedProps` mirrors the ones `empathy-x`'s `wmf` site sends (see its `src/ai-chat/components/ai-chat.vue`):
+ * `mode: 'agent'` (without it, the backend's classifier routes product questions to a fast path
+ * with no catalog tools), the snippet's `language`, and the tagging session when consent was
+ * given.
+ *
  * @public
  */
 defineOptions({ name: 'AiChatDemo' })
 
 const instance = new URL(location.href).searchParams.get('instance') ?? 'wmf'
+const snippetConfig = inject<SnippetConfig>('snippetConfig')
+const { consent } = useState('tagging')
+
+const forwardedProps = computed(() => ({
+  mode: 'agent',
+  language: snippetConfig?.lang,
+  ...(consent.value && { tagging: { session: DefaultSessionService.instance.getSessionId() } }),
+}))
 
 onMounted(() => {
   // The `aiChat` request URL is built from the module's own `instance` extra param (see
