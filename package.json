@@ -17,7 +17,7 @@
     "typecheck": "lerna run typecheck",
     "test": "lerna run test",
     "test:unit": "lerna run test:unit",
-    "release:prepare": "lerna version --conventional-commits --conventional-graduate --no-git-tag-version --yes",
+    "release:prepare": "lerna version --conventional-commits --conventional-graduate --no-push --yes",
     "release:publish": "lerna publish from-package --yes",
     "prepare": "husky install"
   },

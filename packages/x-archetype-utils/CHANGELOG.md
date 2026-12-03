@@ -3,242 +3,90 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@12.0.0) (2026-12-02)
-## 16.0.0 (2026-11-30)
+## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@11.0.0...@empathyco/x-archetype-utils@12.0.0) (2026-12-02)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 11.0.0.
+
+
+
+
+
+## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@10.0.0...@empathyco/x-archetype-utils@11.0.0) (2026-12-02)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 10.0.0.
+
+
+
+
+
+## [10.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@9.0.0...@empathyco/x-archetype-utils@10.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 9.0.0.
+
+
+
+
+
+## [9.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@8.0.0...@empathyco/x-archetype-utils@9.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 8.0.0.
+
+
+
+
+
+## [8.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@7.0.0...@empathyco/x-archetype-utils@8.0.0) (2026-12-01)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 7.0.0.
+
+
+
+
+
+## [7.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@6.0.0...@empathyco/x-archetype-utils@7.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 6.0.0.
+
+
+
+
+
+## [6.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@5.0.0...@empathyco/x-archetype-utils@6.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 5.0.0.
+
+
+
+
+
+## [5.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@4.0.0...@empathyco/x-archetype-utils@5.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 4.0.0.
+
+
+
+
+
+## [4.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@3.0.0...@empathyco/x-archetype-utils@4.0.0) (2026-11-30)
+
+**Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 3.0.0.
+
+
+
+
+
+## [3.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.11.0...@empathyco/x-archetype-utils@3.0.0) (2026-11-26)
 
 ### ⚠ BREAKING CHANGES
 
 * **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
 
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
 ### Features
 
-* **skills:** ship validated agent skills in every package (#2203)
 * **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
 
 
-## [11.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@11.0.0) (2026-12-02)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [10.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@10.0.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [9.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@9.0.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [8.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@8.0.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [7.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@7.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [6.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@6.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [5.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@5.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [4.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@4.0.0) (2026-11-30)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [3.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@3.0.0) (2026-11-26)
-
-### ⚠ BREAKING CHANGES
-
-* **x-archetype-utils:** `I18n` and its types (`I18nOptions`, `MessagesByDevice`, `Locale`, `Device`...) are no longer exported by `@empathyco/x-archetype-utils`, and the package no longer depends on `vue-i18n`, `vue` or `@empathyco/x-utils`. Use `vue-i18n` directly in the project.
-
-ENG-2693
-
-Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **x-archetype-utils:** remove the I18n helper and the vue-i18n dependency (#2218)
-
-
-## [2.11.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.11.0) (2026-11-26)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.10.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.10.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.9.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.9.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.8.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.8.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.7.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.7.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.6.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.6.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.5.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.5.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.4.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.4.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.3.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.3.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.2.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.2.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [2.1.6](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.1.6) (2026-11-13)
+## [2.11.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.10.0...@empathyco/x-archetype-utils@2.11.0) (2026-11-26)
 
 **Note:** Version bump only for package @empathyco/x-archetype-utils
 
@@ -246,7 +94,7 @@ Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
 
 
 
-## [2.1.5](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.1.5) (2026-11-12)
+## [2.10.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.9.0...@empathyco/x-archetype-utils@2.10.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-archetype-utils
 
@@ -254,7 +102,7 @@ Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
 
 
 
-## [2.1.4](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.1.4) (2026-11-10)
+## [2.9.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.8.0...@empathyco/x-archetype-utils@2.9.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-archetype-utils
 
@@ -262,7 +110,7 @@ Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
 
 
 
-## [2.1.3](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.1.3) (2026-11-09)
+## [2.8.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.7.0...@empathyco/x-archetype-utils@2.8.0) (2026-11-25)
 
 **Note:** Version bump only for package @empathyco/x-archetype-utils
 
@@ -270,7 +118,86 @@ Co-authored-by: Adrián Arenal <adrianarenal@users.noreply.github.com>
 
 
 
-## [2.1.2](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.0...@empathyco/x-archetype-utils@2.1.2) (2026-11-05)
+## [2.7.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.6.0...@empathyco/x-archetype-utils@2.7.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.6.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.5.0...@empathyco/x-archetype-utils@2.6.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.5.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.4.0...@empathyco/x-archetype-utils@2.5.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.4.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.3.0...@empathyco/x-archetype-utils@2.4.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.3.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.2.0...@empathyco/x-archetype-utils@2.3.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.2.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.6...@empathyco/x-archetype-utils@2.2.0) (2026-11-23)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
+## [2.1.6](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.5...@empathyco/x-archetype-utils@2.1.6) (2026-11-13)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.1.5](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.4...@empathyco/x-archetype-utils@2.1.5) (2026-11-12)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.1.4](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.3...@empathyco/x-archetype-utils@2.1.4) (2026-11-10)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.1.3](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.2...@empathyco/x-archetype-utils@2.1.3) (2026-11-09)
+
+**Note:** Version bump only for package @empathyco/x-archetype-utils
+
+
+
+
+
+## [2.1.2](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@2.1.1...@empathyco/x-archetype-utils@2.1.2) (2026-11-05)
 
 **Note:** Version bump only for package @empathyco/x-archetype-utils
 

@@ -3,166 +3,7 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
-## [1.22.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.22.0) (2026-12-02)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.21.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.21.0) (2026-12-02)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.20.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.20.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.19.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.19.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.18.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.18.0) (2026-12-01)
-## 16.0.0 (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.17.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.17.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.16.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.16.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.15.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.15.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.14.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.14.0) (2026-11-30)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.13.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.13.0) (2026-11-26)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.12.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.12.0) (2026-11-26)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.11.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.11.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.10.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.10.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.9.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.9.0) (2026-11-25)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-* **xds:** support right-to-left documents in the design system components (#2211)
-
-
-## [1.8.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.8.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.7.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.7.0) (2026-11-24)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.6.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.6.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.5.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.5.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.4.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.4.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.3.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.3.0) (2026-11-23)
-
-### Features
-
-* **skills:** ship validated agent skills in every package (#2203)
-
-
-## [1.2.6](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.2.6) (2026-11-13)
+## [1.22.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.21.0...@empathyco/x-design-system@1.22.0) (2026-12-02)
 
 **Note:** Version bump only for package @empathyco/x-design-system
 
@@ -170,7 +11,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [1.2.5](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.2.5) (2026-11-12)
+## [1.21.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.20.0...@empathyco/x-design-system@1.21.0) (2026-12-02)
 
 **Note:** Version bump only for package @empathyco/x-design-system
 
@@ -178,7 +19,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [1.2.4](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.2.4) (2026-11-10)
+## [1.20.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.19.0...@empathyco/x-design-system@1.20.0) (2026-12-01)
 
 **Note:** Version bump only for package @empathyco/x-design-system
 
@@ -186,7 +27,7 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [1.2.3](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.2.3) (2026-11-09)
+## [1.19.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.18.0...@empathyco/x-design-system@1.19.0) (2026-12-01)
 
 **Note:** Version bump only for package @empathyco/x-design-system
 
@@ -194,7 +35,165 @@ See [Conventional Commits](https://conventionalcommits.org) for commit guideline
 
 
 
-## [1.2.2](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.0...@empathyco/x-design-system@1.2.2) (2026-11-05)
+## [1.18.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.17.0...@empathyco/x-design-system@1.18.0) (2026-12-01)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.17.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.16.0...@empathyco/x-design-system@1.17.0) (2026-11-30)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.16.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.15.0...@empathyco/x-design-system@1.16.0) (2026-11-30)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.15.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.14.0...@empathyco/x-design-system@1.15.0) (2026-11-30)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.14.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.13.0...@empathyco/x-design-system@1.14.0) (2026-11-30)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.13.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.12.0...@empathyco/x-design-system@1.13.0) (2026-11-26)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.12.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.11.0...@empathyco/x-design-system@1.12.0) (2026-11-26)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.11.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.10.0...@empathyco/x-design-system@1.11.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.10.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.9.0...@empathyco/x-design-system@1.10.0) (2026-11-25)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.9.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.8.0...@empathyco/x-design-system@1.9.0) (2026-11-25)
+
+### Features
+
+* **xds:** support right-to-left documents in the design system components (#2211)
+
+
+## [1.8.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.7.0...@empathyco/x-design-system@1.8.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.7.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.6.0...@empathyco/x-design-system@1.7.0) (2026-11-24)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.6.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.5.0...@empathyco/x-design-system@1.6.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.5.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.4.0...@empathyco/x-design-system@1.5.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.4.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.3.0...@empathyco/x-design-system@1.4.0) (2026-11-23)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.3.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.6...@empathyco/x-design-system@1.3.0) (2026-11-23)
+
+### Features
+
+* **skills:** ship validated agent skills in every package (#2203)
+
+
+## [1.2.6](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.5...@empathyco/x-design-system@1.2.6) (2026-11-13)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.2.5](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.4...@empathyco/x-design-system@1.2.5) (2026-11-12)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.2.4](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.3...@empathyco/x-design-system@1.2.4) (2026-11-10)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.2.3](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.2...@empathyco/x-design-system@1.2.3) (2026-11-09)
+
+**Note:** Version bump only for package @empathyco/x-design-system
+
+
+
+
+
+## [1.2.2](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.2.1...@empathyco/x-design-system@1.2.2) (2026-11-05)
 
 **Note:** Version bump only for package @empathyco/x-design-system
 

@@ -29,6 +29,8 @@ jobs:
       - name: Git checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
+          # Latest commit: a queued run may not include the previous release commit
+          ref: ${{ github.ref_name }}
           token: ${{ steps.app-token.outputs.token }}
           fetch-depth: 0
 
@@ -52,31 +54,33 @@ jobs:
       - name: Tests
         run: pnpm run test:unit
 
-      - name: Prepare the release (version packages)
+      # Creates the release commit and the annotated tags (the next release is computed from them)
+      - name: Prepare the release (version, commit and tag the packages)
         run: pnpm run release:prepare
 
-      - name: Commit release changes
-        run: |
-          git add .
-          git commit -m "chore(release): prepare release [skip ci]" || echo "No changes to commit"
+      # Before publishing: if `main` moved, nothing is published and the newer run takes over
+      - name: Push commits and tags
+        run: git push --atomic origin ${{ github.ref_name }} --tags
 
+      # Only publishes what is not in npm yet, so it can be retried
       - name: Publish packages to NPM
         run: pnpm run release:publish
 
-      - name: Create Git tags for published packages
+      # Only x-components has releases, with its CHANGELOG section as notes
+      - name: Create the GitHub release of x-components
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          # Get changed packages and create tags
-          changed_packages=$(lerna changed --json 2>/dev/null || echo "[]")
-          if [ "$changed_packages" != "[]" ]; then
-            echo "$changed_packages" | jq -r '.[] | "\(.name)@\(.version)"' | while read -r tag; do
-              echo "Creating tag: $tag"
-              git tag -a "$tag" -m "$tag"
-            done
-          else
-            echo "No packages to tag"
+          tag=$(jq -r '"\(.name)@\(.version)"' packages/x-components/package.json)
+          version="${tag##*@}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists: $tag"
+            exit 0
           fi
-
-      - name: Push commits and tags
-        run: |
-          git push origin ${{ github.ref_name }}
-          git push origin --tags
+          awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
+            packages/x-components/CHANGELOG.md > release-notes.md
+          if [ -s release-notes.md ]; then
+            gh release create "$tag" --verify-tag --title "v$version" --notes-file release-notes.md
+          else
+            gh release create "$tag" --verify-tag --title "v$version" --generate-notes
+          fi
