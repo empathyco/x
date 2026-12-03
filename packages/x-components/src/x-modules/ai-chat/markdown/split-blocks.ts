@@ -110,7 +110,10 @@ export function splitMarkdownBlocks(text: string): string[] {
 
     if (pendingBlankLines.length) {
       if (/^\s+/.test(line) || LIST_MARKER_REGEX.test(line)) {
-        current.push(...pendingBlankLines)
+        // A loop, as a spread of a huge run of blank lines would overflow the stack.
+        for (const blank of pendingBlankLines) {
+          current.push(blank)
+        }
       } else {
         blocks.push(current.join('\n'))
         current = []

@@ -35,6 +35,8 @@ function createParser(): MarkdownExit {
     const token = tokens[idx]
     const src = token.attrGet('src') ?? ''
     if (env.allowImages === true && /^https?:/i.test(src) && renderImage) {
+      token.attrSet('referrerpolicy', 'no-referrer')
+      token.attrSet('loading', 'lazy')
       return renderImage(tokens, idx, options, env, self)
     }
     return md.utils.escapeHtml(self.renderInlineAsText(token.children ?? [], options, env))

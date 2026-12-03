@@ -139,6 +139,29 @@ describe('aiChatMarkdown', () => {
       expect(wrapper.findAll(BLOCK).map(block => block.text())).toEqual(['B', 'D'])
     })
 
+    it('does not keep the previous HTML of the block when the options change', async () => {
+      const pending: Array<(html: string) => void> = []
+      const renderer = async (_: string, options?: { allowImages?: boolean }) =>
+        new Promise<string>(resolve => {
+          pending.push(() => resolve(options?.allowImages ? '<img src="a.png">' : '<p>alt</p>'))
+        })
+      const wrapper = render(
+        { content: '![alt](https://example.com/a.png)', allowImages: true },
+        renderer,
+      )
+      pending[0]('')
+      await flushPromises()
+      expect(wrapper.find('img').exists()).toBe(true)
+
+      await wrapper.setProps({ allowImages: false })
+
+      expect(wrapper.find('img').exists()).toBe(false)
+      pending[1]('')
+      await flushPromises()
+      expect(wrapper.find('img').exists()).toBe(false)
+      expect(wrapper.text()).toBe('alt')
+    })
+
     it('keeps the previous HTML of the block while the new one is pending', async () => {
       const pending: Array<(html: string) => void> = []
       const renderer = async () => new Promise<string>(resolve => pending.push(resolve))
@@ -222,6 +245,12 @@ describe('aiChatMarkdown', () => {
       const wrapper = render({ content: lines.join('\n'), streaming: true })
 
       expect(wrapper.text()).toContain('Intro')
+    })
+
+    it('does not break with a huge run of blank lines before an indented line', () => {
+      const wrapper = render({ content: `a${'\n'.repeat(300000)}  b`, streaming: true })
+
+      expect(wrapper.text()).toContain('a')
     })
 
     it('does not close anything if it is not streaming', () => {

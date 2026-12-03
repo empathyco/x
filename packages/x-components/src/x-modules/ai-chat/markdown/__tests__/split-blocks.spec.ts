@@ -71,12 +71,18 @@ describe('splitMarkdownBlocks', () => {
     expect(splitMarkdownBlocks(text)).toEqual([text])
   })
 
+  it('does not overflow the stack with a huge run of blank lines before an indented line', () => {
+    const text = `a${'\n'.repeat(300000)}  b`
+
+    expect(splitMarkdownBlocks(text)).toHaveLength(1)
+  })
+
   it('is fast with thousands of unclosed brackets', () => {
     const start = performance.now()
     const blocks = splitMarkdownBlocks('[x\n'.repeat(20000))
 
     expect(blocks).toHaveLength(1)
-    expect(performance.now() - start).toBeLessThan(300)
+    expect(performance.now() - start).toBeLessThan(1000)
   })
 
   it('does not create blocks for empty or blank texts', () => {

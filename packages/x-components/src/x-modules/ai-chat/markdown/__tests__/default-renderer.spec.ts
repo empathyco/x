@@ -90,6 +90,8 @@ describe('defaultAiChatMarkdownRenderer', () => {
 
     expect(dom.querySelector('img')?.getAttribute('src')).toBe('https://example.com/a.png')
     expect(dom.querySelector('img')?.getAttribute('alt')).toBe('alt-a')
+    expect(dom.querySelector('img')?.getAttribute('referrerpolicy')).toBe('no-referrer')
+    expect(dom.querySelector('img')?.getAttribute('loading')).toBe('lazy')
   })
 
   it.each(['data:image/png;base64,AAAA', '/a.png', 'mailto:a@example.com'])(

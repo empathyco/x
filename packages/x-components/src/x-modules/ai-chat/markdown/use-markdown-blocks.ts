@@ -147,6 +147,16 @@ export function useMarkdownBlocks(params: UseMarkdownBlocksParams): Ref<Markdown
     return fail(source, result)
   }
 
+  /** Splits the content in blocks. If that fails, the content is a single block. */
+  function split(content: string): string[] {
+    try {
+      return splitMarkdownBlocks(content)
+    } catch (error) {
+      warnAiChat('The Markdown could not be split in blocks. Rendering it as a single one.', error)
+      return content.trim() ? [content] : []
+    }
+  }
+
   /** Closes the open syntax of a block. If that fails, the block is rendered as it is. */
   function close(raw: string): string {
     try {
@@ -168,7 +178,7 @@ export function useMarkdownBlocks(params: UseMarkdownBlocksParams): Ref<Markdown
       cacheOptions = options
     }
 
-    const sources = splitMarkdownBlocks(params.content())
+    const sources = split(params.content())
     const last = sources.length - 1
     const previous = blocks.value
     const next = sources.map((raw, index) => {
@@ -178,7 +188,8 @@ export function useMarkdownBlocks(params: UseMarkdownBlocksParams): Ref<Markdown
       if (!optionsChanged && current?.source === source) {
         return current
       }
-      return renderBlock(index, source, current, isClosed)
+      // The HTML of the previous options must not stay while the new one is pending.
+      return renderBlock(index, source, optionsChanged ? undefined : current, isClosed)
     })
     // The renders of the blocks that no longer exist, or that changed, are discarded.
     tokens = tokens.slice(0, sources.length)
