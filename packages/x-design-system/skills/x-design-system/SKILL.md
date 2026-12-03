@@ -33,6 +33,13 @@ color modifiers.
   `xds:attach-container` on the parent and `xds:attach-top-right` (or `-top-left`,
   `-bottom-left`, `-bottom-right`) on the child. Nothing to do with file attachments.
   `left`/`right` are the inline start/end corners (mirrored in right-to-left).
+- Prose: `xds:prose` on the element that wraps rendered Markdown/HTML (for example the answer of
+  an AI chat) styles all its descendants: headings, lists, links, quotes, code, tables, `kbd`…
+  Built on `@tailwindcss/typography`, with its colors and font mapped to the xds theme. Sizes
+  `xds:prose-sm`, `xds:prose-base`, `xds:prose-lg`, `xds:prose-xl`, `xds:prose-2xl`;
+  `xds:prose-invert` for dark backgrounds; `not-prose` (no prefix) to opt a descendant out.
+  Write the class in the project's own templates (or pass it through a component's `ui` prop),
+  so Tailwind finds it and generates it.
 - Other families: badge, button-group, filter-facet, highlight, icon, input, input-group,
   layout, picture, progress-bar, scroll, sliding-panel, suggestion, suggestion-group, tag,
   typography. Read `node_modules/@empathyco/x-design-system/dist/components/<family>.css` for
