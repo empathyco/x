@@ -2,15 +2,18 @@
   <main class="ai-chat-demo">
     <h1>AI chat demo</h1>
     <p>
-      The agent is mocked (see <code>mock-ai-chat-adapter.ts</code>): it streams back a canned
-      Markdown answer to any question, so <code>AiChat</code> (ENG-2775) can be tried end to end,
-      with the Markdown renderer and the AG-UI store already built (ENG-2774, ENG-2772). Send a
+      Talks to the real agent of instance <code>{{ instance }}</code> (the one already live on
+      <a href="https://github.com/empathyco/empathy-x" target="_blank" rel="noopener noreferrer">
+        empathy-x
+      </a>
+      's <code>wmf</code> site), through the same <code>aiChat</code> adapter endpoint a real host
+      uses: no mock. Override the instance with <code>?instance=…</code> in the URL. Send a
       question, and click <strong>Stop</strong> while it is still answering to see the run end.
     </p>
     <AiChat
       class="ai-chat-demo__chat"
-      welcome-text="Ask me anything about the x-components demo."
-      disclaimer-text="Mocked agent: the answer is always the same canned Markdown text."
+      welcome-text="Ask me anything."
+      :disclaimer-text="`Talking to the real \`${instance}\` agent.`"
       placeholder="Ask something…"
       data-test="ai-chat-demo"
     />
@@ -21,20 +24,26 @@
 import { XPlugin } from '@x/plugins'
 import { AiChat } from '@x/x-modules/ai-chat'
 import { onMounted } from 'vue'
-import { mockAiChatAdapter } from './mock-ai-chat-adapter'
 
 /**
- * Demo page of the `AiChat` component (ENG-2775), with a mocked `aiChat` adapter so the chat can
- * be tried without a real agent: see {@link mockAiChatAdapter}.
+ * Demo page of the `AiChat` component (ENG-2775), wired to the real `aiChat` agent of the given
+ * instance (`wmf` by default, already live in `empathy-x`), with no mocked adapter: the
+ * `platformAdapter` installed for the whole demo app (see `base-config.ts`) is used as is, and
+ * only the AI chat module's own `instance` extra param is set, so the rest of the demo keeps
+ * using its own instance.
  *
  * @public
  */
 defineOptions({ name: 'AiChatDemo' })
 
+const instance = new URL(location.href).searchParams.get('instance') ?? 'wmf'
+
 onMounted(() => {
-  // Overrides the `aiChat` endpoint of the installed adapter with the mocked one, so this demo
-  // page does not need a real agent. Dev-only: this route is not registered in production.
-  Object.assign(XPlugin.adapter, { aiChat: mockAiChatAdapter })
+  // The `aiChat` request URL is built from the module's own `instance` extra param (see
+  // `getAiChatServiceUrl`), set here instead of through the global snippet config so the rest of
+  // the demo is unaffected. No `env` is set, so the adapter targets the production agent, the one
+  // `wmf` runs against.
+  XPlugin.store.commit('x/aiChat/setParams', { instance })
 })
 </script>
 
