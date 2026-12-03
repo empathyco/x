@@ -21,3 +21,16 @@ export interface AiChatA2uiSurfaceUi {
   /** The element of each `Result` node, that contains the `#result` slot. */
   result?: AiChatUiClass
 }
+
+/**
+ * The elements of the `AiChatMarkdown` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatMarkdownUi {
+  /** The root element, that contains all the blocks. */
+  root?: AiChatUiClass
+  /** The element of each block of Markdown. */
+  block?: AiChatUiClass
+}

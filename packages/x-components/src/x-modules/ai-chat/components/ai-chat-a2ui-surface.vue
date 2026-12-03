@@ -21,8 +21,8 @@ import type { AiChatA2uiSurfaceUi } from './ui.types'
 import { computed } from 'vue'
 import { AI_CHAT_A2UI_CATALOG_ID, aiChatA2uiCatalog } from '../a2ui/catalog'
 import A2uiSurfaceView from '../a2ui/components/a2ui-surface-view.vue'
-import { warnA2ui } from '../a2ui/log'
 import { processA2uiOperations } from '../a2ui/processor'
+import { warnAiChat } from '../log'
 
 /**
  * Renders the A2UI surfaces of the operations that the agent sends in an activity message.
@@ -68,7 +68,7 @@ const surfaces = computed(() =>
   [...processA2uiOperations(props.operations).values()].filter(surface => {
     const isRenderable = surface.catalogId === props.catalogId
     if (!isRenderable) {
-      warnA2ui(
+      warnAiChat(
         `Ignoring the surface "${surface.surfaceId}" of the catalog "${surface.catalogId}": ` +
           `the catalog is "${props.catalogId}".`,
       )

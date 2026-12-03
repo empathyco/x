@@ -1,6 +1,6 @@
 import type { A2uiComponentNode, A2uiSurface } from './types'
+import { warnAiChat } from '../log'
 import { cloneJson, setByJsonPointer } from './json-pointer'
-import { warnA2ui } from './log'
 import { A2UI_PROTOCOL_VERSION } from './types'
 
 /**
@@ -47,7 +47,7 @@ export function processA2uiOperations(operations: readonly unknown[]): Map<strin
 
   operations.forEach(operation => {
     if (!isRecord(operation) || operation.version !== A2UI_PROTOCOL_VERSION) {
-      warnA2ui('Ignoring an A2UI operation of an unsupported version or shape.', operation)
+      warnAiChat('Ignoring an A2UI operation of an unsupported version or shape.', operation)
       return
     }
     if (isRecord(operation.createSurface)) {
@@ -62,7 +62,7 @@ export function processA2uiOperations(operations: readonly unknown[]): Map<strin
         surfaces.delete(surfaceId)
       }
     } else {
-      warnA2ui('Ignoring an unknown A2UI operation.', operation)
+      warnAiChat('Ignoring an unknown A2UI operation.', operation)
     }
   })
 
@@ -82,7 +82,7 @@ function getSurface(
 ): A2uiSurface | undefined {
   const surface = typeof surfaceId === 'string' ? surfaces.get(surfaceId) : undefined
   if (!surface) {
-    warnA2ui('Ignoring an A2UI operation of a surface that was not created.', surfaceId)
+    warnAiChat('Ignoring an A2UI operation of a surface that was not created.', surfaceId)
   }
   return surface
 }
@@ -96,9 +96,9 @@ function getSurface(
 function createSurface(surfaces: Map<string, A2uiSurface>, message: Record<string, unknown>): void {
   const { surfaceId, catalogId } = message
   if (typeof surfaceId !== 'string' || typeof catalogId !== 'string') {
-    warnA2ui('Ignoring a createSurface without surfaceId or catalogId.', message)
+    warnAiChat('Ignoring a createSurface without surfaceId or catalogId.', message)
   } else if (surfaces.has(surfaceId)) {
-    warnA2ui('Ignoring a createSurface of a surface that already exists.', surfaceId)
+    warnAiChat('Ignoring a createSurface of a surface that already exists.', surfaceId)
   } else {
     surfaces.set(surfaceId, { surfaceId, catalogId, components: {}, dataModel: {} })
   }
@@ -124,7 +124,7 @@ function updateComponents(
       // Cloned, so the surface never shares the objects of the operations.
       components[component.id] = cloneJson(component)
     } else {
-      warnA2ui('Ignoring an A2UI component without id or component name.', component)
+      warnAiChat('Ignoring an A2UI component without id or component name.', component)
     }
   })
   surfaces.set(surface.surfaceId, { ...surface, components })

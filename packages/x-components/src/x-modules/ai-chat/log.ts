@@ -1,12 +1,12 @@
 /**
- * Warns about a problem of the A2UI content of the agent. It only logs in development, as the
- * renderer must never break the chat nor fill the console of the users.
+ * Warns about a problem of the content of the agent (A2UI or Markdown). It only logs in
+ * development, as the renderer must never break the chat nor fill the console of the users.
  *
  * @param message - The message to log.
  * @param details - Extra data to log with the message.
  * @internal
  */
-export function warnA2ui(message: string, ...details: unknown[]): void {
+export function warnAiChat(message: string, ...details: unknown[]): void {
   let isDevelopment = false
   try {
     // eslint-disable-next-line node/prefer-global/process
