@@ -14,8 +14,8 @@ import type { PlatformResultSource } from '@empathyco/x-adapter-platform'
 import type { PropType, Slot } from 'vue'
 import { aiChatResultSchema } from '@empathyco/x-adapter-platform'
 import { computed, inject } from 'vue'
+import { warnAiChat } from '../../log'
 import { A2UI_RENDER_CONTEXT } from '../context'
-import { warnA2ui } from '../log'
 
 /**
  * The `Result` component of the A2UI catalog. It maps the `result` of the node (an item of the
@@ -45,7 +45,7 @@ const resultSlot = computed(() => getContext?.().slots.result)
 
 const mappedResult = computed(() => {
   if (typeof props.result?.__id !== 'string') {
-    warnA2ui('A Result of A2UI has no `result`, or its `result` has no `__id`.', props.result)
+    warnAiChat('A Result of A2UI has no `result`, or its `result` has no `__id`.', props.result)
     return undefined
   }
   return aiChatResultSchema.parse(props.result, {})

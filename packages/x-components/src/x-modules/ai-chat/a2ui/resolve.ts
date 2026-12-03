@@ -1,6 +1,6 @@
 import type { A2uiChildList, A2uiDataBinding } from './types'
+import { warnAiChat } from '../log'
 import { escapeJsonPointerSegment, getByJsonPointer, resolveJsonPointer } from './json-pointer'
-import { warnA2ui } from './log'
 
 /** Maximum number of children that a template generates, so a huge list cannot freeze the chat. */
 export const A2UI_MAX_TEMPLATE_CHILDREN = 100
@@ -72,7 +72,7 @@ function resolveValue(value: unknown, dataModel: unknown, scope: string, depth: 
     return value.map(item => resolveValue(item, dataModel, scope, depth + 1))
   }
   if ('call' in value) {
-    warnA2ui('Function calls are not supported.', value)
+    warnAiChat('Function calls are not supported.', value)
     return undefined
   }
   return Object.fromEntries(

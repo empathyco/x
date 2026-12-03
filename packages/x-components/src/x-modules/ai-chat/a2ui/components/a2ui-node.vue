@@ -2,8 +2,8 @@
 import type { Component, VNode } from 'vue'
 import type { A2uiChildReference } from '../resolve'
 import { camelize, defineComponent, h, inject, onErrorCaptured } from 'vue'
+import { warnAiChat } from '../../log'
 import { A2UI_RENDER_CONTEXT } from '../context'
-import { warnA2ui } from '../log'
 import { resolveChildren, resolveDynamicValue } from '../resolve'
 
 /** Maximum depth of components, so a component that contains itself does not freeze the chat. */
@@ -46,7 +46,7 @@ const A2uiNode = defineComponent({
     const getContext = inject(A2UI_RENDER_CONTEXT)
 
     onErrorCaptured((error, _instance, info) => {
-      warnA2ui(`The component "${props.id}" failed (${info}).`, error)
+      warnAiChat(`The component "${props.id}" failed (${info}).`, error)
       // The failing component renders nothing, and the error does not go any further.
       return false
     })
@@ -54,20 +54,20 @@ const A2uiNode = defineComponent({
     return (): VNode | null => {
       const context = getContext?.()
       if (!context || props.depth > MAX_DEPTH) {
-        warnA2ui(`The component "${props.id}" is too deep, or it is out of a surface.`)
+        warnAiChat(`The component "${props.id}" is too deep, or it is out of a surface.`)
         return null
       }
       const { surface, catalog } = context
       const node = surface.components[props.id]
       if (!node) {
-        warnA2ui(`The component "${props.id}" does not exist in the surface.`)
+        warnAiChat(`The component "${props.id}" does not exist in the surface.`)
         return null
       }
       const component = Object.prototype.hasOwnProperty.call(catalog, node.component)
         ? catalog[node.component]
         : undefined
       if (!component) {
-        warnA2ui(`The component "${node.component}" is not in the catalog.`)
+        warnAiChat(`The component "${node.component}" is not in the catalog.`)
         return null
       }
 

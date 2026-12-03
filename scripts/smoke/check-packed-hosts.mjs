@@ -10,6 +10,9 @@
  *   supported range. There must be a single copy of `pinia`, the plugin must reuse the instance of
  *   the host, and must not install it again.
  *
+ * The bundles of these hosts must not contain Pinia code (unless a module with a store is used) nor
+ * the Markdown parser of the `ai-chat` module (`markdown-exit`), as they do not import `/ai-chat`.
+ *
  * Besides running the app, it type checks a file that imports the public types of the package with
  * `skipLibCheck: false`, so type imports that do not resolve in the host are detected.
  *
@@ -316,11 +319,20 @@ async function checkHost({
     const bundleSize = statSync(join(hostDir, 'dist', 'host.js')).size
     bundleSizes[name] = bundleSize
     step(`${label}: bundled (${(bundleSize / 1024).toFixed(1)} kB IIFE)`)
-    if (!withPinia && !isBaseline) {
-      // Without modules that have a Pinia store, Pinia must not reach the bundle of the host.
+    if (!isBaseline) {
       const bundle = readFileSync(join(hostDir, 'dist', 'host.js'), 'utf8')
-      if (/\$onAction|\$subscribe/.test(bundle)) {
+      // Without modules that have a Pinia store, Pinia must not reach the bundle of the host.
+      if (!withPinia && /\$onAction|\$subscribe/.test(bundle)) {
         fail(`${label}: the bundle contains pinia code, but no module uses it`)
+      }
+      // TODO: this control of the Markdown parser is part of the temporary safety net: remove it
+      // together with the script, or move it to a permanent test of the bundle size.
+      // The hosts do not import `@empathyco/x-components/ai-chat`, so the Markdown parser that it
+      // needs must not reach their bundle.
+      if (bundle.includes('markdown-exit')) {
+        fail(`${label}: the bundle contains markdown-exit, but no module of the host uses it`)
+      } else {
+        step(`${label}: markdown-exit is not in the bundle`)
       }
     }
 
