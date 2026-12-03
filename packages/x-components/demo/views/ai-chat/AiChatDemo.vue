@@ -48,6 +48,7 @@
       :disclaimer-text="`Talking to the real \`${instance}\` agent.`"
       placeholder="Ask something…"
       :forwarded-props="forwardedProps"
+      :markdown="{ ui: { root: 'xds:prose' } }"
       :steps="{ toolLabels }"
       :footprint="{ routeLabels }"
       data-test="ai-chat-demo"

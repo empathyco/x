@@ -16,6 +16,7 @@
         :messages="chatMessages"
         :streaming="streaming"
         :footprints="footprints"
+        :markdown="markdown"
         :steps="steps"
         :footprint="footprint"
         :follow-threshold="followThreshold"
@@ -78,6 +79,7 @@ import type { PropType } from 'vue'
 import type { AiChatMessageInput } from '../store/types'
 import type {
   AiChatFootprintPartProps,
+  AiChatMarkdownUi,
   AiChatMessagesUi,
   AiChatPartProps,
   AiChatPromptUi,
@@ -102,7 +104,8 @@ import { isVisibleChatMessage } from './message-text'
  *
  * Below each question, the steps the agent took to answer it are shown before the answer, and
  * the footprint of the run (route, duration and tokens) after it, once the run ends. Their texts
- * and classes are set through the `steps` and `footprint` props.
+ * and classes are set through the `steps` and `footprint` props, and the classes of the Markdown
+ * of the answers through the `markdown` prop (for example `{ ui: { root: 'xds:prose' } }`).
  *
  * Every part (the welcome, the messages, the prompt, the disclaimer, and every message, steps,
  * footprint and button of the prompt) can be replaced through its slot. The `messages` slot
@@ -138,6 +141,11 @@ export default defineComponent({
     messages: Object as PropType<AiChatPartProps<AiChatMessagesUi>>,
     /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
     prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
+    /**
+     * The classes of the `AiChatMarkdown` of each answer, for example
+     * `:markdown="{ ui: { root: 'xds:prose' } }"` to style the answers with the design system.
+     */
+    markdown: Object as PropType<AiChatPartProps<AiChatMarkdownUi>>,
     /**
      * The props of the `AiChatSteps` of each run, for example
      * `:steps="{ toolLabels: { catalog_search: 'Searching the catalog' } }"`.

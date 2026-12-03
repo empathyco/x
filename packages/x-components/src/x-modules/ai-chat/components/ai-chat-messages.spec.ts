@@ -258,4 +258,17 @@ describe('aiChatMessages', () => {
     expect(wrapper.find(getDataTestSelector('custom-steps')).text()).toBe('user-1|1|false')
     expect(wrapper.find(getDataTestSelector('custom-footprint')).text()).toBe('user-1|300')
   })
+
+  it('adds the classes of the `markdown` prop to the Markdown of the assistant messages', () => {
+    const wrapper = render({ markdown: { ui: { root: 'xds:prose', block: 'block-a' } } })
+
+    expect(wrapper.findComponent(AiChatMarkdown).props('ui')).toStrictEqual({
+      root: 'xds:prose',
+      block: 'block-a',
+    })
+    expect(wrapper.find(getDataTestSelector('ai-chat-markdown')).classes()).toEqual([
+      'x-ai-chat-markdown',
+      'xds:prose',
+    ])
+  })
 })

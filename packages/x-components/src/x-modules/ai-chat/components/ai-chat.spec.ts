@@ -136,6 +136,17 @@ describe('aiChat', () => {
     expect(wrapper.find(FOOTPRINT).classes()).toContain('footprint-a')
   })
 
+  it('adds the classes of the `markdown` prop to the Markdown of the answers', async () => {
+    const { wrapper } = render({ markdown: { ui: { root: 'xds:prose' } } })
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => wrapper.find(ASSISTANT_MESSAGE).exists(), 'the assistant message')
+
+    expect(
+      wrapper.find(ASSISTANT_MESSAGE).find(getDataTestSelector('ai-chat-markdown')).classes(),
+    ).toContain('xds:prose')
+  })
+
   it('replaces the steps and the footprint through their slots', async () => {
     const options: Partial<XPluginOptions> = {
       adapter: { ...getMockedAdapter(), aiChat: defaultAiChat() as XComponentsAdapter['aiChat'] },
