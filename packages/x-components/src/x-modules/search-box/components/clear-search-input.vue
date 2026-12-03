@@ -4,6 +4,7 @@
     :class="dynamicClasses"
     :events="clearSearchInputEvents"
     data-test="clear-search-input"
+    :aria-label="ariaLabels?.button"
   >
     <!-- @slot _Required_. Button content (text, icon, or both) -->
     <slot>✕</slot>
@@ -14,6 +15,7 @@
 import type { VueCSSClasses } from '../../../utils/types'
 import { computed, defineComponent, ref } from 'vue'
 import BaseEventButton from '../../../components/base-event-button.vue'
+import { useAccessibilityLabels } from '../../../composables'
 import { useState } from '../../../composables/use-state'
 import { searchBoxXModule } from '../x-module'
 
@@ -33,6 +35,8 @@ export default defineComponent({
   components: { BaseEventButton },
   xModule: searchBoxXModule.name,
   setup() {
+    const ariaLabels = useAccessibilityLabels('clearSearchInput')
+
     const { query } = useState('searchBox')
 
     /**
@@ -51,6 +55,7 @@ export default defineComponent({
     }))
 
     return {
+      ariaLabels,
       dynamicClasses,
       clearSearchInputEvents,
     }

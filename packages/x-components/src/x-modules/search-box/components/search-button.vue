@@ -4,6 +4,7 @@
     class="x-search-button xds:button"
     :class="dynamicClasses"
     data-test="search-button"
+    :aria-label="ariaLabels?.button"
     @click="emitEvents"
   >
     <!-- @slot _Required_. Button content (text, icon, or both) -->
@@ -15,6 +16,7 @@
 import type { VueCSSClasses } from '../../../utils/types'
 import type { WireMetadata } from '../../../wiring/wiring.types'
 import { computed, defineComponent, ref } from 'vue'
+import { useAccessibilityLabels } from '../../../composables'
 import { use$x } from '../../../composables/use-$x'
 import { useState } from '../../../composables/use-state'
 import { searchBoxXModule } from '../x-module'
@@ -34,6 +36,8 @@ export default defineComponent({
   xModule: searchBoxXModule.name,
   setup() {
     const $x = use$x()
+
+    const ariaLabels = useAccessibilityLabels('searchButton')
 
     const buttonRef = ref<HTMLElement | null>(null)
 
@@ -71,6 +75,7 @@ export default defineComponent({
     }
 
     return {
+      ariaLabels,
       dynamicClasses,
       buttonRef,
       emitEvents,

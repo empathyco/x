@@ -1,24 +1,26 @@
 import type { DeepPartial } from '@empathyco/x-utils'
 import type { RootXStoreState } from '../../../../store/store.types'
+import type { AriaLabels } from '../../../../types'
 import type { WireMetadata } from '../../../../wiring/wiring.types'
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { Store } from 'vuex'
-import { installNewXPlugin } from '../../../../__tests__/utils'
+import { ariaProvide, installNewXPlugin } from '../../../../__tests__/utils'
 import { isXComponent } from '../../../../components/x-component.utils'
 import { XPlugin } from '../../../../plugins/index'
 import { searchBoxXModule } from '../../x-module'
 import SearchButton from '../search-button.vue'
 import { resetXSearchBoxStateWith } from './utils'
 
-function renderSearchButton(slotContent: string) {
+function renderSearchButton(slotContent: string, ariaLabels: AriaLabels = {}) {
   const store = new Store<DeepPartial<RootXStoreState>>({})
 
   const wrapper = mount(SearchButton, {
     slots: { default: slotContent },
     global: {
       plugins: [store, installNewXPlugin({ initialXModules: [searchBoxXModule], store })],
+      provide: ariaProvide(ariaLabels),
     },
   })
 
@@ -54,6 +56,26 @@ describe('testing search button component', () => {
     const { wrapper } = renderSearchButton(htmlIcon)
     const renderedHtmlIcon = wrapper.element.innerHTML
     expect(renderedHtmlIcon).toContain(htmlIcon)
+  })
+
+  it('renders the default aria-label on the button', () => {
+    const { wrapper } = renderSearchButton('Search!')
+
+    expect(wrapper.attributes('aria-label')).toBe('Search')
+  })
+
+  it('allows overriding the aria-label of the button', () => {
+    const { wrapper } = renderSearchButton('Search!', {
+      searchButton: { button: 'Search for products' },
+    })
+
+    expect(wrapper.attributes('aria-label')).toBe('Search for products')
+  })
+
+  it('resolves the aria-label of the button from the global configuration', () => {
+    const { wrapper } = renderSearchButton('Search!', { searchButton: { button: 'Buscar' } })
+
+    expect(wrapper.attributes('aria-label')).toBe('Buscar')
   })
 
   it("doesn't emit events if the query is empty", async () => {
