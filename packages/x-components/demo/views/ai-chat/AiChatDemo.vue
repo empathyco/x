@@ -67,14 +67,12 @@ import { computed, inject, reactive, ref, watch } from 'vue'
  * is used as is.
  *
  * The instance and the `lang` default to the demo's own snippet config, and the form lets a
- * developer override them (and add more `pivots`) to try another one, for example `wmf`, without
- * touching the rest of the demo: only the AI chat module's own `instance` extra param is set (see
+ * developer override them (and add more `pivots`) to try another instance without touching the
+ * rest of the demo: only the AI chat module's own `instance` extra param is set (see
  * `getAiChatServiceUrl`), not the global snippet config.
  *
- * `forwardedProps` follows the shape `empathy-x` sends (see its `agent-properties.mapper.ts`,
- * {@link https://github.com/empathyco/empathy-x/pull/1313}): `mode` and the tagging session at
- * the root, and every search extra param (`instance`, `lang`, and whatever is added in the form)
- * in `pivots`.
+ * `forwardedProps` carries `mode` and the tagging session at the root, and every search extra
+ * param (`instance`, `lang`, and whatever is added in the form) in `pivots`.
  *
  * @public
  */
