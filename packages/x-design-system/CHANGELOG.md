@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.23.0](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.22.1...@empathyco/x-design-system@1.23.0) (2026-12-03)
+
+### Features
+
+* **x-design-system:** add xds:prose to style rendered Markdown, built on @tailwindcss/typography (ENG-2828) (#2235)
+
+
 ## [1.22.1](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.22.0...@empathyco/x-design-system@1.22.1) (2026-12-03)
 
 ### Bug Fixes
