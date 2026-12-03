@@ -51,6 +51,34 @@ describe('splitMarkdownBlocks', () => {
     expect(splitMarkdownBlocks(text)).toEqual([text])
   })
 
+  it('returns a single block if the reference definition is in a blockquote or a list', () => {
+    for (const definition of ['> [ref]: https://example.com/a', '- [ref]: https://example.com/a']) {
+      const text = `${definition}\n\nSee [x][ref]`
+
+      expect(splitMarkdownBlocks(text)).toEqual([text])
+    }
+  })
+
+  it('keeps the indentation of the first line if there is a reference definition', () => {
+    const text = '    code\n\n[ref]: https://example.com/a'
+
+    expect(splitMarkdownBlocks(`\n${text}\n\n`)).toEqual([text])
+  })
+
+  it('returns a single block if the label of the reference has several lines', () => {
+    const text = '[foo\nbar]: https://example.com/a\n\nSee [x][foo bar]'
+
+    expect(splitMarkdownBlocks(text)).toEqual([text])
+  })
+
+  it('is fast with thousands of unclosed brackets', () => {
+    const start = performance.now()
+    const blocks = splitMarkdownBlocks('[x\n'.repeat(20000))
+
+    expect(blocks).toHaveLength(1)
+    expect(performance.now() - start).toBeLessThan(300)
+  })
+
   it('does not create blocks for empty or blank texts', () => {
     expect(splitMarkdownBlocks('')).toEqual([])
     expect(splitMarkdownBlocks('  \n\n \n')).toEqual([])

@@ -1,3 +1,4 @@
+import type { ContainerLine } from './container'
 import type { FenceLine } from './fence'
 import { splitContainer } from './container'
 import { closesFence, parseFence } from './fence'
@@ -15,6 +16,8 @@ interface Delimiter {
   text: string
   char: string
   length: number
+  /** The index in the open delimiters of the previous one with the same character. */
+  previous: number
 }
 
 /**
@@ -105,26 +108,27 @@ function isPartialFence(line: string, fence: FenceLine): boolean {
  * @returns The lines to render.
  */
 function autocloseTail(lines: string[]): string[] {
-  const result = [...lines]
-  const last = result[result.length - 1]
-  if (last === undefined) {
-    return result
-  }
+  let result = [...lines]
+  for (;;) {
+    // A loop, not a recursion: the content of an agent can have thousands of lines like these.
+    while (result.length && isNotReady(result[result.length - 1])) {
+      result.pop()
+    }
+    const last = result[result.length - 1]
+    if (last === undefined) {
+      return result
+    }
+    if (splitContainer(last).rest.startsWith('|')) {
+      return autocloseTable(result)
+    }
 
-  if (isNotReady(last)) {
-    result.pop()
-    return autocloseTail(result)
+    const closed = autocloseInline(result)
+    // Closing the inline syntax can leave a line that is not ready, like `- ` after removing `**`.
+    if (!closed.length || !isNotReady(closed[closed.length - 1])) {
+      return closed
+    }
+    result = closed
   }
-
-  if (splitContainer(last).rest.startsWith('|')) {
-    return autocloseTable(result)
-  }
-
-  const closed = autocloseInline(result)
-  // Closing the inline syntax can leave a line that is not ready, like `- ` after removing `**`.
-  return closed.length && isNotReady(closed[closed.length - 1])
-    ? autocloseTail(closed.slice(0, -1))
-    : closed
 }
 
 /**
@@ -201,31 +205,29 @@ function splitTableCells(row: string): string[] {
  * @returns The lines to render.
  */
 function autocloseInline(lines: string[]): string[] {
-  const parts = lines.map(splitContainer)
   // The paragraph is the lines after the last blank one, or since the last list item started.
+  // Only its lines are split, as this can run once per line of the block.
+  const parts: ContainerLine[] = []
   let start = lines.length
   while (start > 0) {
-    const part = parts[start - 1]
+    const part = splitContainer(lines[start - 1])
     if (!part.rest.trim() && !part.hasListMarker) {
       break
     }
+    parts.push(part)
     start--
     if (part.hasListMarker) {
       break
     }
   }
-  if (start === lines.length) {
+  if (!parts.length) {
     return lines
   }
-  const closed = closeInline(
-    parts
-      .slice(start)
-      .map(part => part.rest)
-      .join('\n'),
-  ).split('\n')
-  const result = lines.slice(0, start)
-  closed.forEach((rest, index) => result.push(parts[start + index].prefix + rest))
-  return result
+  parts.reverse()
+  const closed = closeInline(parts.map(part => part.rest).join('\n')).split('\n')
+  lines.length = start
+  closed.forEach((rest, index) => lines.push(parts[index].prefix + rest))
+  return lines
 }
 
 /**
@@ -239,6 +241,7 @@ function maskInlineCode(text: string): { masked: string; closing: string; keep: 
   // UTF-16 units, so the indexes are the ones of the original text.
   const chars = text.split('')
   let open: { length: number; start: number } | undefined
+  let trailingRun = -1
   let index = 0
   while (index < chars.length) {
     if (!open && chars[index] === '\\') {
@@ -264,6 +267,10 @@ function maskInlineCode(text: string): { masked: string; closing: string; keep: 
       chars.fill('x', index, end)
       open = undefined
     } else {
+      // A run that is not the closing one is content, but a final one is maybe the start of it.
+      if (end === chars.length) {
+        trailingRun = index
+      }
       chars.fill('x', index, end)
     }
     index = end
@@ -272,10 +279,16 @@ function maskInlineCode(text: string): { masked: string; closing: string; keep: 
     return { masked: chars.join(''), closing: '', keep: text.length }
   }
   const isEmpty = open.start + open.length === text.length
+  let keep = text.length
+  if (isEmpty) {
+    keep = open.start
+  } else if (trailingRun >= 0) {
+    keep = trailingRun
+  }
   return {
     masked: chars.join(''),
     closing: isEmpty ? '' : '`'.repeat(open.length),
-    keep: isEmpty ? open.start : text.length,
+    keep,
   }
 }
 
@@ -339,6 +352,8 @@ function charAt(text: string, index: number): string {
  */
 function findOpenDelimiters(text: string): { keep: number; open: Delimiter[] } {
   const open: Delimiter[] = []
+  // The index of the last open delimiter of each character, to find the one that a closer closes.
+  const last: Record<string, number> = { '*': -1, _: -1, '~': -1 }
   let keep = text.length
   let index = 0
   while (index < text.length) {
@@ -378,15 +393,22 @@ function findOpenDelimiters(text: string): { keep: number; open: Delimiter[] } {
     const canClose =
       char === '_' ? rightFlanking && (!leftFlanking || afterIsPunctuation) : rightFlanking
 
-    const matching = open.map(delimiter => delimiter.char).lastIndexOf(char)
+    const matching = last[char]
     const closes = canClose && matching >= 0 && open[matching].length === runLength
     if (closes) {
+      // The delimiters that were opened after the matching one are discarded.
+      for (const key of Object.keys(last)) {
+        while (last[key] >= matching) {
+          last[key] = open[last[key]].previous
+        }
+      }
       open.length = matching
     } else if (end === text.length) {
       // A final run that closes nothing: it can not be rendered yet.
       keep = index
     } else if (canOpen) {
-      open.push({ text: text.slice(index, end), char, length: runLength })
+      open.push({ text: text.slice(index, end), char, length: runLength, previous: last[char] })
+      last[char] = open.length - 1
     }
     index = end
   }

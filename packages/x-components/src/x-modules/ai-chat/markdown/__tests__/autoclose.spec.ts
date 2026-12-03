@@ -31,6 +31,9 @@ describe('autocloseMarkdown', () => {
     ['- ```js\n  code', '- ```js\n  code\n  ```'],
     ['> ```js\n> a', '> ```js\n> a\n> ```'],
     ['Hola 😀_c', 'Hola 😀_c_'],
+    ['Usa ``a`', 'Usa ``a``'],
+    ['`a``', '`a`'],
+    ['Usa ``a`b`', 'Usa ``a`b``'],
   ])('closes %j', (input, expected) => {
     expect(autocloseMarkdown(input)).toBe(expected)
   })
@@ -103,6 +106,31 @@ describe('autocloseMarkdown', () => {
     }
   })
 
+  describe('long inputs', () => {
+    it('does not overflow the stack with thousands of lines that are not ready', () => {
+      const lines = ['Intro', ...Array.from({ length: 20000 }, (_, i) => (i % 2 ? '---' : '-'))]
+
+      expect(autocloseMarkdown(lines.join('\n'))).toBe('Intro')
+    })
+
+    it('closes a paragraph of 100000 lines in a reasonable time', () => {
+      const start = performance.now()
+      const result = autocloseMarkdown(`${'word\n'.repeat(100000)}**bo`)
+
+      expect(result.endsWith('**bo**')).toBe(true)
+      expect(performance.now() - start).toBeLessThan(1000)
+    })
+
+    it('is fast with thousands of open delimiters', () => {
+      const start = performance.now()
+      autocloseMarkdown('*a '.repeat(20000))
+      autocloseMarkdown('_a '.repeat(20000))
+      autocloseMarkdown('~~a '.repeat(20000))
+
+      expect(performance.now() - start).toBeLessThan(500)
+    })
+  })
+
   // Every rule of the autoclose, inside every container.
   describe.each(containers)('inside a $name', container => {
     const wrap = (...lines: string[]) => inContainer(container, lines)
@@ -128,6 +156,12 @@ describe('autocloseMarkdown', () => {
       ['a partial delimiter row', ['| a | b |', '|--'], ['| a | b |', '| -- | --- |']],
     ])('closes %s', (_, lines, expected) => {
       expect(autocloseMarkdown(wrap(...lines))).toBe(wrap(...expected))
+    })
+
+    it('does not overflow the stack with thousands of lines that are not ready', () => {
+      const markers = Array.from({ length: 20000 }, () => '-')
+
+      expect(autocloseMarkdown(wrap('Intro', ...markers))).toBe(wrap('Intro'))
     })
 
     it.each([

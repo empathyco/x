@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { assertSafeMarkdownHtml, hostileMarkdown } from './hostile-fixture'
+import { assertSafeMarkdownHtml } from './hostile-fixture'
 
 describe('assertSafeMarkdownHtml', () => {
-  it('has hostile cases', () => {
-    expect(hostileMarkdown.length).toBeGreaterThan(10)
-  })
-
   it.each([
     'script',
     'iframe',

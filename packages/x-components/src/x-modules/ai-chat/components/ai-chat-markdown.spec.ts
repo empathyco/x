@@ -217,6 +217,13 @@ describe('aiChatMarkdown', () => {
       expect(wrapper.text()).not.toContain('**')
     })
 
+    it('does not break with thousands of lines that are not ready', () => {
+      const lines = ['Intro', ...Array.from({ length: 20000 }, () => '---')]
+      const wrapper = render({ content: lines.join('\n'), streaming: true })
+
+      expect(wrapper.text()).toContain('Intro')
+    })
+
     it('does not close anything if it is not streaming', () => {
       const wrapper = render({ content, streaming: false })
 

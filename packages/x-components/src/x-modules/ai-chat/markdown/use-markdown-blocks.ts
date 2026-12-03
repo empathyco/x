@@ -147,6 +147,19 @@ export function useMarkdownBlocks(params: UseMarkdownBlocksParams): Ref<Markdown
     return fail(source, result)
   }
 
+  /** Closes the open syntax of a block. If that fails, the block is rendered as it is. */
+  function close(raw: string): string {
+    try {
+      return autocloseMarkdown(raw)
+    } catch (error) {
+      warnAiChat(
+        'The open Markdown of the block could not be closed. Rendering it as it is.',
+        error,
+      )
+      return raw
+    }
+  }
+
   function update(): void {
     const options = `${params.allowLinks()}|${params.allowImages()}`
     const optionsChanged = options !== cacheOptions
@@ -160,7 +173,7 @@ export function useMarkdownBlocks(params: UseMarkdownBlocksParams): Ref<Markdown
     const previous = blocks.value
     const next = sources.map((raw, index) => {
       const isClosed = index < last
-      const source = !isClosed && params.streaming() ? autocloseMarkdown(raw) : raw
+      const source = !isClosed && params.streaming() ? close(raw) : raw
       const current = previous[index]
       if (!optionsChanged && current?.source === source) {
         return current
