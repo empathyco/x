@@ -147,12 +147,6 @@ describe('testing the catalog section extra param wiring', () => {
 
     await XPlugin.bus.emit('UserAcceptedAQuery', 'lego')
     await settlePipeline()
-    // The next queries are requested when the search box is used again after accepting a query.
-    await XPlugin.bus.emit('UserFocusedSearchBox', undefined, {
-      moduleName: 'searchBox',
-      query: 'lego',
-    })
-    await settlePipeline()
 
     await XPlugin.bus.emit('UserSelectedACatalogSection', 'electronics')
     await settlePipeline()
@@ -198,12 +192,6 @@ describe('testing the catalog section extra param wiring', () => {
     const { adapter } = render({ defaultCatalogSection: 'home' })
 
     await XPlugin.bus.emit('UserAcceptedAQuery', 'lego')
-    await settlePipeline()
-    // The next queries are requested when the search box is used again after accepting a query.
-    await XPlugin.bus.emit('UserFocusedSearchBox', undefined, {
-      moduleName: 'searchBox',
-      query: 'lego',
-    })
     await settlePipeline()
 
     const searchRequest = lastAdapterRequest<SearchRequest>(adapter.search as Mock)
@@ -285,12 +273,6 @@ describe('testing the catalog section extra param wiring', () => {
 
     await XPlugin.bus.emit('ExtraParamsProvided', { section: 'electronics' })
     await XPlugin.bus.emit('UserAcceptedAQuery', 'lego')
-    await settlePipeline()
-    // The next queries are requested when the search box is used again after accepting a query.
-    await XPlugin.bus.emit('UserFocusedSearchBox', undefined, {
-      moduleName: 'searchBox',
-      query: 'lego',
-    })
     await settlePipeline()
 
     const searchRequest = lastAdapterRequest<SearchRequest>(adapter.search as Mock)
