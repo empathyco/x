@@ -142,8 +142,9 @@ function updateDraft(value: string): void {
  * @param event - The `keydown` event of the Enter key.
  * @internal
  */
-function handleEnter(event: KeyboardEvent): void {
-  if (event.isComposing || event.keyCode === 229) {
+function handleEnter(event: Event): void {
+  const { isComposing, keyCode } = event as KeyboardEvent
+  if (isComposing || keyCode === 229) {
     return
   }
   event.preventDefault()
