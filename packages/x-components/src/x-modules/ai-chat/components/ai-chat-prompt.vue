@@ -7,7 +7,14 @@
   >
     <slot
       name="input"
-      v-bind="{ value: draft, disabled: disabled || sending, placeholder, update: updateDraft }"
+      v-bind="{
+        value: draft,
+        disabled,
+        readonly: sending,
+        placeholder,
+        update: updateDraft,
+        submit,
+      }"
     >
       <textarea
         ref="inputElement"
@@ -16,12 +23,14 @@
         :value="draft"
         :placeholder="placeholder"
         :maxlength="maxLength"
-        :disabled="disabled || sending"
+        :disabled="disabled"
+        :readonly="sending"
         :aria-label="placeholder"
+        dir="auto"
         data-test="ai-chat-prompt-input"
         rows="1"
         @input="updateDraft(($event.target as HTMLTextAreaElement).value)"
-        @keydown.enter.exact.prevent="submit"
+        @keydown.enter.exact="handleEnter"
       />
     </slot>
     <button
@@ -54,7 +63,11 @@ import { computed, ref } from 'vue'
 
 /**
  * Renders the input the user types the message into, and the send button, replaced by a stop
- * button while a run is in progress (`sending`).
+ * button while a run is in progress (`sending`). While `sending`, the input is `readonly` rather
+ * than `disabled`, so it keeps the focus and the user can type the next message once the run ends.
+ *
+ * Enter sends the message (Shift+Enter adds a new line), except while an IME composition is in
+ * progress (Japanese, Chinese, Korean…), where Enter confirms the composition instead.
  *
  * The component keeps its own draft of the message: it is not controlled through a prop, as
  * nothing else needs to read it while the user types. The host can still read the content the
@@ -85,7 +98,10 @@ const props = defineProps({
     type: Boolean,
     default: false,
   },
-  /** Whether the input and the send button are disabled. */
+  /**
+   * Whether the input and the send button are disabled. While `sending`, the input is only
+   * `readonly`.
+   */
   disabled: {
     type: Boolean,
     default: false,
@@ -116,6 +132,22 @@ const canSend = computed(() => draft.value.trim().length > 0)
  */
 function updateDraft(value: string): void {
   draft.value = value
+}
+
+/**
+ * Submits the draft when Enter is pressed, unless it confirms an IME composition (`isComposing`,
+ * or the legacy `keyCode` 229 some browsers still send at the end of a composition), which must
+ * not send a half-written message.
+ *
+ * @param event - The `keydown` event of the Enter key.
+ * @internal
+ */
+function handleEnter(event: KeyboardEvent): void {
+  if (event.isComposing || event.keyCode === 229) {
+    return
+  }
+  event.preventDefault()
+  submit()
 }
 
 /**

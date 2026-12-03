@@ -32,6 +32,47 @@ describe('aiChatPrompt', () => {
     expect((wrapper.find(INPUT).element as HTMLTextAreaElement).value).toBe('')
   })
 
+  it('does not submit when Enter confirms an IME composition', async () => {
+    const wrapper = render()
+
+    await wrapper.find(INPUT).setValue('日本')
+    await wrapper.find(INPUT).trigger('keydown.enter', { isComposing: true })
+
+    expect(wrapper.emitted('send')).toBeUndefined()
+    expect((wrapper.find(INPUT).element as HTMLTextAreaElement).value).toBe('日本')
+
+    await wrapper.find(INPUT).trigger('keydown.enter')
+
+    expect(wrapper.emitted('send')).toStrictEqual([['日本']])
+  })
+
+  it('does not submit on the Enter with `keyCode` 229 that Safari sends after a composition', async () => {
+    const wrapper = render()
+
+    await wrapper.find(INPUT).setValue('日本')
+    const event = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true })
+    Object.defineProperty(event, 'keyCode', { value: 229 })
+    wrapper.find(INPUT).element.dispatchEvent(event)
+
+    expect(wrapper.emitted('send')).toBeUndefined()
+    expect(event.defaultPrevented).toBe(false)
+  })
+
+  it('does not submit on Shift+Enter, so the user can add a new line', async () => {
+    const wrapper = render()
+
+    await wrapper.find(INPUT).setValue('running shoes')
+    await wrapper.find(INPUT).trigger('keydown.enter', { shiftKey: true })
+
+    expect(wrapper.emitted('send')).toBeUndefined()
+  })
+
+  it('sets `dir="auto"` on the input, so it follows the direction of what the user types', () => {
+    const wrapper = render()
+
+    expect(wrapper.find(INPUT).attributes('dir')).toBe('auto')
+  })
+
   it('does not emit `send` with a blank draft', async () => {
     const wrapper = render()
 
@@ -41,12 +82,13 @@ describe('aiChatPrompt', () => {
     expect(wrapper.emitted('send')).toBeUndefined()
   })
 
-  it('shows the stop button instead of the send one while `sending`, and disables the input', async () => {
+  it('shows the stop button instead of the send one while `sending`, and makes the input readonly', async () => {
     const wrapper = render({ sending: true })
 
     expect(wrapper.find(SEND_BUTTON).exists()).toBe(false)
     expect(wrapper.find(STOP_BUTTON).exists()).toBe(true)
-    expect(wrapper.find(INPUT).attributes('disabled')).toBeDefined()
+    expect(wrapper.find(INPUT).attributes('readonly')).toBeDefined()
+    expect(wrapper.find(INPUT).attributes('disabled')).toBeUndefined()
 
     await wrapper.find(STOP_BUTTON).trigger('click')
 
