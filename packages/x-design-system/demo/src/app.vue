@@ -25,6 +25,7 @@
     <Badge />
     <FilterFacet />
     <ProgressBar />
+    <Prose />
     <Typography />
     <Integration />
   </div>
@@ -44,6 +45,7 @@ import Integration from './components/integration.vue'
 import Layout from './components/layout/index.vue'
 import Picture from './components/picture.vue'
 import ProgressBar from './components/progress-bar.vue'
+import Prose from './components/prose.vue'
 import Scroll from './components/scroll.vue'
 import SlidingPanel from './components/sliding-panel/index.vue'
 import SuggestionGroup from './components/suggestion-group/index.vue'

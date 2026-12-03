@@ -44,6 +44,7 @@
     "prepublishOnly": "pnpm run build"
   },
   "dependencies": {
+    "@tailwindcss/typography": "0.5.20",
     "tslib": "2.9.1"
   },
   "devDependencies": {

@@ -110,6 +110,7 @@ The design system includes the following pre-styled components:
 | **Suggestion Group** | Grouped suggestions                            |
 | **Filter Facet**     | Filtering UI components                        |
 | **Progress Bar**     | Loading and progress indicators                |
+| **Prose**            | Rendered Markdown/HTML content (`xds:prose`)   |
 | **Scroll**           | Custom scrollbar styles                        |
 | **Sliding Panel**    | Side panel and drawer                          |
 | **Attach**           | File attachment styles                         |
