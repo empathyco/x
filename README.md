@@ -47,7 +47,7 @@ supported by Interface X.
 ## About the Interface X ecosystem
 
 Interface X is formed by [multiple packages](./.github/CONTRIBUTING.md#interface-x-and-packages).
-Watch this space as the project will be updated regularly.
+Watch this space: the project is updated regularly.
 
 While most of the packages are minor dependencies, there is a key package to bear in mind:
 
