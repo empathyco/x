@@ -264,6 +264,35 @@ watch(
   background: #c62828;
 }
 
+.x-ai-chat-followups-item {
+  display: flex;
+  max-width: 100%;
+  margin: 0;
+}
+
+.x-ai-chat-followup {
+  max-width: 100%;
+  padding: 6px 14px;
+  border: 1px solid #d9d9d9;
+  border-radius: 9999px;
+  background: #fff;
+  color: #0b74de;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.x-ai-chat-followup:hover {
+  border-color: #0b74de;
+  background: #f1f1f1;
+}
+
+.x-ai-chat-followup:focus-visible {
+  outline: 2px solid #0b74de;
+  outline-offset: 2px;
+}
+
 .x-ai-chat-welcome,
 .x-ai-chat-disclaimer {
   color: #666;
