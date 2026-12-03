@@ -256,7 +256,7 @@ describe('testing NextQueriesList component', () => {
     const extraItems = createExtraItems(5)
     const nextQueries = createNextQueries('gloves', 'hat')
 
-    it('renders extra items if the next queries query and the search query are different', async () => {
+    it('reserves an empty group if the next queries query and the search query are different', async () => {
       const { getItemsRenderedText } = await render({
         nextQueries,
         extraItems,
@@ -267,10 +267,10 @@ describe('testing NextQueriesList component', () => {
         offset: 0,
       })
 
-      expect(getItemsRenderedText()).toEqual(extraItems.map(item => item.id))
+      expect(getItemsRenderedText()).toEqual(['', ...extraItems.map(item => item.id)])
     })
 
-    it('renders extra items if the status of the next queries requests is not success', async () => {
+    it('reserves an empty group if the status of the next queries requests is not success', async () => {
       const query = 'jacket'
       const { getItemsRenderedText } = await render({
         nextQueries,
@@ -282,7 +282,7 @@ describe('testing NextQueriesList component', () => {
         offset: 0,
       })
 
-      expect(getItemsRenderedText()).toEqual(extraItems.map(item => item.id))
+      expect(getItemsRenderedText()).toEqual(['', ...extraItems.map(item => item.id)])
     })
 
     it('renders next queries and extra items if the status is success and the search query and the query are equal', async () => {
@@ -358,6 +358,48 @@ describe('testing NextQueriesList component', () => {
         extraItems[3].id,
         extraItems[4].id,
       ])
+    })
+  })
+
+  describe('placeholder group', () => {
+    const extraItems = createExtraItems(5)
+    const nextQueries = createNextQueries('gloves', 'hat')
+    const getGroupsSizes = (sut: Awaited<ReturnType<typeof render>>) =>
+      sut.getNextQueryGroupWrappers().map(group => group.findAll('.next-query').length)
+
+    it('reserves an empty group while there are no next queries', async () => {
+      const sut = await render({ extraItems, offset: 2, searchQuery: 'jacket' })
+
+      expect(getGroupsSizes(sut)).toEqual([0])
+      expect(sut.getSearchItemWrappers()).toHaveLength(6)
+    })
+
+    it('reserves an empty group instead of the outdated next queries', async () => {
+      const sut = await render({
+        nextQueries,
+        extraItems,
+        offset: 2,
+        query: 'jacket',
+        searchQuery: 'tshirt',
+        status: 'success',
+      })
+
+      expect(getGroupsSizes(sut)).toEqual([0])
+      expect(sut.getItemsRenderedText()).not.toContain('gloves')
+    })
+
+    it('inserts the next queries once they are up to date', async () => {
+      const sut = await render({
+        nextQueries,
+        extraItems,
+        offset: 2,
+        query: 'jacket',
+        searchQuery: 'jacket',
+        status: 'success',
+      })
+      await sut.setStatusState()
+
+      expect(getGroupsSizes(sut)).toEqual([2])
     })
   })
 })

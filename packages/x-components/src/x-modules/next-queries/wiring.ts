@@ -9,6 +9,7 @@ import {
   namespacedWireCommitWithoutPayload,
   namespacedWireDispatch,
 } from '../../wiring/namespaced-wires.factory'
+import { filter } from '../../wiring/wires.operators'
 import { createWiring } from '../../wiring/wiring.utils'
 
 /**
@@ -44,6 +45,28 @@ const wireDispatch: NamespacedWireDispatch<typeof moduleName> = namespacedWireDi
  * @public
  */
 export const setNextQueriesQuery = wireCommit('setQuery')
+
+/**
+ * Sets the next-queries module query from the search box query sent in the event metadata. If
+ * the search box is empty and `loadOnInit` is enabled, the last searched query is used instead.
+ *
+ * @remarks
+ * Used to request the next queries only when the user interacts again with the search box,
+ * instead of when a query is accepted, as the next queries are usually hidden at that point. As
+ * with the query suggestions, the next queries are not reset: if the query does not change, the
+ * current next queries are kept, and if it changes, the new ones are requested.
+ *
+ * @public
+ */
+export const setNextQueriesQueryFromSearchBox = filter(
+  wireCommit('setQuery', ({ metadata, state }) => {
+    const searchBoxQuery = metadata.query as string
+    return (
+      searchBoxQuery || (state.config.loadOnInit ? (state.searchedQueries[0]?.query ?? '') : '')
+    )
+  }),
+  ({ metadata }) => typeof metadata.query === 'string',
+)
 
 /**
  * Reset the next queries state `query`.
@@ -121,6 +144,43 @@ export const fetchAndSaveNextQueryPreviewWire = wireDispatch(
     }
   },
 )
+
+/**
+ * Requests and stores the next query preview results when the preview is mounted, unless
+ * `requestOnlyWhenVisible` is enabled (then they are requested once the preview is visible).
+ *
+ * @public
+ */
+export const fetchAndSaveNextQueryPreviewOnMountWire = filter(
+  fetchAndSaveNextQueryPreviewWire,
+  ({ store }) => !store.state.x.nextQueries.config.requestOnlyWhenVisible,
+)
+
+/**
+ * Requests and stores the next query preview results when the preview becomes visible, if
+ * `requestOnlyWhenVisible` is enabled and they have not been requested yet.
+ *
+ * @public
+ */
+export const fetchAndSaveVisibleNextQueryPreviewWire = filter<{
+  query: string
+  isVisible: boolean
+}>(
+  wireDispatch(
+    'fetchAndSaveNextQueryPreview',
+    ({ eventPayload: { query }, metadata: { location } }) => ({ query, location }),
+  ),
+  ({ eventPayload: { query, isVisible }, store }) => {
+    const { config, resultsPreview, resultsPreviewStatus } = store.state.x.nextQueries
+    return (
+      config.requestOnlyWhenVisible &&
+      isVisible &&
+      !resultsPreview[query] &&
+      !resultsPreviewStatus[query]
+    )
+  },
+)
+
 /**
  * Resets the next query preview results.
  *
@@ -154,9 +214,11 @@ export const nextQueriesWiring = createWiring({
   NextQueriesChanged: {
     resetResultsPreviewWire,
   },
-  UserAcceptedAQuery: {
-    resetNextQueriesWire,
-    setNextQueriesQuery,
+  UserFocusedSearchBox: {
+    setNextQueriesQueryFromSearchBox,
+  },
+  UserClickedSearchBox: {
+    setNextQueriesQueryFromSearchBox,
   },
   UserBrowsedToCategory: {
     resetNextQueriesWire,
@@ -167,8 +229,6 @@ export const nextQueriesWiring = createWiring({
   },
   SessionHistoryQueriesChanged: {
     setSearchedQueries,
-    // TODO setQueryFromLastHistoryQuery it has to be called only one time
-    setQueryFromLastHistoryQueryWire,
   },
   NextQueriesRequestUpdated: {
     fetchAndSaveNextQueriesWire,
@@ -177,7 +237,13 @@ export const nextQueriesWiring = createWiring({
     setNextQueriesExtraParams,
   },
   NextQueryPreviewMountedHook: {
-    fetchAndSaveNextQueryPreviewWire,
+    fetchAndSaveNextQueryPreviewOnMountWire,
+  },
+  NextQueryPreviewVisibilityChanged: {
+    fetchAndSaveVisibleNextQueryPreviewWire,
+  },
+  NextQueriesPlaceholderVisible: {
+    setNextQueriesQuery,
   },
   UserAcceptedAQueryPreview: {
     setNextQueriesQueryFromPreview,

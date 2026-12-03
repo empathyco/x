@@ -10,7 +10,11 @@ import type { Dictionary } from '@empathyco/x-utils'
 import type { XActionContext, XStoreModule } from '../../../store'
 import type { ConfigMutations } from '../../../store/utils/config-store.utils'
 import type { QueryMutations, QueryState } from '../../../store/utils/query.utils'
-import type { StatusMutations, StatusState } from '../../../store/utils/status-store.utils'
+import type {
+  RequestStatus,
+  StatusMutations,
+  StatusState,
+} from '../../../store/utils/status-store.utils'
 import type { FeatureLocation } from '../../../types/index'
 import type { UrlParams } from '../../../types/url-params'
 import type { NextQueriesConfig } from '../config.types'
@@ -34,6 +38,8 @@ export interface NextQueriesState extends StatusState, QueryState {
   params: Dictionary<unknown>
   /** Results of the next queries requests. */
   resultsPreview: Dictionary<PreviewResults>
+  /** Status of the next queries preview requests, indexed by the next query query. */
+  resultsPreviewStatus: Dictionary<RequestStatus>
 }
 
 /**
@@ -92,7 +98,13 @@ export interface NextQueriesMutations
    */
   setResultsPreview: (resultsPreview: Dictionary<PreviewResults>) => void
   /**
-   * Resets the result's dictionary.
+   * Sets the status of the preview request of a next query.
+   *
+   * @param payload - The query of the next query and the status of its preview request.
+   */
+  setResultsPreviewStatus: (payload: { query: string; status: RequestStatus }) => void
+  /**
+   * Resets the result's dictionary and the status of the preview requests.
    */
   resetResultsPreview: () => void
   /**

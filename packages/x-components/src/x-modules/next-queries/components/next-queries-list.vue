@@ -73,7 +73,7 @@ export default defineComponent({
      *
      * @returns A list of next queries groups.
      */
-    const nextQueriesGroups = computed<NextQueriesGroup[]>(() =>
+    const fetchedNextQueriesGroups = computed<NextQueriesGroup[]>(() =>
       Object.values(
         groupItemsBy(nextQueries?.value, (_, index) =>
           Math.floor(index / props.maxNextQueriesPerGroup),
@@ -87,6 +87,17 @@ export default defineComponent({
         })),
     )
 
+    /**
+     * The group reserved where the first group would be while there are no up-to-date next
+     * queries. The component rendered for it (usually a `NextQueryPreview` with no suggestion)
+     * requests the next queries of the search query when it becomes visible.
+     */
+    const placeholderGroup: NextQueriesGroup = {
+      modelName: 'NextQueriesGroup',
+      id: 'next-queries-group-placeholder',
+      nextQueries: [],
+    }
+
     /** It injects {@link ListItem} provided by an ancestor as injectedListItems. */
     const injectedListItems = inject<Ref<ListItem[]>>(LIST_ITEMS_KEY as string)
 
@@ -99,6 +110,16 @@ export default defineComponent({
       () =>
         !!injectedQuery?.value &&
         (query.value !== injectedQuery.value || status.value !== 'success'),
+    )
+
+    /**
+     * The groups to insert: the next queries groups when they are up to date, or the placeholder
+     * group otherwise.
+     */
+    const nextQueriesGroups = computed<NextQueriesGroup[]>(() =>
+      !nextQueriesAreOutdated.value && fetchedNextQueriesGroups.value.length > 0
+        ? fetchedNextQueriesGroups.value
+        : [placeholderGroup],
     )
 
     /**
@@ -124,9 +145,6 @@ export default defineComponent({
     const items = computed(() => {
       if (!injectedListItems?.value) {
         return nextQueriesGroups.value
-      }
-      if (nextQueriesAreOutdated.value) {
-        return injectedListItems.value
       }
       if (hasNotEnoughListItems.value) {
         return injectedListItems.value.concat(nextQueriesGroups.value[0] ?? [])
@@ -165,6 +183,14 @@ export default defineComponent({
 ## Events
 
 This component emits no events.
+
+## Placeholder group
+
+While there are no up-to-date next queries for the search query, this component reserves a group
+(with no `nextQueries`) where the first group would be. The `next-queries-group` slot of the grid
+should render a `NextQueryPreview` with no `suggestion` for it (e.g.
+`:suggestion="item.nextQueries[0]"`): it renders nothing and, when it becomes visible, requests the
+next queries of the search query. Once they arrive, the groups of next queries are inserted instead.
 
 ## See it in action
 

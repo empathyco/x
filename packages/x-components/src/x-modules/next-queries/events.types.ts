@@ -33,4 +33,14 @@ export interface NextQueriesXEvents {
    * Payload: The next query to preview.
    */
   NextQueryPreviewMountedHook: string
+  /**
+   * The visibility of a `NextQueryPreview` component in the viewport has changed.
+   * Payload: The query of the next query to preview and whether the component is visible or not.
+   */
+  NextQueryPreviewVisibilityChanged: { query: string; isVisible: boolean }
+  /**
+   * The placeholder of the next queries reserved in the results grid is visible.
+   * Payload: The search query of the results list, to request its next queries.
+   */
+  NextQueriesPlaceholderVisible: string
 }
