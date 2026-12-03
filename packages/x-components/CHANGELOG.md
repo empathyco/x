@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.1.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.0.0...@empathyco/x-components@21.1.0) (2026-12-03)
+
+### Features
+
+* **ai-chat:** add the injectable Markdown renderer with a safe default (ENG-2774) (#2231)
+
+
 ## [21.0.0](https://github.com/empathyco/x/compare/@empathyco/x-components@20.0.0...@empathyco/x-components@21.0.0) (2026-12-02)
 
 **Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-components` compared to 20.0.0.
