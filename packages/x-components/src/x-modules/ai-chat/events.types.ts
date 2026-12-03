@@ -1,5 +1,6 @@
 import type { Interrupt, Message } from '@ag-ui/client'
 import type { AgUiRunStatus } from './agui'
+import type { AiChatMessageInput } from './store/types'
 
 /**
  * Events of the AI chat module.
@@ -7,6 +8,16 @@ import type { AgUiRunStatus } from './agui'
  * @public
  */
 export interface AiChatXEvents {
+  /**
+   * The user sent a chat message, through the `AiChatPrompt` component.
+   * Payload: The content of the message, or the content with the extra parameters of the run.
+   */
+  UserSentAChatMessage: AiChatMessageInput
+  /**
+   * The user clicked the button to stop the run in progress, through the `AiChatPrompt`
+   * component.
+   */
+  UserClickedStopAiChat: void
   /**
    * The messages of the conversation have changed.
    * Payload: The new {@link @ag-ui/client#Message | messages}.

@@ -1,0 +1,162 @@
+import type { XComponentsAdapter } from '@empathyco/x-types'
+import type { XPluginOptions } from '../../../plugins'
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
+import { getDataTestSelector, getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
+import { createSseResponse, getAgentStream, toSse } from '../agui/__tests__/fixtures'
+import { aiChatXModule } from '../x-module'
+import AiChat from './ai-chat.vue'
+
+const CHAT = getDataTestSelector('ai-chat')
+const WELCOME = getDataTestSelector('ai-chat-welcome')
+const DISCLAIMER = getDataTestSelector('ai-chat-disclaimer')
+const INPUT = getDataTestSelector('ai-chat-prompt-input')
+const SEND_BUTTON = getDataTestSelector('ai-chat-prompt-send-button')
+const STOP_BUTTON = getDataTestSelector('ai-chat-prompt-stop-button')
+const USER_MESSAGE = getDataTestSelector('ai-chat-user-message')
+const ASSISTANT_MESSAGE = getDataTestSelector('ai-chat-assistant-message')
+
+/** Renders {@link AiChat} with a real store, wired to a mocked `aiChat` adapter. */
+function render(
+  props: Partial<InstanceType<typeof AiChat>['$props']> = {},
+  aiChat = defaultAiChat(),
+) {
+  const options: Partial<XPluginOptions> = {
+    adapter: { ...getMockedAdapter(), aiChat: aiChat as XComponentsAdapter['aiChat'] },
+    initialXModules: [aiChatXModule],
+  }
+  const wrapper = mount(AiChat, {
+    props,
+    global: { plugins: [installNewXPlugin(options)] },
+  })
+  return { wrapper, aiChat }
+}
+
+/** A mocked `aiChat` adapter that answers with the fixture stream of `getAgentStream`. */
+function defaultAiChat() {
+  return vi.fn(async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+    createSseResponse(toSse(getAgentStream('run-1')), { signal: options?.properties?.signal }),
+  )
+}
+
+/** A mocked `aiChat` adapter whose stream never ends on its own (only when the run is stopped). */
+function hangingAiChat() {
+  return vi.fn(async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+    createSseResponse(toSse([{ type: 'RUN_STARTED', threadId: 'thread-1', runId: 'run-1' }]), {
+      hang: true,
+      signal: options?.properties?.signal,
+    }),
+  )
+}
+
+/** Sends a message through the rendered prompt. */
+async function sendMessage(wrapper: ReturnType<typeof render>['wrapper'], content: string) {
+  await wrapper.find(INPUT).setValue(content)
+  await wrapper.find(INPUT).trigger('keydown.enter')
+}
+
+/** Waits until the condition is met, flushing microtasks, or fails after a timeout. */
+async function waitFor(condition: () => boolean, what: string): Promise<void> {
+  const start = Date.now()
+  while (!condition()) {
+    if (Date.now() - start > 3000) {
+      throw new Error(`Timed out waiting for ${what}`)
+    }
+    await nextTick()
+    await new Promise(resolve => setTimeout(resolve, 1))
+  }
+}
+
+describe('aiChat', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('renders the root element', () => {
+    const { wrapper } = render()
+
+    expect(wrapper.find(CHAT).exists()).toBe(true)
+  })
+
+  it('shows the welcome before the first message, and hides it afterwards', async () => {
+    const { wrapper } = render({ welcomeText: 'Ask me anything' })
+
+    expect(wrapper.find(WELCOME).text()).toBe('Ask me anything')
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => wrapper.find(ASSISTANT_MESSAGE).exists(), 'the assistant message')
+
+    expect(wrapper.find(WELCOME).exists()).toBe(false)
+  })
+
+  it('shows the disclaimer under the prompt', () => {
+    const { wrapper } = render({ disclaimerText: 'The agent can make mistakes.' })
+
+    expect(wrapper.find(DISCLAIMER).text()).toBe('The agent can make mistakes.')
+  })
+
+  it('sends a question with a mocked agent and shows the streamed answer', async () => {
+    const { wrapper, aiChat } = render()
+
+    await sendMessage(wrapper, 'running shoes')
+
+    expect(wrapper.find(USER_MESSAGE).text()).toBe('running shoes')
+    await waitFor(
+      () =>
+        wrapper.find(ASSISTANT_MESSAGE).exists() &&
+        wrapper.find(ASSISTANT_MESSAGE).text() === 'These are the best running shoes.',
+      'the streamed answer',
+    )
+    expect(aiChat).toHaveBeenCalledTimes(1)
+
+    await waitFor(() => !wrapper.find(STOP_BUTTON).exists(), 'the run to finish')
+    expect(wrapper.find(SEND_BUTTON).exists()).toBe(true)
+  })
+
+  it('shows the stop button while a run is in progress, and stops it when clicked', async () => {
+    const { wrapper } = render({}, hangingAiChat())
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => wrapper.find(STOP_BUTTON).exists(), 'the stop button')
+
+    await wrapper.find(STOP_BUTTON).trigger('click')
+
+    await waitFor(() => wrapper.find(SEND_BUTTON).exists(), 'the send button to come back')
+    expect(wrapper.find(STOP_BUTTON).exists()).toBe(false)
+  })
+
+  it('adds the classes of `ui`, `messages` and `prompt` to their elements', () => {
+    const { wrapper } = render({
+      ui: { root: 'root-a' },
+      messages: { ui: { root: 'messages-root-a' } },
+      prompt: { ui: { root: 'prompt-root-a' } },
+    })
+
+    expect(wrapper.classes()).toContain('root-a')
+    expect(wrapper.find(getDataTestSelector('ai-chat-messages')).classes()).toContain(
+      'messages-root-a',
+    )
+    expect(wrapper.find(getDataTestSelector('ai-chat-prompt')).classes()).toContain('prompt-root-a')
+  })
+
+  it('replaces the welcome and the disclaimer through their slots', () => {
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat: defaultAiChat() as XComponentsAdapter['aiChat'] },
+      initialXModules: [aiChatXModule],
+    }
+    const wrapper = mount(AiChat, {
+      props: { welcomeText: 'default welcome', disclaimerText: 'default disclaimer' },
+      global: { plugins: [installNewXPlugin(options)] },
+      slots: {
+        welcome: '<p data-test="custom-welcome">Custom welcome</p>',
+        disclaimer: '<p data-test="custom-disclaimer">Custom disclaimer</p>',
+      },
+    })
+
+    expect(wrapper.find(getDataTestSelector('custom-welcome')).exists()).toBe(true)
+    expect(wrapper.find(getDataTestSelector('custom-disclaimer')).exists()).toBe(true)
+    expect(wrapper.find(WELCOME).exists()).toBe(false)
+    expect(wrapper.find(DISCLAIMER).exists()).toBe(false)
+  })
+})

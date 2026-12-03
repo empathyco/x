@@ -1,0 +1,153 @@
+<template>
+  <div class="x-ai-chat" :class="ui?.root" data-test="ai-chat">
+    <slot v-if="!hasMessages" name="welcome">
+      <p
+        v-if="welcomeText"
+        class="x-ai-chat-welcome"
+        :class="ui?.welcome"
+        data-test="ai-chat-welcome"
+      >
+        {{ welcomeText }}
+      </p>
+    </slot>
+    <AiChatMessages
+      class="x-ai-chat-messages"
+      :messages="chatMessages"
+      :streaming="streaming"
+      :follow-threshold="followThreshold"
+      :ui="messages?.ui"
+      data-test="ai-chat-messages"
+    >
+      <template v-if="$slots['user-message']" #user-message="slotProps">
+        <slot name="user-message" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
+        <slot name="assistant-message" v-bind="slotProps" />
+      </template>
+    </AiChatMessages>
+    <AiChatPrompt
+      ref="promptRef"
+      class="x-ai-chat-prompt"
+      :sending="sending"
+      :placeholder="placeholder"
+      :send-button-label="sendButtonLabel"
+      :stop-button-label="stopButtonLabel"
+      :ui="prompt?.ui"
+      data-test="ai-chat-prompt"
+      @send="sendMessage"
+      @stop="stopChat"
+    >
+      <template v-if="$slots.input" #input="slotProps">
+        <slot name="input" v-bind="slotProps" />
+      </template>
+      <template v-if="$slots['send-button']" #send-button>
+        <slot name="send-button" />
+      </template>
+      <template v-if="$slots['stop-button']" #stop-button>
+        <slot name="stop-button" />
+      </template>
+    </AiChatPrompt>
+    <slot name="disclaimer">
+      <p
+        v-if="disclaimerText"
+        class="x-ai-chat-disclaimer"
+        :class="ui?.disclaimer"
+        data-test="ai-chat-disclaimer"
+      >
+        {{ disclaimerText }}
+      </p>
+    </slot>
+  </div>
+</template>
+
+<script lang="ts">
+import type { PropType } from 'vue'
+import type { AiChatMessagesUi, AiChatPartProps, AiChatPromptUi, AiChatUi } from './ui.types'
+import { computed, defineComponent, ref } from 'vue'
+import { use$x } from '../../../composables/use-$x'
+import { useState } from '../../../composables/use-state'
+import { aiChatXModule } from '../x-module'
+import AiChatMessages from './ai-chat-messages.vue'
+import AiChatPrompt from './ai-chat-prompt.vue'
+import { isVisibleChatMessage } from './message-text'
+
+/**
+ * Renders the full AI chat: the welcome shown before the first message, the conversation
+ * ({@link AiChatMessages}), the prompt ({@link AiChatPrompt}) and the disclaimer shown under it.
+ *
+ * It reads the conversation from the AI chat module store and sends the events of the prompt to
+ * it, through the `UserSentAChatMessage` and `UserClickedStopAiChat` X Events: send a question
+ * with a mocked agent configured (see the module docs) to see it answered and streamed.
+ *
+ * Every part (the welcome, the messages, the prompt, the disclaimer, and every message and button
+ * of the prompt) can be replaced through its slot. The classes of the component's own elements are
+ * set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
+ * the `messages` and `prompt` props, for example `:prompt="{ ui: { input: '…' } }"`.
+ *
+ * @public
+ */
+export default defineComponent({
+  name: 'AiChat',
+  xModule: aiChatXModule.name,
+  components: { AiChatMessages, AiChatPrompt },
+  props: {
+    /** Text shown before the first message of the conversation. */
+    welcomeText: String,
+    /** Text shown under the prompt. */
+    disclaimerText: String,
+    /** Placeholder of the prompt input. */
+    placeholder: String,
+    /** Label of the prompt send button. */
+    sendButtonLabel: String,
+    /** Label of the prompt stop button. */
+    stopButtonLabel: String,
+    /** The distance (in pixels) from the bottom under which the messages list is followed. */
+    followThreshold: Number,
+    /** The classes to add to the elements of the component. */
+    ui: Object as PropType<AiChatUi>,
+    /** The classes of the `AiChatMessages` part, for example `:messages="{ ui: { message: '…' } }"`. */
+    messages: Object as PropType<AiChatPartProps<AiChatMessagesUi>>,
+    /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
+    prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
+  },
+  setup() {
+    const $x = use$x()
+    const { messages: chatMessages, status } = useState('aiChat')
+
+    const promptRef = ref<InstanceType<typeof AiChatPrompt>>()
+
+    const hasMessages = computed(() => chatMessages.value.some(isVisibleChatMessage))
+    const sending = computed(() => status.value === 'running')
+    const streaming = sending
+
+    /**
+     * Emits `UserSentAChatMessage` with the content the user typed in the prompt.
+     *
+     * @param content - The content of the message.
+     * @internal
+     */
+    function sendMessage(content: string): void {
+      $x.emit('UserSentAChatMessage', content, { target: promptRef.value?.inputElement })
+    }
+
+    /**
+     * Emits `UserClickedStopAiChat`, to stop the run in progress.
+     *
+     * @internal
+     */
+    function stopChat(): void {
+      $x.emit('UserClickedStopAiChat', undefined, { target: promptRef.value?.inputElement })
+    }
+
+    return {
+      promptRef,
+      chatMessages,
+      hasMessages,
+      sending,
+      streaming,
+      sendMessage,
+      stopChat,
+    }
+  },
+})
+</script>
