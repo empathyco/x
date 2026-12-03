@@ -32,7 +32,7 @@
           v-if="run.steps.length > 0"
           :steps="run.steps"
           :running="isRunning(runIndex)"
-          v-bind="steps"
+          v-bind="{ ...steps }"
         />
       </slot>
       <div
@@ -62,7 +62,7 @@
       </div>
       <template v-if="!isRunning(runIndex) && footprints[run.id]">
         <slot name="footprint" v-bind="{ run: run.run, footprint: footprints[run.id] }">
-          <AiChatFootprint :footprint="footprints[run.id]" v-bind="footprint" />
+          <AiChatFootprint :footprint="footprints[run.id]" v-bind="{ ...footprint }" />
         </slot>
       </template>
     </template>
