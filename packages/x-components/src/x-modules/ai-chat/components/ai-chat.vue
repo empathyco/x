@@ -10,43 +10,47 @@
         {{ welcomeText }}
       </p>
     </slot>
-    <AiChatMessages
-      class="x-ai-chat-messages"
-      :messages="chatMessages"
-      :streaming="streaming"
-      :follow-threshold="followThreshold"
-      :ui="messages?.ui"
-      data-test="ai-chat-messages"
-    >
-      <template v-if="$slots['user-message']" #user-message="slotProps">
-        <slot name="user-message" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
-        <slot name="assistant-message" v-bind="slotProps" />
-      </template>
-    </AiChatMessages>
-    <AiChatPrompt
-      ref="promptRef"
-      class="x-ai-chat-prompt"
-      :sending="sending"
-      :placeholder="placeholder"
-      :send-button-label="sendButtonLabel"
-      :stop-button-label="stopButtonLabel"
-      :ui="prompt?.ui"
-      data-test="ai-chat-prompt"
-      @send="sendMessage"
-      @stop="stopChat"
-    >
-      <template v-if="$slots.input" #input="slotProps">
-        <slot name="input" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['send-button']" #send-button>
-        <slot name="send-button" />
-      </template>
-      <template v-if="$slots['stop-button']" #stop-button>
-        <slot name="stop-button" />
-      </template>
-    </AiChatPrompt>
+    <slot name="messages" v-bind="{ messages: chatMessages, streaming }">
+      <AiChatMessages
+        class="x-ai-chat-messages"
+        :messages="chatMessages"
+        :streaming="streaming"
+        :follow-threshold="followThreshold"
+        :ui="messages?.ui"
+        data-test="ai-chat-messages"
+      >
+        <template v-if="$slots['user-message']" #user-message="slotProps">
+          <slot name="user-message" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
+          <slot name="assistant-message" v-bind="slotProps" />
+        </template>
+      </AiChatMessages>
+    </slot>
+    <slot name="prompt" v-bind="{ sending, send: sendMessage, stop: stopChat }">
+      <AiChatPrompt
+        ref="promptRef"
+        class="x-ai-chat-prompt"
+        :sending="sending"
+        :placeholder="placeholder"
+        :send-button-label="sendButtonLabel"
+        :stop-button-label="stopButtonLabel"
+        :ui="prompt?.ui"
+        data-test="ai-chat-prompt"
+        @send="sendMessage"
+        @stop="stopChat"
+      >
+        <template v-if="$slots.input" #input="slotProps">
+          <slot name="input" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots['send-button']" #send-button>
+          <slot name="send-button" />
+        </template>
+        <template v-if="$slots['stop-button']" #stop-button>
+          <slot name="stop-button" />
+        </template>
+      </AiChatPrompt>
+    </slot>
     <slot name="disclaimer">
       <p
         v-if="disclaimerText"
@@ -77,12 +81,15 @@ import { isVisibleChatMessage } from './message-text'
  * ({@link AiChatMessages}), the prompt ({@link AiChatPrompt}) and the disclaimer shown under it.
  *
  * It reads the conversation from the AI chat module store and sends the events of the prompt to
- * it, through the `UserSentAChatMessage` and `UserClickedStopAiChat` X Events: send a question
- * with a mocked agent configured (see the module docs) to see it answered and streamed.
+ * it, through the `UserSentAChatMessage` and `UserClickedStopAiChat` X Events. The answer of the
+ * agent configured through the `aiChat` adapter is streamed into the conversation as it arrives.
  *
  * Every part (the welcome, the messages, the prompt, the disclaimer, and every message and button
- * of the prompt) can be replaced through its slot. The classes of the component's own elements are
- * set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
+ * of the prompt) can be replaced through its slot. The `messages` slot receives the `messages`
+ * of the conversation and whether the answer is `streaming`; the `prompt` slot receives whether a
+ * run is in progress (`sending`), and the `send(content)` and `stop()` functions to call.
+ *
+ * The classes of the component's own elements are set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
  * the `messages` and `prompt` props, for example `:prompt="{ ui: { input: '…' } }"`.
  *
  * @public

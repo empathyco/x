@@ -180,4 +180,63 @@ describe('aiChat', () => {
     expect(wrapper.find(WELCOME).exists()).toBe(false)
     expect(wrapper.find(DISCLAIMER).exists()).toBe(false)
   })
+
+  it('replaces the whole `messages` part through its slot, with the conversation as props', async () => {
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat: defaultAiChat() as XComponentsAdapter['aiChat'] },
+      initialXModules: [aiChatXModule],
+    }
+    const wrapper = mount(AiChat, {
+      global: { plugins: [installNewXPlugin(options)] },
+      slots: {
+        messages: `<template #messages="{ messages }">
+          <ul data-test="custom-messages">
+            <li v-for="message in messages" :key="message.id">{{ message.role }}</li>
+          </ul>
+        </template>`,
+      },
+    })
+
+    expect(wrapper.find(getDataTestSelector('ai-chat-messages')).exists()).toBe(false)
+    expect(wrapper.find(getDataTestSelector('custom-messages')).exists()).toBe(true)
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(
+      () => wrapper.find(getDataTestSelector('custom-messages')).text().includes('assistant'),
+      'the assistant message in the custom slot',
+    )
+  })
+
+  it('replaces the whole `prompt` part through its slot, with `send` and `stop`', async () => {
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat: hangingAiChat() as XComponentsAdapter['aiChat'] },
+      initialXModules: [aiChatXModule],
+    }
+    const wrapper = mount(AiChat, {
+      global: { plugins: [installNewXPlugin(options)] },
+      slots: {
+        prompt: `<template #prompt="{ sending, send, stop }">
+          <button v-if="sending" data-test="custom-stop" @click="stop()">stop</button>
+          <button v-else data-test="custom-send" @click="send('running shoes')">send</button>
+        </template>`,
+      },
+    })
+
+    expect(wrapper.find(getDataTestSelector('ai-chat-prompt')).exists()).toBe(false)
+
+    await wrapper.find(getDataTestSelector('custom-send')).trigger('click')
+
+    expect(wrapper.find(USER_MESSAGE).text()).toBe('running shoes')
+    await waitFor(
+      () => wrapper.find(getDataTestSelector('custom-stop')).exists(),
+      'the stop button',
+    )
+
+    await wrapper.find(getDataTestSelector('custom-stop')).trigger('click')
+
+    await waitFor(
+      () => wrapper.find(getDataTestSelector('custom-send')).exists(),
+      'the send button to come back',
+    )
+  })
 })
