@@ -67,6 +67,8 @@ export interface AiChatMessagesUi {
   userMessage?: AiChatUiClass
   /** The element of a message from the assistant. */
   assistantMessage?: AiChatUiClass
+  /** The text of a message from the user (its line breaks are kept). */
+  userMessageText?: AiChatUiClass
 }
 
 /**

@@ -18,7 +18,8 @@
       ]"
       :data-test="message.role === 'user' ? 'ai-chat-user-message' : 'ai-chat-assistant-message'"
       :aria-live="message.role === 'assistant' ? 'polite' : undefined"
-      :aria-atomic="message.role === 'assistant' ? 'true' : undefined"
+      :aria-busy="isStreaming(message, index) ? 'true' : undefined"
+      dir="auto"
     >
       <slot
         :name="message.role === 'user' ? 'user-message' : 'assistant-message'"
@@ -33,7 +34,9 @@
           :content="messageContents[index]"
           :streaming="isStreaming(message, index)"
         />
-        <p v-else style="white-space: pre-wrap">{{ messageContents[index] }}</p>
+        <p v-else class="x-ai-chat-message-text" :class="ui?.userMessageText">
+          {{ messageContents[index] }}
+        </p>
       </slot>
     </div>
   </div>
@@ -55,8 +58,12 @@ import { getMessageText, isVisibleChatMessage } from './message-text'
  * The list auto-scrolls to the last message as it grows, unless the user has scrolled up to read
  * a previous one: it resumes following the stream once the user scrolls back near the bottom.
  *
- * Every message has `aria-live="polite"` on its assistant turns, so the streamed answer is
- * announced as it is updated.
+ * The assistant messages have `aria-live="polite"`, so their answer is announced. The one being
+ * streamed is also `aria-busy` until the run ends, so screen readers announce it once it is
+ * complete instead of on every chunk.
+ *
+ * Every message has `dir="auto"`, so its direction follows its own content: a right-to-left
+ * message is rendered right-to-left even in a left-to-right page, and vice versa.
  *
  * @public
  */
@@ -139,3 +146,10 @@ onMounted(scrollToBottomIfFollowing)
 
 defineExpose({ scrollElement })
 </script>
+
+<style lang="css">
+/* Zero specificity (`:where`), so any project class overrides it. */
+:where(.x-ai-chat-message-text) {
+  white-space: pre-wrap;
+}
+</style>

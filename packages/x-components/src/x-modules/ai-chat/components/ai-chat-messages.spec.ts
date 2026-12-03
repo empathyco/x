@@ -54,7 +54,42 @@ describe('aiChatMessages', () => {
     const wrapper = render()
 
     expect(wrapper.find(ASSISTANT_MESSAGE).attributes('aria-live')).toBe('polite')
+    expect(wrapper.find(ASSISTANT_MESSAGE).attributes('aria-atomic')).toBeUndefined()
     expect(wrapper.find(USER_MESSAGE).attributes('aria-live')).toBeUndefined()
+  })
+
+  it('marks the streaming assistant message as `aria-busy` until the stream ends', async () => {
+    const wrapper = render({ streaming: true })
+
+    expect(wrapper.find(ASSISTANT_MESSAGE).attributes('aria-busy')).toBe('true')
+    expect(wrapper.find(USER_MESSAGE).attributes('aria-busy')).toBeUndefined()
+
+    await wrapper.setProps({ streaming: false })
+
+    expect(wrapper.find(ASSISTANT_MESSAGE).attributes('aria-busy')).toBeUndefined()
+  })
+
+  it('sets `dir="auto"` on every message, so right-to-left content renders right-to-left', () => {
+    const wrapper = render({
+      messages: [
+        { id: 'user-1', role: 'user', content: 'أحذية الجري' },
+        { id: 'assistant-1', role: 'assistant', content: 'إليك بعض الأحذية.' },
+      ],
+    })
+
+    expect(wrapper.find(USER_MESSAGE).attributes('dir')).toBe('auto')
+    expect(wrapper.find(ASSISTANT_MESSAGE).attributes('dir')).toBe('auto')
+    expect(wrapper.find(USER_MESSAGE).text()).toBe('أحذية الجري')
+  })
+
+  it('renders the user message text with the `x-ai-chat-message-text` class, and no inline style', () => {
+    const wrapper = render({ ui: { userMessageText: 'text-a' } })
+    const text = wrapper.find(USER_MESSAGE).find('p')
+
+    expect(text.classes()).toEqual(['x-ai-chat-message-text', 'text-a'])
+    expect(text.attributes('style')).toBeUndefined()
+    // `white-space: pre-wrap` would show any whitespace around the content.
+    expect(text.element.textContent).toBe('running shoes')
   })
 
   it('adds the classes of `ui` to the default ones', () => {
