@@ -1,4 +1,5 @@
 export { default as AiChatA2uiSurface } from './ai-chat-a2ui-surface.vue'
+export { default as AiChatFollowups } from './ai-chat-followups.vue'
 export { default as AiChatMarkdown } from './ai-chat-markdown.vue'
 export { default as AiChatMessages } from './ai-chat-messages.vue'
 export { default as AiChatPrompt } from './ai-chat-prompt.vue'

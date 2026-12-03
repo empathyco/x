@@ -39,6 +39,8 @@
         </p>
       </slot>
     </div>
+    <!-- @slot Content after the last message, inside the scrollable list. -->
+    <slot name="footer" />
   </div>
 </template>
 
@@ -57,6 +59,9 @@ import { getMessageText, isVisibleChatMessage } from './message-text'
  *
  * The list auto-scrolls to the last message as it grows, unless the user has scrolled up to read
  * a previous one: it resumes following the stream once the user scrolls back near the bottom.
+ *
+ * The `footer` slot renders after the last message, inside the scrollable list. Call the
+ * exposed `scrollToBottomIfFollowing` when its content changes, to keep following the list.
  *
  * The assistant messages have `aria-live="polite"`, so their answer is announced. The one being
  * streamed is also `aria-busy` until the run ends, so screen readers announce it once it is
@@ -144,7 +149,7 @@ async function scrollToBottomIfFollowing(): Promise<void> {
 watch(() => [props.messages, props.streaming], scrollToBottomIfFollowing, { flush: 'post' })
 onMounted(scrollToBottomIfFollowing)
 
-defineExpose({ scrollElement })
+defineExpose({ scrollElement, scrollToBottomIfFollowing })
 </script>
 
 <style lang="css">

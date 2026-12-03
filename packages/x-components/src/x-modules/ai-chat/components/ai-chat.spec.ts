@@ -1,9 +1,10 @@
-import type { XComponentsAdapter } from '@empathyco/x-types'
+import type { AiChatFollowup, XComponentsAdapter } from '@empathyco/x-types'
 import type { XPluginOptions } from '../../../plugins'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { getDataTestSelector, getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
+import { XPlugin } from '../../../plugins'
 import { createSseResponse, getAgentStream, toSse } from '../agui/__tests__/fixtures'
 import { aiChatXModule } from '../x-module'
 import AiChat from './ai-chat.vue'
@@ -16,21 +17,41 @@ const SEND_BUTTON = getDataTestSelector('ai-chat-prompt-send-button')
 const STOP_BUTTON = getDataTestSelector('ai-chat-prompt-stop-button')
 const USER_MESSAGE = getDataTestSelector('ai-chat-user-message')
 const ASSISTANT_MESSAGE = getDataTestSelector('ai-chat-assistant-message')
+const MESSAGES = getDataTestSelector('ai-chat-messages')
+const FOLLOWUPS = getDataTestSelector('ai-chat-followups')
+const FOLLOWUP = getDataTestSelector('ai-chat-followup')
 
 /** Renders {@link AiChat} with a real store, wired to a mocked `aiChat` adapter. */
 function render(
   props: Partial<InstanceType<typeof AiChat>['$props']> = {},
   aiChat = defaultAiChat(),
+  aiChatFollowups = defaultAiChatFollowups(),
+  mountOptions: { slots?: Record<string, string>; attachTo?: HTMLElement } = {},
 ) {
   const options: Partial<XPluginOptions> = {
-    adapter: { ...getMockedAdapter(), aiChat: aiChat as XComponentsAdapter['aiChat'] },
+    adapter: {
+      ...getMockedAdapter(),
+      aiChat: aiChat as XComponentsAdapter['aiChat'],
+      aiChatFollowups: aiChatFollowups as XComponentsAdapter['aiChatFollowups'],
+    },
     initialXModules: [aiChatXModule],
   }
   const wrapper = mount(AiChat, {
     props,
     global: { plugins: [installNewXPlugin(options)] },
+    ...mountOptions,
   })
-  return { wrapper, aiChat }
+  return { wrapper, aiChat, aiChatFollowups }
+}
+
+const threeFollowups: AiChatFollowup[] = [1, 2, 3].map(index => ({
+  label: `label-${index}`,
+  prompt: `prompt-${index}`,
+}))
+
+/** A mocked `aiChatFollowups` adapter that answers with three follow-ups. */
+function defaultAiChatFollowups() {
+  return vi.fn(async (..._args: unknown[]) => ({ followups: threeFollowups }))
 }
 
 /** A mocked `aiChat` adapter that answers with the fixture stream of `getAgentStream`. */
@@ -70,6 +91,7 @@ async function waitFor(condition: () => boolean, what: string): Promise<void> {
 
 describe('aiChat', () => {
   afterEach(() => {
+    XPlugin.resetInstance()
     vi.unstubAllGlobals()
   })
 
@@ -238,5 +260,144 @@ describe('aiChat', () => {
       () => wrapper.find(getDataTestSelector('custom-send')).exists(),
       'the send button to come back',
     )
+  })
+
+  describe('follow-ups', () => {
+    it('shows the follow-ups inside the messages, after the last answer, when the run finishes', async () => {
+      const { wrapper, aiChatFollowups } = render()
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+
+      expect(aiChatFollowups).toHaveBeenCalledTimes(1)
+      expect(wrapper.findAll(FOLLOWUP).map(button => button.text())).toStrictEqual([
+        'label-1',
+        'label-2',
+        'label-3',
+      ])
+      const children = Array.from(wrapper.find(MESSAGES).element.children)
+      expect(children.at(-1)).toBe(wrapper.find(FOLLOWUPS).element)
+      expect(children.indexOf(wrapper.find(FOLLOWUPS).element)).toBeGreaterThan(
+        children.indexOf(wrapper.find(ASSISTANT_MESSAGE).element),
+      )
+    })
+
+    it('does not show the follow-ups while the run does not finish', async () => {
+      const { wrapper, aiChatFollowups } = render({}, hangingAiChat())
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.find(STOP_BUTTON).exists(), 'the run to start')
+      await new Promise(resolve => setTimeout(resolve, 20))
+
+      expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
+      expect(aiChatFollowups).not.toHaveBeenCalled()
+    })
+
+    it('sends the prompt of the selected follow-up, hides them while the run goes on and focuses the input', async () => {
+      const forwardedProps = { mode: 'agent' }
+      const aiChat = defaultAiChat()
+      const hanging = hangingAiChat()
+      aiChat.mockImplementation(async (request, options) => {
+        return aiChat.mock.calls.length === 1
+          ? defaultAiChat()(request, options)
+          : hanging(request, options)
+      })
+      const { wrapper } = render({ forwardedProps }, aiChat, defaultAiChatFollowups(), {
+        attachTo: document.body,
+      })
+      const sent = vi.fn()
+      const selected = vi.fn()
+      XPlugin.bus.on('UserSentAChatMessage', false).subscribe(sent)
+      XPlugin.bus.on('UserSelectedAnAiChatFollowup', false).subscribe(selected)
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+      sent.mockClear()
+
+      await wrapper.findAll(FOLLOWUP)[0].trigger('click')
+
+      expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
+      expect(document.activeElement).toBe(wrapper.find(INPUT).element)
+      await waitFor(() => sent.mock.calls.length > 0, 'the message to be sent')
+      expect(sent).toHaveBeenCalledWith({ content: 'prompt-1', parameters: { forwardedProps } })
+      expect(selected).toHaveBeenCalledWith(threeFollowups[0])
+      await waitFor(() => aiChat.mock.calls.length === 2, 'the second run')
+      expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
+
+      wrapper.unmount()
+    })
+
+    it('shows no follow-ups when the adapter fails', async () => {
+      vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+      const failing = vi.fn(async () => Promise.reject(new Error('error-1')))
+      const { wrapper } = render({}, defaultAiChat(), failing as never)
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => failing.mock.calls.length === 1, 'the follow-ups request')
+      await waitFor(() => !wrapper.find(STOP_BUTTON).exists(), 'the run to finish')
+      await new Promise(resolve => setTimeout(resolve, 20))
+
+      expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
+    })
+
+    it('adds the classes of the `followups` prop, and uses `followupsLabel`', async () => {
+      const { wrapper } = render({
+        followups: { ui: { root: 'followups-root-a', followup: 'followup-a' } },
+        followupsLabel: 'label-a',
+      })
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+
+      expect(wrapper.find(FOLLOWUPS).classes()).toContain('followups-root-a')
+      expect(wrapper.find(FOLLOWUP).classes()).toContain('followup-a')
+      expect(wrapper.find(FOLLOWUPS).attributes('aria-label')).toBe('label-a')
+    })
+
+    it('replaces the whole part through the `followups` slot', async () => {
+      const { wrapper } = render({}, defaultAiChat(), defaultAiChatFollowups(), {
+        slots: {
+          followups: `<template #followups="{ followups, select }">
+            <button data-test="custom-followup" @click="select(followups[1])">
+              {{ followups.length }}
+            </button>
+          </template>`,
+        },
+      })
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.find(getDataTestSelector('custom-followup')).exists(), 'the slot')
+
+      expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
+      expect(wrapper.find(getDataTestSelector('custom-followup')).text()).toBe('3')
+
+      await wrapper.find(getDataTestSelector('custom-followup')).trigger('click')
+      expect(wrapper.findAll(USER_MESSAGE).at(-1)?.text()).toBe('prompt-2')
+    })
+
+    it('forwards the `followup` slot to each follow-up', async () => {
+      const { wrapper } = render({}, defaultAiChat(), defaultAiChatFollowups(), {
+        slots: {
+          followup: '<span data-test="custom">{{ params.followup.prompt }}</span>',
+        },
+      })
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(getDataTestSelector('custom')).length === 3, 'the slot')
+
+      expect(wrapper.find(getDataTestSelector('custom')).text()).toBe('prompt-1')
+    })
+
+    it('renders the follow-ups after the `messages` slot when it is replaced', async () => {
+      const { wrapper } = render({}, defaultAiChat(), defaultAiChatFollowups(), {
+        slots: { messages: '<div data-test="custom-messages">messages</div>' },
+      })
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+
+      const custom = wrapper.find(getDataTestSelector('custom-messages')).element
+      const followups = wrapper.find(FOLLOWUPS).element
+      expect(custom.nextElementSibling).toBe(followups)
+    })
   })
 })

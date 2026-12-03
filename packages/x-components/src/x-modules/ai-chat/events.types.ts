@@ -1,4 +1,5 @@
 import type { Interrupt, Message } from '@ag-ui/client'
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { AgUiRunStatus } from './agui'
 import type { AiChatMessageInput } from './store/types'
 
@@ -38,4 +39,10 @@ export interface AiChatXEvents {
    * Payload: The new {@link AgUiChatState.threadId | thread id}.
    */
   AiChatThreadChanged: string
+  /**
+   * The user selected a follow-up question, through the `AiChatFollowups` component. It is sent
+   * as a chat message too (`UserSentAChatMessage`).
+   * Payload: The selected {@link @empathyco/x-types#AiChatFollowup | follow-up}.
+   */
+  UserSelectedAnAiChatFollowup: AiChatFollowup
 }

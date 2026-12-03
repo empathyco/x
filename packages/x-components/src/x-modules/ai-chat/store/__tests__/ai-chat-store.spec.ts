@@ -1,4 +1,4 @@
-import type { XComponentsAdapter } from '@empathyco/x-types'
+import type { AiChatFollowup, XComponentsAdapter } from '@empathyco/x-types'
 import type { XPluginOptions } from '../../../../plugins'
 import type { AiChatState } from '../types'
 import { endpointAdapterFactory, fetchRawHttpClient } from '@empathyco/x-adapter'
@@ -10,14 +10,45 @@ import { XPlugin } from '../../../../plugins'
 import { createSseResponse, getAgentStream, toSse } from '../../agui/__tests__/fixtures'
 import { aiChatXModule } from '../../x-module'
 
-function installAiChat(adapter?: { aiChat: ReturnType<typeof vi.fn> }) {
+const sixFollowups: AiChatFollowup[] = Array.from({ length: 6 }, (_, index) => ({
+  label: `label-${index + 1}`,
+  prompt: `prompt-${index + 1}`,
+}))
+
+type FollowupsAdapter = ReturnType<typeof vi.fn>
+
+/** A mocked `aiChatFollowups` adapter that answers with the six follow-ups. */
+function defaultAiChatFollowups(): FollowupsAdapter {
+  return vi.fn(async () => ({ followups: sixFollowups }))
+}
+
+/**
+ * Installs the plugin with the module. `aiChatFollowups` is the mocked follow-ups adapter, or
+ * `null` to have an adapter without that endpoint.
+ */
+function installAiChat(adapter?: {
+  aiChat?: ReturnType<typeof vi.fn>
+  aiChatFollowups?: FollowupsAdapter | null
+}) {
   const aiChat = adapter?.aiChat ?? defaultAiChat()
+  const aiChatFollowups =
+    adapter?.aiChatFollowups === undefined ? defaultAiChatFollowups() : adapter.aiChatFollowups
   const options: Partial<XPluginOptions> = {
-    adapter: { ...getMockedAdapter(), aiChat: aiChat as XComponentsAdapter['aiChat'] },
+    adapter: {
+      ...getMockedAdapter(),
+      aiChat: aiChat as XComponentsAdapter['aiChat'],
+      aiChatFollowups: (aiChatFollowups ?? undefined) as XComponentsAdapter['aiChatFollowups'],
+    },
     initialXModules: [aiChatXModule],
   }
   mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
-  return { aiChat }
+  return { aiChat, aiChatFollowups }
+}
+
+/** Sends a message and waits for the run to finish. */
+async function runToFinish(message: string, runs = 1) {
+  void XPlugin.store.dispatch('x/aiChat/sendChatMessage', message)
+  await waitFor(() => getModuleState().status === 'finished', `run ${runs} to finish`)
 }
 
 function defaultAiChat() {
@@ -59,6 +90,8 @@ describe('aiChat store', () => {
     expect(state.params).toStrictEqual({})
     expect(state.threadId).toBeTypeOf('string')
     expect(state.threadId.length).toBeGreaterThan(0)
+    expect(state.followups).toStrictEqual([])
+    expect(state.config.maxFollowups).toBe(4)
   })
 
   it('sends a message through the aiChat adapter and updates the state', async () => {
@@ -251,6 +284,28 @@ describe('aiChat store (Vuex fallback backend)', () => {
     expect(aiChat).toHaveBeenCalledTimes(1)
     expect(getModuleState().messages.some(m => m.role === 'assistant')).toBe(true)
   })
+
+  it('requests and saves the follow-ups when the run finishes, when the module is forced to Vuex', async () => {
+    const aiChatFollowups = defaultAiChatFollowups()
+    const options: Partial<XPluginOptions> = {
+      adapter: {
+        ...getMockedAdapter(),
+        aiChat: defaultAiChat() as XComponentsAdapter['aiChat'],
+        aiChatFollowups: aiChatFollowups as XComponentsAdapter['aiChatFollowups'],
+      },
+      initialXModules: [aiChatXModule],
+      __PRIVATE__xModules: {
+        aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
+      },
+    }
+    mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+
+    expect(aiChatFollowups).toHaveBeenCalledTimes(1)
+    expect(getModuleState().followups).toStrictEqual(sixFollowups.slice(0, 4))
+  })
 })
 
 describe('aiChat wiring', () => {
@@ -273,5 +328,177 @@ describe('aiChat wiring', () => {
     )
     await waitFor(() => getModuleState().searchTotalResults === 7, 'the total results to be set')
     expect(getModuleState().origin).toBe('search_box:none')
+  })
+})
+
+describe('aiChat follow-ups', () => {
+  afterEach(() => {
+    XPlugin.resetInstance()
+    vi.restoreAllMocks()
+  })
+
+  it('requests the follow-ups of the thread once the run finishes, and saves them', async () => {
+    const { aiChatFollowups } = installAiChat()
+
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+
+    expect(aiChatFollowups).toHaveBeenCalledTimes(1)
+    const request = aiChatFollowups!.mock.calls[0][0] as { conversationId: string }
+    expect(request.conversationId).toBe(getModuleState().threadId)
+    expect(getModuleState().followups).toStrictEqual(sixFollowups.slice(0, 4))
+  })
+
+  it('applies the `maxFollowups` of the config', async () => {
+    installAiChat()
+    XPlugin.store.commit('x/aiChat/mergeConfig', { maxFollowups: 2 })
+
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+
+    expect(getModuleState().followups).toStrictEqual(sixFollowups.slice(0, 2))
+  })
+
+  it('does not request the follow-ups when `maxFollowups` is 0', async () => {
+    const { aiChatFollowups } = installAiChat()
+    XPlugin.store.commit('x/aiChat/mergeConfig', { maxFollowups: 0 })
+
+    await runToFinish('query-1')
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(aiChatFollowups).not.toHaveBeenCalled()
+    expect(getModuleState().followups).toStrictEqual([])
+  })
+
+  it('does not use a follow-up of the run 1 that arrives once the run 2 has started', async () => {
+    const signals: AbortSignal[] = []
+    const pending: Array<(value: { followups: AiChatFollowup[] }) => void> = []
+    const aiChatFollowups = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+        signals.push(options.properties!.signal!)
+        return new Promise<{ followups: AiChatFollowup[] }>(resolve => pending.push(resolve))
+      },
+    )
+    installAiChat({ aiChatFollowups })
+
+    await runToFinish('query-1')
+    await waitFor(() => aiChatFollowups.mock.calls.length === 1, 'the first follow-ups request')
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query-2')
+    expect(getModuleState().followups).toStrictEqual([])
+    await waitFor(() => signals[0].aborted, 'the first request to be aborted')
+
+    pending[0]({ followups: [{ label: 'label-1', prompt: 'prompt-1' }] })
+    await waitFor(() => getModuleState().status === 'finished', 'the second run to finish')
+    await waitFor(() => aiChatFollowups.mock.calls.length === 2, 'the second follow-ups request')
+    expect(getModuleState().followups).toStrictEqual([])
+
+    pending[1]({ followups: [{ label: 'label-2', prompt: 'prompt-2' }] })
+    await waitFor(() => getModuleState().followups.length > 0, 'the second follow-ups')
+    expect(getModuleState().followups).toStrictEqual([{ label: 'label-2', prompt: 'prompt-2' }])
+  })
+
+  it('empties the follow-ups and aborts the request in flight when the chat is reset', async () => {
+    let signal: AbortSignal | undefined
+    const aiChatFollowups = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+        signal = options.properties?.signal
+        return new Promise<{ followups: AiChatFollowup[] }>(() => undefined)
+      },
+    )
+    installAiChat({ aiChatFollowups })
+    await runToFinish('query-1')
+    await waitFor(() => signal !== undefined, 'the follow-ups request')
+    XPlugin.store.commit('x/aiChat/setFollowups', [{ label: 'label-1', prompt: 'prompt-1' }])
+
+    void XPlugin.store.dispatch('x/aiChat/resetChat')
+
+    expect(getModuleState().followups).toStrictEqual([])
+    await waitFor(() => signal!.aborted, 'the request to be aborted')
+  })
+
+  it('empties the follow-ups synchronously when a snapshot of a run in progress is applied', async () => {
+    installAiChat()
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+    const state = getModuleState()
+
+    XPlugin.store.commit('x/aiChat/applyChatState', {
+      threadId: state.threadId,
+      status: 'running',
+      messages: [],
+      interrupts: [],
+    })
+
+    expect(getModuleState().followups).toStrictEqual([])
+  })
+
+  it.each([
+    ['rejects', () => vi.fn(async () => Promise.reject(new Error('error-1')))],
+    ['has none', () => vi.fn(async () => ({ followups: [] }))],
+  ])('leaves no follow-ups when the adapter %s', async (_name, createAdapter) => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    const aiChatFollowups = createAdapter()
+    installAiChat({ aiChatFollowups })
+
+    await runToFinish('query-1')
+    await waitFor(() => aiChatFollowups.mock.calls.length === 1, 'the follow-ups request')
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(getModuleState().followups).toStrictEqual([])
+    expect(getModuleState().status).toBe('finished')
+  })
+
+  it('works without the follow-ups endpoint', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined)
+    installAiChat({ aiChatFollowups: null })
+
+    await runToFinish('query-1')
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(getModuleState().followups).toStrictEqual([])
+    expect(getModuleState().status).toBe('finished')
+  })
+
+  it('requests the follow-ups of two consecutive runs', async () => {
+    const { aiChatFollowups } = installAiChat()
+
+    await runToFinish('query-1')
+    await waitFor(() => aiChatFollowups!.mock.calls.length === 1, 'the first request')
+    await waitFor(() => getModuleState().followups.length > 0, 'the first follow-ups')
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query-2')
+    await waitFor(() => aiChatFollowups!.mock.calls.length === 2, 'the second request')
+
+    expect(aiChatFollowups).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not request the follow-ups again when the extra params change after the run', async () => {
+    const { aiChatFollowups } = installAiChat()
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+
+    void XPlugin.bus.emit('ExtraParamsChanged', { instance: 'instance-2' })
+    await waitFor(() => getModuleState().params.instance === 'instance-2', 'the params to change')
+    await new Promise(resolve => setTimeout(resolve, 20))
+
+    expect(aiChatFollowups).toHaveBeenCalledTimes(1)
+    expect(getModuleState().followups).toStrictEqual(sixFollowups.slice(0, 4))
+  })
+
+  it('aborts the follow-ups request in flight when the plugin is reset', async () => {
+    let signal: AbortSignal | undefined
+    const aiChatFollowups = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+        signal = options.properties?.signal
+        return new Promise<{ followups: AiChatFollowup[] }>(() => undefined)
+      },
+    )
+    installAiChat({ aiChatFollowups })
+    await runToFinish('query-1')
+    await waitFor(() => signal !== undefined, 'the follow-ups request')
+
+    XPlugin.resetInstance()
+
+    expect(signal?.aborted).toBe(true)
   })
 })

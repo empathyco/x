@@ -1,4 +1,10 @@
-import { createWiring, namespacedWireCommit, namespacedWireDispatch } from '../../wiring'
+import {
+  createWiring,
+  filter,
+  namespacedWireCommit,
+  namespacedWireDispatch,
+  namespacedWireDispatchWithoutPayload,
+} from '../../wiring'
 
 /** AI chat XModule name. */
 const moduleName = 'aiChat'
@@ -25,6 +31,24 @@ const sendChatMessageWire = wireDispatch('sendChatMessage')
 /** Stops the run in progress when the user clicks the stop button of the `AiChatPrompt`. */
 const stopChatWire = wireDispatch('stopChat')
 
+/** WireDispatchWithoutPayload for AiChatXModule. */
+const wireDispatchWithoutPayload = namespacedWireDispatchWithoutPayload(moduleName)
+
+/** Cancels the follow-ups request in flight and empties the follow-ups, unless the run finished. */
+const cancelFollowupsWire = filter(
+  wireDispatchWithoutPayload('cancelFollowups'),
+  ({ eventPayload }) => eventPayload !== 'finished',
+)
+
+/** Requests the follow-ups when the run finishes. */
+const fetchAndSaveFollowupsWire = filter(
+  wireDispatchWithoutPayload('fetchAndSaveFollowups'),
+  ({ eventPayload }) => eventPayload === 'finished',
+)
+
+/** Cancels the follow-ups request in flight and empties the follow-ups, in a new conversation. */
+const cancelFollowupsOnThreadChangeWire = wireDispatchWithoutPayload('cancelFollowups')
+
 /**
  * Wiring configuration for the {@link AiChatXModule | AI chat module}.
  *
@@ -37,6 +61,13 @@ export const aiChatWiring = createWiring({
   SearchResponseChanged: {
     setSearchTotalResultsWire,
     saveAiChatOriginWire,
+  },
+  AiChatRunStatusChanged: {
+    cancelFollowupsWire,
+    fetchAndSaveFollowupsWire,
+  },
+  AiChatThreadChanged: {
+    cancelFollowupsOnThreadChangeWire,
   },
   UserSentAChatMessage: {
     sendChatMessageWire,

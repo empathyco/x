@@ -53,6 +53,21 @@ export interface AiChatPromptUi {
 }
 
 /**
+ * The elements of the `AiChatFollowups` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatFollowupsUi {
+  /** The root element, the list of follow-ups. */
+  root?: AiChatUiClass
+  /** The element of each item of the list. */
+  item?: AiChatUiClass
+  /** The button of each follow-up. */
+  followup?: AiChatUiClass
+}
+
+/**
  * The elements of the `AiChatMessages` component that can be styled with its `ui` prop.
  * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
  *
@@ -72,7 +87,7 @@ export interface AiChatMessagesUi {
 }
 
 /**
- * The classes of a part of the `AiChat` component (its `messages` or `prompt`), set through the
+ * The classes of a part of the `AiChat` component (its `messages`, `followups` or `prompt`), set through the
  * prop of that part, for example `:prompt="{ ui: { input: '…' } }"`.
  *
  * @public
@@ -84,7 +99,8 @@ export interface AiChatPartProps<Ui> {
 
 /**
  * The elements of the `AiChat` component that can be styled with its `ui` prop. The `ui` of its
- * `messages` and `prompt` parts is set through the `messages` and `prompt` props instead.
+ * `messages`, `followups` and `prompt` parts is set through the `messages`, `followups` and `prompt`
+ * props instead.
  * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
  *
  * @public

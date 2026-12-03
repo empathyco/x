@@ -1,3 +1,4 @@
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { XStoreGetters, XStoreThis } from '../../../store/pinia/define-x-store'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
@@ -7,6 +8,7 @@ import type { AiChatMessageInput, AiChatMutations, AiChatState } from './types'
 import { defineXStore } from '../../../store/pinia/define-x-store'
 import { createOrigin } from '../../../utils/origin'
 import { disposeAiChatController, getAiChatController } from './chat.controller'
+import { abortAiChatFollowups, requestAiChatFollowups } from './followups.controller'
 import { applyChatState, createAiChatState, parseChatMessageInput } from './utils'
 
 /**
@@ -71,6 +73,9 @@ export const aiChatXStore = defineXStore('aiChat', {
         applyChatState(state, snapshot)
       })
     },
+    setFollowups(followups: AiChatFollowup[]) {
+      this.followups = followups
+    },
     saveOrigin(queryOriginInit: QueryOriginInit) {
       this.origin = createOrigin(queryOriginInit) as QueryOrigin | null
     },
@@ -84,6 +89,18 @@ export const aiChatXStore = defineXStore('aiChat', {
     resetChat() {
       chatOf(this).reset()
     },
+    async fetchAndSaveFollowups(): Promise<void> {
+      return requestAiChatFollowups(this, {
+        getState: () => this.$state,
+        setFollowups: followups => {
+          this.setFollowups(followups)
+        },
+      })
+    },
+    cancelFollowups() {
+      abortAiChatFollowups(this)
+      this.followups = []
+    },
   },
   bridge: {
     mutations: [
@@ -91,13 +108,22 @@ export const aiChatXStore = defineXStore('aiChat', {
       'setOrigin',
       'setSearchTotalResults',
       'setConfig',
+      'setFollowups',
       'mergeConfig',
       // An action in Pinia, but a mutation of the Vuex contract (`AiChatMutations`): keep it here.
       'applyChatState',
     ],
-    actions: ['sendChatMessage', 'stopChat', 'resetChat', 'saveOrigin'],
+    actions: [
+      'sendChatMessage',
+      'stopChat',
+      'resetChat',
+      'saveOrigin',
+      'fetchAndSaveFollowups',
+      'cancelFollowups',
+    ],
   },
   dispose: store => {
     disposeAiChatController(store)
+    abortAiChatFollowups(store)
   },
 })

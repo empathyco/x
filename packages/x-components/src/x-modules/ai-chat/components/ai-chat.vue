@@ -12,6 +12,7 @@
     </slot>
     <slot name="messages" v-bind="{ messages: chatMessages, streaming }">
       <AiChatMessages
+        ref="messagesRef"
         class="x-ai-chat-messages"
         :messages="chatMessages"
         :streaming="streaming"
@@ -25,8 +26,41 @@
         <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
           <slot name="assistant-message" v-bind="slotProps" />
         </template>
+        <template #footer>
+          <slot
+            v-if="visibleFollowups.length"
+            name="followups"
+            v-bind="{ followups: visibleFollowups, select: selectFollowup }"
+          >
+            <AiChatFollowups
+              :followups="visibleFollowups"
+              :label="followupsLabel"
+              :ui="followups?.ui"
+              @select="selectFollowup"
+            >
+              <template v-if="$slots.followup" #followup="slotProps">
+                <slot name="followup" v-bind="slotProps" />
+              </template>
+            </AiChatFollowups>
+          </slot>
+        </template>
       </AiChatMessages>
     </slot>
+    <!-- The `messages` part was replaced, so the follow-ups are rendered right after it. -->
+    <template v-if="$slots.messages && visibleFollowups.length">
+      <slot name="followups" v-bind="{ followups: visibleFollowups, select: selectFollowup }">
+        <AiChatFollowups
+          :followups="visibleFollowups"
+          :label="followupsLabel"
+          :ui="followups?.ui"
+          @select="selectFollowup"
+        >
+          <template v-if="$slots.followup" #followup="slotProps">
+            <slot name="followup" v-bind="slotProps" />
+          </template>
+        </AiChatFollowups>
+      </slot>
+    </template>
     <slot name="prompt" v-bind="{ sending, send: sendMessage, stop: stopChat }">
       <AiChatPrompt
         ref="promptRef"
@@ -65,13 +99,21 @@
 </template>
 
 <script lang="ts">
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { PropType } from 'vue'
 import type { AiChatMessageInput } from '../store/types'
-import type { AiChatMessagesUi, AiChatPartProps, AiChatPromptUi, AiChatUi } from './ui.types'
-import { computed, defineComponent, ref } from 'vue'
+import type {
+  AiChatFollowupsUi,
+  AiChatMessagesUi,
+  AiChatPartProps,
+  AiChatPromptUi,
+  AiChatUi,
+} from './ui.types'
+import { computed, defineComponent, ref, watch } from 'vue'
 import { use$x } from '../../../composables/use-$x'
 import { useState } from '../../../composables/use-state'
 import { aiChatXModule } from '../x-module'
+import AiChatFollowups from './ai-chat-followups.vue'
 import AiChatMessages from './ai-chat-messages.vue'
 import AiChatPrompt from './ai-chat-prompt.vue'
 import { isVisibleChatMessage } from './message-text'
@@ -89,6 +131,13 @@ import { isVisibleChatMessage } from './message-text'
  * of the conversation and whether the answer is `streaming`; the `prompt` slot receives whether a
  * run is in progress (`sending`), and the `send(content)` and `stop()` functions to call.
  *
+ * When the last run finishes, the follow-up questions of the conversation are rendered
+ * ({@link AiChatFollowups}) after the last message, inside the list. Selecting one emits
+ * `UserSelectedAnAiChatFollowup` and sends its prompt as a message. The `followups` slot replaces
+ * the whole part (it receives the `followups` and the `select(followup)` function), and the
+ * `followup` slot the content of each one. If the `messages` slot is replaced, they are rendered
+ * right after it.
+ *
  * The classes of the component's own elements are set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
  * the `messages` and `prompt` props, for example `:prompt="{ ui: { input: '…' } }"`.
  *
@@ -97,7 +146,7 @@ import { isVisibleChatMessage } from './message-text'
 export default defineComponent({
   name: 'AiChat',
   xModule: aiChatXModule.name,
-  components: { AiChatMessages, AiChatPrompt },
+  components: { AiChatFollowups, AiChatMessages, AiChatPrompt },
   props: {
     /** Text shown before the first message of the conversation. */
     welcomeText: String,
@@ -115,6 +164,10 @@ export default defineComponent({
     ui: Object as PropType<AiChatUi>,
     /** The classes of the `AiChatMessages` part, for example `:messages="{ ui: { message: '…' } }"`. */
     messages: Object as PropType<AiChatPartProps<AiChatMessagesUi>>,
+    /** The accessible name of the list of follow-up questions. */
+    followupsLabel: String,
+    /** The classes of the `AiChatFollowups` part, for example `:followups="{ ui: { followup: '…' } }"`. */
+    followups: Object as PropType<AiChatPartProps<AiChatFollowupsUi>>,
     /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
     prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
     /**
@@ -126,13 +179,23 @@ export default defineComponent({
   },
   setup(props) {
     const $x = use$x()
-    const { messages: chatMessages, status } = useState('aiChat')
+    const { messages: chatMessages, status, followups: chatFollowups } = useState('aiChat')
 
     const promptRef = ref<InstanceType<typeof AiChatPrompt>>()
+    const messagesRef = ref<InstanceType<typeof AiChatMessages>>()
 
     const hasMessages = computed(() => chatMessages.value.some(isVisibleChatMessage))
     const sending = computed(() => status.value === 'running')
     const streaming = sending
+    // The store already empties the follow-ups when a run is not finished. This is a second guard.
+    const visibleFollowups = computed(() =>
+      status.value === 'finished' ? chatFollowups.value : [],
+    )
+
+    // The follow-ups are rendered at the end of the list, so keep following it when they appear.
+    watch(visibleFollowups, () => messagesRef.value?.scrollToBottomIfFollowing(), {
+      flush: 'post',
+    })
 
     /**
      * Emits `UserSentAChatMessage` with the content the user typed in the prompt, and the
@@ -149,6 +212,20 @@ export default defineComponent({
     }
 
     /**
+     * Sends the prompt of the follow-up the user selected as a chat message, emitting
+     * `UserSelectedAnAiChatFollowup` first, and moves the focus to the prompt input, as the
+     * follow-ups disappear while the answer is received.
+     *
+     * @param followup - The selected follow-up.
+     * @internal
+     */
+    function selectFollowup(followup: AiChatFollowup): void {
+      $x.emit('UserSelectedAnAiChatFollowup', followup, { target: promptRef.value?.inputElement })
+      sendMessage(followup.prompt)
+      promptRef.value?.inputElement?.focus()
+    }
+
+    /**
      * Emits `UserClickedStopAiChat`, to stop the run in progress.
      *
      * @internal
@@ -159,11 +236,14 @@ export default defineComponent({
 
     return {
       promptRef,
+      messagesRef,
       chatMessages,
+      visibleFollowups,
       hasMessages,
       sending,
       streaming,
       sendMessage,
+      selectFollowup,
       stopChat,
     }
   },
