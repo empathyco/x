@@ -3,11 +3,16 @@ import type { XStoreGetters, XStoreThis } from '../../../store/pinia/define-x-st
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
 import type { AgUiChatState } from '../agui'
 import type { AiChatConfig } from '../config.types'
-import type { AiChatMessageInput, AiChatMutations, AiChatState } from './types'
+import type { AiChatMessageInput, AiChatMutations, AiChatRunFootprint, AiChatState } from './types'
 import { defineXStore } from '../../../store/pinia/define-x-store'
 import { createOrigin } from '../../../utils/origin'
 import { disposeAiChatController, getAiChatController } from './chat.controller'
-import { applyChatState, createAiChatState, parseChatMessageInput } from './utils'
+import {
+  applyChatState,
+  createAiChatState,
+  mergeRunFootprint,
+  parseChatMessageInput,
+} from './utils'
 
 /**
  * The Pinia store of the module, as the actions receive it. The `applyChatState` action is typed
@@ -71,6 +76,11 @@ export const aiChatXStore = defineXStore('aiChat', {
         applyChatState(state, snapshot)
       })
     },
+    setRunFootprint(footprint: Partial<AiChatRunFootprint>) {
+      this.$patch(state => {
+        mergeRunFootprint(state, footprint)
+      })
+    },
     saveOrigin(queryOriginInit: QueryOriginInit) {
       this.origin = createOrigin(queryOriginInit) as QueryOrigin | null
     },
@@ -94,6 +104,7 @@ export const aiChatXStore = defineXStore('aiChat', {
       'mergeConfig',
       // An action in Pinia, but a mutation of the Vuex contract (`AiChatMutations`): keep it here.
       'applyChatState',
+      'setRunFootprint',
     ],
     actions: ['sendChatMessage', 'stopChat', 'resetChat', 'saveOrigin'],
   },

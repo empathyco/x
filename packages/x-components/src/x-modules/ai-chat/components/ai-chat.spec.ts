@@ -16,6 +16,8 @@ const SEND_BUTTON = getDataTestSelector('ai-chat-prompt-send-button')
 const STOP_BUTTON = getDataTestSelector('ai-chat-prompt-stop-button')
 const USER_MESSAGE = getDataTestSelector('ai-chat-user-message')
 const ASSISTANT_MESSAGE = getDataTestSelector('ai-chat-assistant-message')
+const STEPS = getDataTestSelector('ai-chat-steps')
+const FOOTPRINT = getDataTestSelector('ai-chat-footprint')
 
 /** Renders {@link AiChat} with a real store, wired to a mocked `aiChat` adapter. */
 function render(
@@ -112,6 +114,54 @@ describe('aiChat', () => {
 
     await waitFor(() => !wrapper.find(STOP_BUTTON).exists(), 'the run to finish')
     expect(wrapper.find(SEND_BUTTON).exists()).toBe(true)
+  })
+
+  it('shows the steps of the run before the answer, and its footprint once it ends', async () => {
+    const { wrapper } = render({
+      steps: { toolLabels: { search_products: 'Searching products' } },
+      footprint: { durationText: () => 'some seconds', ui: { root: 'footprint-a' } },
+    })
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(() => wrapper.find(FOOTPRINT).exists(), 'the footprint')
+
+    const steps = wrapper.find(STEPS)
+    expect(steps.text()).toContain('Searching products')
+    expect(steps.text()).toContain('“running shoes”')
+    expect((steps.element as HTMLDetailsElement).open).toBe(false)
+    expect(steps.element.compareDocumentPosition(wrapper.find(ASSISTANT_MESSAGE).element)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+    expect(wrapper.find(FOOTPRINT).text()).toBe('some seconds')
+    expect(wrapper.find(FOOTPRINT).classes()).toContain('footprint-a')
+  })
+
+  it('replaces the steps and the footprint through their slots', async () => {
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat: defaultAiChat() as XComponentsAdapter['aiChat'] },
+      initialXModules: [aiChatXModule],
+    }
+    const wrapper = mount(AiChat, {
+      global: { plugins: [installNewXPlugin(options)] },
+      slots: {
+        steps:
+          '<span data-test="custom-steps">{{ params.steps.map(step => step.name).join() }}</span>',
+        footprint: `<span data-test="custom-footprint">
+                      {{ typeof params.footprint.durationMs }}
+                    </span>`,
+      },
+    })
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(
+      () => wrapper.find(getDataTestSelector('custom-footprint')).exists(),
+      'the footprint',
+    )
+
+    expect(wrapper.find(getDataTestSelector('custom-steps')).text()).toBe('search_products')
+    expect(wrapper.find(getDataTestSelector('custom-footprint')).text()).toBe('number')
+    expect(wrapper.find(STEPS).exists()).toBe(false)
+    expect(wrapper.find(FOOTPRINT).exists()).toBe(false)
   })
 
   it('sends the `forwardedProps` prop to the agent with every message', async () => {

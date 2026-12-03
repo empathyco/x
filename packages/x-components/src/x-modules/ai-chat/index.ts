@@ -2,9 +2,11 @@ export * from './a2ui'
 export type {
   AgUiChatState,
   AgUiCustomEventHandler,
+  AgUiRun,
   AgUiRunError,
   AgUiRunParameters,
   AgUiRunStatus,
+  AgUiStep,
 } from './agui'
 export * from './components'
 export * from './config.types'

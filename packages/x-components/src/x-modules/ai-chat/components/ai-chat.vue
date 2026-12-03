@@ -10,11 +10,14 @@
         {{ welcomeText }}
       </p>
     </slot>
-    <slot name="messages" v-bind="{ messages: chatMessages, streaming }">
+    <slot name="messages" v-bind="{ messages: chatMessages, streaming, footprints }">
       <AiChatMessages
         class="x-ai-chat-messages"
         :messages="chatMessages"
         :streaming="streaming"
+        :footprints="footprints"
+        :steps="steps"
+        :footprint="footprint"
         :follow-threshold="followThreshold"
         :ui="messages?.ui"
         data-test="ai-chat-messages"
@@ -24,6 +27,12 @@
         </template>
         <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
           <slot name="assistant-message" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots.steps" #steps="slotProps">
+          <slot name="steps" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots.footprint" #footprint="slotProps">
+          <slot name="footprint" v-bind="slotProps" />
         </template>
       </AiChatMessages>
     </slot>
@@ -67,7 +76,14 @@
 <script lang="ts">
 import type { PropType } from 'vue'
 import type { AiChatMessageInput } from '../store/types'
-import type { AiChatMessagesUi, AiChatPartProps, AiChatPromptUi, AiChatUi } from './ui.types'
+import type {
+  AiChatFootprintPartProps,
+  AiChatMessagesUi,
+  AiChatPartProps,
+  AiChatPromptUi,
+  AiChatStepsPartProps,
+  AiChatUi,
+} from './ui.types'
 import { computed, defineComponent, ref } from 'vue'
 import { use$x } from '../../../composables/use-$x'
 import { useState } from '../../../composables/use-state'
@@ -84,9 +100,14 @@ import { isVisibleChatMessage } from './message-text'
  * it, through the `UserSentAChatMessage` and `UserClickedStopAiChat` X Events. The answer of the
  * agent configured through the `aiChat` adapter is streamed into the conversation as it arrives.
  *
- * Every part (the welcome, the messages, the prompt, the disclaimer, and every message and button
- * of the prompt) can be replaced through its slot. The `messages` slot receives the `messages`
- * of the conversation and whether the answer is `streaming`; the `prompt` slot receives whether a
+ * Below each question, the steps the agent took to answer it are shown before the answer, and
+ * the footprint of the run (route, duration and tokens) after it, once the run ends. Their texts
+ * and classes are set through the `steps` and `footprint` props.
+ *
+ * Every part (the welcome, the messages, the prompt, the disclaimer, and every message, steps,
+ * footprint and button of the prompt) can be replaced through its slot. The `messages` slot
+ * receives the `messages` of the conversation, whether the answer is `streaming` and the
+ * `footprints` of the runs; the `prompt` slot receives whether a
  * run is in progress (`sending`), and the `send(content)` and `stop()` functions to call.
  *
  * The classes of the component's own elements are set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
@@ -118,6 +139,16 @@ export default defineComponent({
     /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
     prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
     /**
+     * The props of the `AiChatSteps` of each run, for example
+     * `:steps="{ toolLabels: { catalog_search: 'Searching the catalog' } }"`.
+     */
+    steps: Object as PropType<AiChatStepsPartProps>,
+    /**
+     * The props of the `AiChatFootprint` of each run, for example
+     * `:footprint="{ routeLabels: { agent: 'Agent' } }"`.
+     */
+    footprint: Object as PropType<AiChatFootprintPartProps>,
+    /**
      * Extra properties forwarded to the agent (AG-UI `forwardedProps`) with every message, for
      * example the UI mode or the tagging session. Read when the message is sent, so a host can
      * keep it up to date (a computed prop, for example).
@@ -126,7 +157,7 @@ export default defineComponent({
   },
   setup(props) {
     const $x = use$x()
-    const { messages: chatMessages, status } = useState('aiChat')
+    const { messages: chatMessages, status, footprints } = useState('aiChat')
 
     const promptRef = ref<InstanceType<typeof AiChatPrompt>>()
 
@@ -160,6 +191,7 @@ export default defineComponent({
     return {
       promptRef,
       chatMessages,
+      footprints,
       hasMessages,
       sending,
       streaming,
