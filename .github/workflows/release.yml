@@ -66,21 +66,28 @@ jobs:
       - name: Publish packages to NPM
         run: pnpm run release:publish
 
-      # Only x-components has releases, with its CHANGELOG section as notes
-      - name: Create the GitHub release of x-components
+      # Each package tagged in this release gets a GitHub release with its CHANGELOG section
+      - name: Create the GitHub releases
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          tag=$(jq -r '"\(.name)@\(.version)"' packages/x-components/package.json)
-          version="${tag##*@}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "Release already exists: $tag"
-            exit 0
-          fi
-          awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
-            packages/x-components/CHANGELOG.md > release-notes.md
-          if [ -s release-notes.md ]; then
-            gh release create "$tag" --verify-tag --title "v$version" --notes-file release-notes.md
-          else
-            gh release create "$tag" --verify-tag --title "v$version" --generate-notes
-          fi
+          for file in packages/*/package.json; do
+            tag=$(jq -r '"\(.name)@\(.version)"' "$file")
+            version="${tag##*@}"
+            git tag --points-at HEAD | grep -qx "$tag" || continue
+            if gh release view "$tag" >/dev/null 2>&1; then
+              echo "Release already exists: $tag"
+              continue
+            fi
+            awk -v v="$version" 'index($0, "## [" v "]") == 1 { found = 1; next } /^## / { if (found) exit } found' \
+              "$(dirname "$file")/CHANGELOG.md" > release-notes.md
+            if ! grep -qv -e '^[[:space:]]*$' -e 'Version bump only' release-notes.md; then
+              echo "Nothing to release: $tag"
+              continue
+            fi
+            case "$tag" in
+              @empathyco/x-components@*) latest="--latest" ;;
+              *) latest="--latest=false" ;;
+            esac
+            gh release create "$tag" --verify-tag --title "$tag" "$latest" --notes-file release-notes.md
+          done
