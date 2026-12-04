@@ -1,4 +1,5 @@
 import type { Interrupt, Message, RunFinishedOutcome } from '@ag-ui/client'
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { ConfigMutations, XActionContext, XStoreModule } from '../../../store'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
@@ -68,6 +69,12 @@ export interface AiChatState {
   /** Messages of the conversation, in AG-UI format. */
   messages: readonly Message[]
   /**
+   * The follow-up questions the user can pick to continue the conversation. They are only kept
+   * while the last run is `finished`: they are emptied when a run starts, stops, fails, or the
+   * conversation changes.
+   */
+  followups: AiChatFollowup[]
+  /**
    * The footprints of the runs of the conversation, by run id (the id of the user message that
    * started the run, see {@link AgUiRun}). The duration of a finished run is measured by the
    * store when the agent does not send it, and the rest of the fields are set with the
@@ -112,6 +119,11 @@ export interface AiChatMutations extends ConfigMutations<AiChatState> {
    */
   applyChatState: (snapshot: AgUiChatState) => void
   /**
+   * Sets the follow-up questions.
+   * @param followups - The new follow-ups.
+   */
+  setFollowups: (followups: AiChatFollowup[]) => void
+  /**
    * Merges the given fields into the footprint of the last run of the conversation (the one in
    * progress, or the last one that ended). For example, a `CUSTOM` event handler can set the route
    * and the tokens the agent sends. It does nothing when the conversation has no user message yet.
@@ -145,6 +157,16 @@ export interface AiChatActions {
    * @param queryOriginInit - The metadata to create the {@link QueryOrigin} with.
    */
   saveOrigin: (queryOriginInit: QueryOriginInit) => void
+  /**
+   * Requests the follow-up questions of the conversation and saves them, when the last run has
+   * finished. It does nothing in any other case, and a request still in flight is discarded.
+   * @returns A promise that resolves when the request ends.
+   */
+  fetchAndSaveFollowups: () => Promise<void>
+  /**
+   * Cancels the follow-ups request in flight, if any, and empties the follow-ups.
+   */
+  cancelFollowups: () => void
 }
 
 /**

@@ -1,3 +1,4 @@
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
 import type {
@@ -11,6 +12,7 @@ import { XPlugin } from '../../../plugins'
 import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
 import { createOrigin } from '../../../utils/origin'
 import { getAiChatController } from './chat.controller'
+import { abortAiChatFollowups, requestAiChatFollowups } from './followups.controller'
 import {
   applyChatState,
   createAiChatState,
@@ -42,8 +44,8 @@ function chatOf(context: AiChatActionContext) {
  * registered. See issue #2210.
  *
  * @remarks Unlike the Pinia store, it has no `dispose` hook, so `XPlugin.resetInstance()` does not
- * abort a run in progress. It is only used when the host overrides the module through
- * `__PRIVATE__xModules`, and it will be removed with the migration.
+ * abort a run in progress nor a follow-ups request in flight. It is only used when the host
+ * overrides the module through `__PRIVATE__xModules`, and it will be removed with the migration.
  *
  * @internal
  */
@@ -63,6 +65,9 @@ export const aiChatXStoreModule: AiChatXStoreModule = {
       state.searchTotalResults = totalResults
     },
     applyChatState,
+    setFollowups(state: AiChatState, followups: AiChatFollowup[]) {
+      state.followups = followups
+    },
     setRunFootprint(state: AiChatState, footprint: Partial<AiChatRunFootprint>) {
       mergeRunFootprint(state, footprint)
     },
@@ -77,6 +82,16 @@ export const aiChatXStoreModule: AiChatXStoreModule = {
     },
     resetChat(context) {
       chatOf(context).reset()
+    },
+    async fetchAndSaveFollowups(context) {
+      return requestAiChatFollowups(XPlugin.store, {
+        getState: () => context.state,
+        setFollowups: followups => context.commit('setFollowups', followups),
+      })
+    },
+    cancelFollowups(context) {
+      abortAiChatFollowups(XPlugin.store)
+      context.commit('setFollowups', [])
     },
     saveOrigin(context, queryOriginInit: QueryOriginInit) {
       context.commit('setOrigin', createOrigin(queryOriginInit) as QueryOrigin | null)

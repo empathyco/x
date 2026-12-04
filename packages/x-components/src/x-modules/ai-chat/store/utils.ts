@@ -1,7 +1,15 @@
 import type { Message } from '@ag-ui/client'
+import type { AiChatFollowup } from '@empathyco/x-types'
 import type { AgUiChatState, AgUiRunParameters } from '../agui'
 import type { AiChatMessageInput, AiChatRunFootprint, AiChatState } from './types'
 import { randomUUID } from '@ag-ui/client'
+
+/**
+ * The default maximum number of follow-ups to keep.
+ *
+ * @internal
+ */
+export const DEFAULT_MAX_FOLLOWUPS = 4
 
 /**
  * Creates the initial state of the AI chat module.
@@ -11,7 +19,7 @@ import { randomUUID } from '@ag-ui/client'
  */
 export function createAiChatState(): AiChatState {
   return {
-    config: {},
+    config: { maxFollowups: DEFAULT_MAX_FOLLOWUPS },
     params: {},
     origin: null,
     searchTotalResults: 0,
@@ -22,6 +30,7 @@ export function createAiChatState(): AiChatState {
     outcome: undefined,
     interrupts: [],
     messages: [],
+    followups: [],
     footprints: {},
     runStartedAt: undefined,
   }
@@ -52,6 +61,12 @@ export function applyChatState(state: AiChatState, snapshot: AgUiChatState): voi
         mergeRunFootprint(state, { durationMs: Date.now() - startedAt }, snapshot.messages)
       }
     }
+  }
+  // The follow-ups only belong to the end of a run of the same conversation. Emptying them here,
+  // synchronously, means no consumer of the state sees them while a run is in progress, stopped or
+  // failed, or in a new conversation, without waiting for the bus to deliver the events.
+  if (snapshot.status !== 'finished' || snapshot.threadId !== state.threadId) {
+    state.followups = []
   }
   state.threadId = snapshot.threadId
   state.runId = snapshot.runId
@@ -112,4 +127,55 @@ export function parseChatMessageInput(input: AiChatMessageInput): {
   parameters?: AgUiRunParameters
 } {
   return typeof input === 'string' ? { content: input } : input
+}
+
+/**
+ * Gets the maximum number of follow-ups of the config.
+ *
+ * @param state - The state of the module.
+ * @returns The maximum number of follow-ups.
+ * @internal
+ */
+export function getMaxFollowups(state: AiChatState): number {
+  return state.config.maxFollowups ?? DEFAULT_MAX_FOLLOWUPS
+}
+
+/**
+ * Whether the follow-ups can be requested: the last run has finished, with a `success` or no
+ * outcome (not waiting for the user nor cancelled), and the maximum is a positive number.
+ *
+ * @param state - The state of the module.
+ * @returns `true` when the follow-ups can be requested.
+ * @internal
+ */
+export function canRequestFollowups(state: AiChatState): boolean {
+  return (
+    state.status === 'finished' &&
+    (state.outcome === undefined || state.outcome === 'success') &&
+    getMaxFollowups(state) > 0
+  )
+}
+
+/**
+ * Gets a key that identifies the end of a run. Two different ends of a run never share it: the
+ * `runId` is set by the agent and can repeat, but every finished run adds messages to its thread.
+ *
+ * @param state - The state of the module.
+ * @returns The key.
+ * @internal
+ */
+export function getFollowupsKey(state: AiChatState): string {
+  return JSON.stringify([state.threadId, state.runId, state.messages.length])
+}
+
+/**
+ * Limits the follow-ups of a response to the maximum.
+ *
+ * @param followups - The follow-ups of the response, whatever it is.
+ * @param max - The maximum number of follow-ups.
+ * @returns At most `max` follow-ups, or none if the response is not a list.
+ * @internal
+ */
+export function limitFollowups(followups: unknown, max: number): AiChatFollowup[] {
+  return Array.isArray(followups) ? (followups as AiChatFollowup[]).slice(0, Math.max(0, max)) : []
 }

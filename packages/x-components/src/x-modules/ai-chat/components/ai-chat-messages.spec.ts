@@ -169,6 +169,44 @@ describe('aiChatMessages', () => {
     expect(element.scrollTop).toBe(1000)
   })
 
+  it('renders the `footer` slot inside the list, after the last message', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: { messages },
+      slots: { footer: '<p data-test="custom-footer">footer</p>' },
+    })
+
+    const children = Array.from(wrapper.find(ROOT).element.children)
+    const footer = wrapper.find(getDataTestSelector('custom-footer')).element
+    expect(children.at(-1)).toBe(footer)
+    expect(children.indexOf(footer)).toBeGreaterThan(
+      children.indexOf(wrapper.find(ASSISTANT_MESSAGE).element),
+    )
+  })
+
+  it('exposes `scrollToBottomIfFollowing`, that scrolls to the bottom while the list is followed', async () => {
+    const wrapper = render()
+    const element = wrapper.find(ROOT).element as HTMLElement
+    Object.defineProperty(element, 'scrollHeight', { value: 2000, configurable: true })
+
+    await wrapper.vm.scrollToBottomIfFollowing()
+
+    expect(element.scrollTop).toBe(2000)
+  })
+
+  it('does not scroll to the bottom when the user has scrolled up', async () => {
+    const wrapper = render({ followThreshold: 10 })
+    await new Promise(resolve => setTimeout(resolve, 0)) // the initial scroll of `onMounted`
+    const element = wrapper.find(ROOT).element as HTMLElement
+    Object.defineProperty(element, 'scrollHeight', { value: 2000, configurable: true })
+    Object.defineProperty(element, 'clientHeight', { value: 500, configurable: true })
+    element.scrollTop = 100
+    await wrapper.find(ROOT).trigger('scroll')
+
+    await wrapper.vm.scrollToBottomIfFollowing()
+
+    expect(element.scrollTop).toBe(100)
+  })
+
   it('renders the steps of a run before its answer, and not the messages with only tool calls', () => {
     const wrapper = render({
       messages: runWithSteps,
