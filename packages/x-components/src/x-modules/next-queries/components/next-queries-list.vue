@@ -90,13 +90,14 @@ export default defineComponent({
     /**
      * The group reserved where the first group would be while there are no up-to-date next
      * queries. The component rendered for it (usually a `NextQueryPreview` with no suggestion)
-     * requests the next queries of the search query when it becomes visible.
+     * requests the next queries of the search query when it becomes visible. Its id includes the
+     * search query, so it is mounted again, and its visibility detected again, for each query.
      */
-    const placeholderGroup: NextQueriesGroup = {
+    const placeholderGroup = computed<NextQueriesGroup>(() => ({
       modelName: 'NextQueriesGroup',
-      id: 'next-queries-group-placeholder',
+      id: `next-queries-group-placeholder-${injectedQuery?.value ?? ''}`,
       nextQueries: [],
-    }
+    }))
 
     /** It injects {@link ListItem} provided by an ancestor as injectedListItems. */
     const injectedListItems = inject<Ref<ListItem[]>>(LIST_ITEMS_KEY as string)
@@ -119,7 +120,7 @@ export default defineComponent({
     const nextQueriesGroups = computed<NextQueriesGroup[]>(() =>
       !nextQueriesAreOutdated.value && fetchedNextQueriesGroups.value.length > 0
         ? fetchedNextQueriesGroups.value
-        : [placeholderGroup],
+        : [placeholderGroup.value],
     )
 
     /**

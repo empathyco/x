@@ -1,6 +1,5 @@
-import type { NextQuery, PreviewResults, SearchRequest } from '@empathyco/x-types'
+import type { NextQuery, PreviewResults } from '@empathyco/x-types'
 import type { DeepPartial } from '@empathyco/x-utils'
-import type { Mock } from 'vitest'
 import type { RootXStoreState } from '../../../../store/store.types'
 import type { XEvent } from '../../../../wiring/events.types'
 import { flushPromises, mount } from '@vue/test-utils'
@@ -12,7 +11,6 @@ import { createNextQueryStub, getResultsStub } from '../../../../__stubs__/index
 import {
   findTestDataById,
   getDataTestSelector,
-  getMockedAdapter,
   installNewXPlugin,
 } from '../../../../__tests__/utils'
 import { QUERY_KEY } from '../../../../components/decorators/injection.consts'
@@ -189,33 +187,16 @@ describe('next query preview', () => {
     )
   })
 
-  it('emits `NextQueryPreviewVisibilityChanged` when its visibility changes', async () => {
-    const { rootWrapper, suggestion } = renderNextQueryPreview()
-    const listener = vi.fn()
-    XPlugin.bus.on('NextQueryPreviewVisibilityChanged').subscribe(listener)
+  it('detects its visibility against the nearest scroll container, even with no height', () => {
+    renderNextQueryPreview()
 
     expect(useElementVisibility).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ rootMargin: '0px 0px 1px 0px' }),
-    )
-
-    isElementVisible.value = true
-    await vi.waitFor(() =>
-      expect(listener).toHaveBeenLastCalledWith({ query: suggestion.query, isVisible: true }),
-    )
-
-    isElementVisible.value = false
-    await vi.waitFor(() =>
-      expect(listener).toHaveBeenLastCalledWith({ query: suggestion.query, isVisible: false }),
-    )
-
-    isElementVisible.value = true
-    await vi.waitFor(() =>
-      expect(listener).toHaveBeenLastCalledWith({ query: suggestion.query, isVisible: true }),
-    )
-    rootWrapper.unmount()
-    await vi.waitFor(() =>
-      expect(listener).toHaveBeenLastCalledWith({ query: suggestion.query, isVisible: false }),
+      expect.objectContaining({
+        threshold: 0,
+        rootMargin: '0px 0px 1px 0px',
+        scrollTarget: expect.anything(),
+      }),
     )
   })
 })
@@ -275,159 +256,78 @@ describe('next query preview placeholder (without suggestion)', () => {
 
 describe('next query preview requests', () => {
   /**
-   * Installs the next queries module and returns helpers to emit the preview events.
+   * Mounts a `NextQueryPreview` with the given `requestOnlyWhenVisible` config.
    *
    * @param options - The rendering options.
    * @param options.requestOnlyWhenVisible - The value of the module config flag.
-   * @returns The store, the adapter and the helpers.
+   * @returns The store and a spy of the `NextQueryPreviewMountedHook` event.
    */
   function render({ requestOnlyWhenVisible = true } = {}) {
     const store = new Store<RootXStoreState>({})
-    const adapter = getMockedAdapter({
-      search: { results: getResultsStub(2), totalResults: 2 },
-    })
+    const mountedListener = vi.fn()
     mount(
-      {},
+      {
+        components: { NextQueryPreview },
+        template: `<NextQueryPreview :suggestion="suggestion" />`,
+        setup() {
+          XPlugin.bus.on('NextQueryPreviewMountedHook').subscribe(mountedListener)
+          return { suggestion: createNextQueryStub('milk') }
+        },
+      },
       {
         global: {
           plugins: [
             installNewXPlugin({
               store,
-              adapter,
               initialXModules: [nextQueriesXModule],
-              xModules: {
-                nextQueries: { config: { requestOnlyWhenVisible, loadOnInit: false } },
-              },
+              xModules: { nextQueries: { config: { requestOnlyWhenVisible } } },
             }),
           ],
         },
       },
     )
 
-    // The mocked adapter resolves in a `setTimeout`, so macrotasks are flushed too.
-    const settle = async () => {
-      for (let i = 0; i < 4; i++) {
-        await nextTick()
-        await flushPromises()
-        await new Promise(resolve => setTimeout(resolve))
-      }
-    }
+    return { store, mountedListener }
+  }
 
-    return {
-      store,
-      adapter,
-      getPreviewQueries: () =>
-        (adapter.search as Mock).mock.calls.map(([request]) => (request as SearchRequest).query),
-      async mountPreview(query: string) {
-        await XPlugin.bus.emit('NextQueryPreviewMountedHook', query)
-        await settle()
-      },
-      async setVisible(query: string, isVisible: boolean) {
-        await XPlugin.bus.emit(
-          'NextQueryPreviewVisibilityChanged',
-          { query, isVisible },
-          { moduleName: 'nextQueries', location: 'results' },
-        )
-        await settle()
-      },
-    }
+  async function setVisible(isVisible: boolean) {
+    isElementVisible.value = isVisible
+    await flushPromises()
   }
 
   it('requests the preview on mount when `requestOnlyWhenVisible` is disabled', async () => {
-    const { mountPreview, setVisible, getPreviewQueries } = render({
-      requestOnlyWhenVisible: false,
-    })
+    const { mountedListener } = render({ requestOnlyWhenVisible: false })
+    await flushPromises()
+    expect(mountedListener).toHaveBeenCalledTimes(1)
+    expect(mountedListener).toHaveBeenCalledWith('milk')
 
-    await mountPreview('milk')
-    await setVisible('milk', true)
-
-    expect(getPreviewQueries()).toEqual(['milk'])
+    await setVisible(true)
+    expect(mountedListener).toHaveBeenCalledTimes(1)
   })
 
   describe('when `requestOnlyWhenVisible` is enabled', () => {
-    it('does not request the preview on mount', async () => {
-      const { adapter, mountPreview } = render()
-
-      await mountPreview('milk')
-
-      expect(adapter.search).not.toHaveBeenCalled()
-    })
-
-    it('requests the preview of each carousel only when it becomes visible', async () => {
-      const { store, mountPreview, setVisible, getPreviewQueries } = render()
-
-      await mountPreview('milk')
-      await mountPreview('cocoa')
-      await mountPreview('flour')
-      expect(getPreviewQueries()).toEqual([])
-
-      await setVisible('milk', true)
-      expect(getPreviewQueries()).toEqual(['milk'])
-
-      await setVisible('milk', false)
-      await setVisible('cocoa', true)
-      expect(getPreviewQueries()).toEqual(['milk', 'cocoa'])
-
-      expect(store.state.x.nextQueries.resultsPreview.milk?.items).toHaveLength(2)
-      expect(store.state.x.nextQueries.resultsPreviewStatus).toEqual({
-        milk: 'success',
-        cocoa: 'success',
-      })
-    })
-
-    it('sends the location of the preview in the request', async () => {
-      const { adapter, setVisible } = render()
-
-      await setVisible('milk', true)
-
-      expect(adapter.search).toHaveBeenCalledWith(
-        expect.objectContaining({
-          query: 'milk',
-          origin: 'next_query:results',
-        }),
-        expect.anything(),
-      )
-    })
-
-    it('does not request the same preview again', async () => {
-      const { setVisible, getPreviewQueries } = render()
-
-      await setVisible('milk', true)
-      await setVisible('milk', false)
-      await setVisible('milk', true)
-
-      expect(getPreviewQueries()).toEqual(['milk'])
-    })
-
-    it('does not request the preview again while it is loading', async () => {
-      const { adapter, getPreviewQueries } = render()
-      ;(adapter.search as Mock).mockReturnValueOnce(new Promise(() => {}))
-
-      await XPlugin.bus.emit('NextQueryPreviewVisibilityChanged', {
-        query: 'milk',
-        isVisible: true,
-      })
-      await XPlugin.bus.emit('NextQueryPreviewVisibilityChanged', {
-        query: 'milk',
-        isVisible: false,
-      })
-      await XPlugin.bus.emit('NextQueryPreviewVisibilityChanged', {
-        query: 'milk',
-        isVisible: true,
-      })
+    it('requests the preview only the first time it is displayed', async () => {
+      const { mountedListener } = render()
       await flushPromises()
+      expect(mountedListener).not.toHaveBeenCalled()
 
-      expect(getPreviewQueries()).toEqual(['milk'])
+      await setVisible(true)
+      expect(mountedListener).toHaveBeenCalledTimes(1)
+      expect(mountedListener).toHaveBeenCalledWith('milk')
+
+      await setVisible(false)
+      await setVisible(true)
+      expect(mountedListener).toHaveBeenCalledTimes(1)
     })
 
-    it('requests the preview again after the previews are reset', async () => {
-      const { store, setVisible, getPreviewQueries } = render()
+    it('does not request the preview if it is already in the state', async () => {
+      const { store, mountedListener } = render()
+      resetXNextQueriesStateWith(store, {
+        resultsPreview: { milk: { query: 'milk', items: getResultsStub(2), totalResults: 2 } },
+      })
 
-      await setVisible('milk', true)
-      store.commit('x/nextQueries/resetResultsPreview')
-      await setVisible('milk', true)
-
-      expect(getPreviewQueries()).toEqual(['milk', 'milk'])
+      await setVisible(true)
+      expect(mountedListener).not.toHaveBeenCalled()
     })
   })
 })

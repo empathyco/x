@@ -1,11 +1,10 @@
-import type { Store } from 'vuex'
-import type { RootXStoreState } from '../../store/store.types'
 import type {
   NamespacedWireCommit,
   NamespacedWireCommitWithoutPayload,
   NamespacedWireDispatch,
   NamespacedWiringData,
 } from '../../wiring/namespaced-wiring.types'
+import type { Wire } from '../../wiring/wiring.types'
 import {
   namespacedWireCommit,
   namespacedWireCommitWithoutPayload,
@@ -54,8 +53,7 @@ export const setNextQueriesQuery = wireCommit('setQuery')
  *
  * @remarks
  * Only when `requestOnlyWhenVisible` is enabled. Used to request the next queries only when the
- * user interacts again with the search box,
- * instead of when a query is accepted, as the next queries are usually hidden at that point. As
+ * user interacts again with the search box, instead of when a query is accepted, as the next queries are usually hidden at that point. As
  * with the query suggestions, the next queries are not reset: if the query does not change, the
  * current next queries are kept, and if it changes, the new ones are requested.
  *
@@ -148,43 +146,6 @@ export const fetchAndSaveNextQueryPreviewWire = wireDispatch(
     }
   },
 )
-
-/**
- * Requests and stores the next query preview results when the preview is mounted, unless
- * `requestOnlyWhenVisible` is enabled (then they are requested once the preview is visible).
- *
- * @public
- */
-export const fetchAndSaveNextQueryPreviewOnMountWire = filter(
-  fetchAndSaveNextQueryPreviewWire,
-  ({ store }) => !store.state.x.nextQueries.config.requestOnlyWhenVisible,
-)
-
-/**
- * Requests and stores the next query preview results when the preview becomes visible, if
- * `requestOnlyWhenVisible` is enabled and they have not been requested yet.
- *
- * @public
- */
-export const fetchAndSaveVisibleNextQueryPreviewWire = filter<{
-  query: string
-  isVisible: boolean
-}>(
-  wireDispatch(
-    'fetchAndSaveNextQueryPreview',
-    ({ eventPayload: { query }, metadata: { location } }) => ({ query, location }),
-  ),
-  ({ eventPayload: { query, isVisible }, store }) => {
-    const { config, resultsPreview, resultsPreviewStatus } = store.state.x.nextQueries
-    return (
-      config.requestOnlyWhenVisible &&
-      isVisible &&
-      !resultsPreview[query] &&
-      !resultsPreviewStatus[query]
-    )
-  },
-)
-
 /**
  * Resets the next query preview results.
  *
@@ -200,45 +161,15 @@ export const resetResultsPreviewWire = wireCommitWithoutPayload('resetResultsPre
 export const resetNextQueriesWire = wireCommitWithoutPayload('resetNextQueries')
 
 /**
- * Whether `requestOnlyWhenVisible` is disabled, so the next queries are requested as usual.
+ * Makes a wire run only when `requestOnlyWhenVisible` is disabled, so the next queries are
+ * requested as usual. When it is enabled, they are requested when the placeholder group of the
+ * results grid is visible or the search box is used.
  *
- * @param wiringData - The wiring data.
- * @param wiringData.store - The store.
- * @returns True if `requestOnlyWhenVisible` is disabled.
+ * @param wire - The wire to filter.
+ * @returns The filtered wire.
  */
-const isRequestOnlyWhenVisibleDisabled = ({ store }: { store: Store<RootXStoreState> }): boolean =>
-  !store.state.x.nextQueries.config.requestOnlyWhenVisible
-
-/**
- * Resets the next queries list when `requestOnlyWhenVisible` is disabled.
- *
- * @public
- */
-export const resetNextQueriesWhenNotOnlyVisibleWire = filter(
-  resetNextQueriesWire,
-  isRequestOnlyWhenVisibleDisabled,
-)
-
-/**
- * Sets the next queries state `query` when `requestOnlyWhenVisible` is disabled.
- *
- * @public
- */
-export const setNextQueriesQueryWhenNotOnlyVisible = filter(
-  setNextQueriesQuery,
-  isRequestOnlyWhenVisibleDisabled,
-)
-
-/**
- * Sets the next queries state `query` with the last query in history queries when
- * `requestOnlyWhenVisible` is disabled.
- *
- * @public
- */
-export const setQueryFromLastHistoryQueryWhenNotOnlyVisibleWire = filter(
-  setQueryFromLastHistoryQueryWire,
-  isRequestOnlyWhenVisibleDisabled,
-)
+const unlessRequestOnlyWhenVisible = <Payload>(wire: Wire<Payload>) =>
+  filter(wire, ({ store }) => !store.state.x.nextQueries.config.requestOnlyWhenVisible)
 
 /**
  * Sets the next queries state `searchedQueries` with the list of history queries.
@@ -260,8 +191,8 @@ export const nextQueriesWiring = createWiring({
     resetResultsPreviewWire,
   },
   UserAcceptedAQuery: {
-    resetNextQueriesWhenNotOnlyVisibleWire,
-    setNextQueriesQueryWhenNotOnlyVisible,
+    resetNextQueriesWire: unlessRequestOnlyWhenVisible(resetNextQueriesWire),
+    setNextQueriesQuery: unlessRequestOnlyWhenVisible(setNextQueriesQuery),
   },
   UserFocusedSearchBox: {
     setNextQueriesQueryFromSearchBox,
@@ -279,7 +210,9 @@ export const nextQueriesWiring = createWiring({
   SessionHistoryQueriesChanged: {
     setSearchedQueries,
     // TODO setQueryFromLastHistoryQuery it has to be called only one time
-    setQueryFromLastHistoryQueryWhenNotOnlyVisibleWire,
+    setQueryFromLastHistoryQueryWire: unlessRequestOnlyWhenVisible(
+      setQueryFromLastHistoryQueryWire,
+    ),
   },
   NextQueriesRequestUpdated: {
     fetchAndSaveNextQueriesWire,
@@ -288,10 +221,7 @@ export const nextQueriesWiring = createWiring({
     setNextQueriesExtraParams,
   },
   NextQueryPreviewMountedHook: {
-    fetchAndSaveNextQueryPreviewOnMountWire,
-  },
-  NextQueryPreviewVisibilityChanged: {
-    fetchAndSaveVisibleNextQueryPreviewWire,
+    fetchAndSaveNextQueryPreviewWire,
   },
   NextQueriesPlaceholderVisible: {
     setNextQueriesQuery,

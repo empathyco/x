@@ -39,10 +39,10 @@
 <script lang="ts">
 import type { NextQuery, PreviewResults } from '@empathyco/x-types'
 import type { PropType, Ref } from 'vue'
-import { useElementVisibility } from '@vueuse/core'
-import { computed, defineComponent, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineComponent, inject, onMounted, ref } from 'vue'
 import { QUERY_KEY } from '../../../components/decorators/injection.consts'
 import { use$x } from '../../../composables/use-$x'
+import { useOnDisplay } from '../../../composables/use-on-display'
 import { useState } from '../../../composables/use-state'
 import { nextQueriesXModule } from '../x-module'
 
@@ -81,54 +81,50 @@ export default defineComponent({
      * The results preview of the next queries mounted.
      * It is a dictionary, indexed by the next query query.
      */
-    const { resultsPreview } = useState('nextQueries')
+    const { config, resultsPreview } = useState('nextQueries')
 
     /**
      * The search query of the results list, updated when the search request has succeeded.
      */
     const searchQuery = inject<Ref<string> | undefined>(QUERY_KEY as string, undefined)
 
-    const rootRef = ref<HTMLElement>()
+    const rootRef = ref<HTMLElement | null>(null)
 
     /**
-     * Whether the component is visible in its scroll container. While there are no results, it is
-     * a placeholder with no height. The 1px bottom `rootMargin`, computed against the nearest
-     * scroll container, makes it visible also when it is the last element of the scrollable
-     * content, where it would lie on the bottom edge of the container.
+     * Requests the results preview of the next query if it is not in the state yet or, without
+     * suggestion, the next queries of the search query.
      */
-    const isElementVisible = useElementVisibility(rootRef, {
-      rootMargin: '0px 0px 1px 0px',
-    })
-
-    /**
-     * Emits the visibility of the component along with its next query, so its results preview is
-     * requested once it is visible when `requestOnlyWhenVisible` is enabled. Without suggestion,
-     * it requests the next queries of the search query once it is visible.
-     */
-    watch([isElementVisible, () => props.suggestion?.query], ([isVisible, query]) => {
-      if (query) {
-        void $x.emit('NextQueryPreviewVisibilityChanged', { query, isVisible })
-      } else if (isVisible && searchQuery?.value) {
-        void $x.emit('NextQueriesPlaceholderVisible', searchQuery.value)
-      }
-    })
-
-    /**
-     * The component emits the NextQueryPreviewMountedHook event to retrieve the results preview
-     * of the next query.
-     */
-    onMounted(() => {
-      if (props.suggestion) {
+    function request() {
+      if (!props.suggestion) {
+        if (searchQuery?.value) {
+          void $x.emit('NextQueriesPlaceholderVisible', searchQuery.value)
+        }
+      } else if (!resultsPreview.value[props.suggestion.query]) {
         void $x.emit('NextQueryPreviewMountedHook', props.suggestion.query)
       }
+    }
+
+    /**
+     * Makes the request the first time the component is displayed, if it is the placeholder or
+     * `requestOnlyWhenVisible` is enabled. Zero threshold so the placeholder, which has no height,
+     * is detected. The 1px bottom `rootMargin`, computed against the nearest scroll container,
+     * makes it visible also when it is the last element of the scrollable content.
+     */
+    useOnDisplay({
+      element: rootRef,
+      callback: () => {
+        if (!props.suggestion || config.value.requestOnlyWhenVisible) {
+          request()
+        }
+      },
+      threshold: 0,
+      rootMargin: '0px 0px 1px 0px',
+      scrollContainerAsRoot: true,
     })
 
-    onBeforeUnmount(() => {
-      if (props.suggestion) {
-        void $x.emit('NextQueryPreviewVisibilityChanged', {
-          query: props.suggestion.query,
-          isVisible: false,
-        })
+    onMounted(() => {
+      if (props.suggestion && !config.value.requestOnlyWhenVisible) {
+        request()
       }
     })
 
@@ -174,15 +170,13 @@ export default defineComponent({
 A list of events that the component will emit:
 
 - [`NextQueryPreviewMountedHook`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
-  the event is emitted when the component is mounted with a `suggestion`. The event payload is the
-  query of the next query.
-- [`NextQueryPreviewVisibilityChanged`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
-  the event is emitted when the component with a `suggestion` enters or leaves the viewport, and
-  with `isVisible: false` when it is unmounted. The event payload is the query of the next query
-  and whether the component is visible or not.
+  the event is emitted to request the results preview of the `suggestion`, when the component is
+  mounted or, if `requestOnlyWhenVisible` is enabled, the first time it is displayed. It is not
+  emitted if the results preview is already in the state. The event payload is the query of the
+  next query.
 - [`NextQueriesPlaceholderVisible`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
-  the event is emitted when the component without `suggestion` (the placeholder of the reserved
-  next queries group) enters the viewport. The event payload is the search query of the results
+  the event is emitted the first time the component without `suggestion` (the placeholder of the
+  reserved next queries group) is displayed. The event payload is the search query of the results
   list.
 
 ## Placeholder
@@ -199,8 +193,8 @@ inserted instead.
 By default, the results preview of the next query is requested when the component is mounted.
 
 When the `requestOnlyWhenVisible` option of the next queries module config is enabled, the results
-preview is requested when the component becomes visible in the viewport instead, and only once per
-next query. This way, the search requests of the carousels inserted in the results grid are made
+preview is requested the first time the component is displayed instead (the visibility is computed
+against its nearest scroll container), and it is not requested again if it is already in the state. This way, the search requests of the carousels inserted in the results grid are made
 progressively, as the user scrolls to each of them.
 
 Regardless of that option, while the results preview of the next query is not in the state, the

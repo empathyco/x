@@ -36,7 +36,6 @@ export const nextQueriesXStoreModule: NextQueriesXStoreModule = {
     },
     params: {},
     resultsPreview: {},
-    resultsPreviewStatus: {},
   }),
   getters: {
     request,
@@ -61,12 +60,8 @@ export const nextQueriesXStoreModule: NextQueriesXStoreModule = {
     setResultsPreview(state, resultsPreview) {
       state.resultsPreview = { ...state.resultsPreview, ...resultsPreview }
     },
-    setResultsPreviewStatus(state, { query, status }) {
-      state.resultsPreviewStatus = { ...state.resultsPreviewStatus, [query]: status }
-    },
     resetResultsPreview(state) {
       state.resultsPreview = {}
-      state.resultsPreviewStatus = {}
     },
     resetNextQueries(state) {
       state.nextQueries = []
