@@ -38,8 +38,8 @@ function chatOf(context: AiChatActionContext) {
  * registered. See issue #2210.
  *
  * @remarks Unlike the Pinia store, it has no `dispose` hook, so `XPlugin.resetInstance()` does not
- * abort a run in progress. It is only used when the host overrides the module through
- * `__PRIVATE__xModules`, and it will be removed with the migration.
+ * abort a run in progress nor a follow-ups request in flight. It is only used when the host
+ * overrides the module through `__PRIVATE__xModules`, and it will be removed with the migration.
  *
  * @internal
  */

@@ -50,7 +50,9 @@ describe('aiChatFollowups', () => {
 
     await wrapper.findAll(FOLLOWUP)[1].trigger('click')
 
-    expect(wrapper.emitted('select')).toStrictEqual([[followups[1]]])
+    expect(wrapper.emitted('select')).toHaveLength(1)
+    expect(wrapper.emitted('select')![0][0]).toBe(followups[1])
+    expect(wrapper.emitted('select')![0][1]).toBeInstanceOf(MouseEvent)
   })
 
   it('adds the classes of `ui` to the default ones', () => {

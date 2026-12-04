@@ -99,7 +99,7 @@ export const aiChatXStore = defineXStore('aiChat', {
     },
     cancelFollowups() {
       abortAiChatFollowups(this)
-      this.followups = []
+      this.setFollowups([])
     },
   },
   bridge: {

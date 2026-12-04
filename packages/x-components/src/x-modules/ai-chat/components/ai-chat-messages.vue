@@ -131,9 +131,10 @@ function handleScroll(): void {
 }
 
 /**
- * Scrolls the list to the bottom, when it is being followed.
+ * Scrolls the list to the bottom, when it is being followed. Exposed so `AiChat` can call it when
+ * the follow-ups, rendered in the `footer` slot, appear.
  *
- * @internal
+ * @public
  */
 async function scrollToBottomIfFollowing(): Promise<void> {
   if (!isFollowing.value) {

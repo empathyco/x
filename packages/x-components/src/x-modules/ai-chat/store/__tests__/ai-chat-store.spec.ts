@@ -306,6 +306,69 @@ describe('aiChat store (Vuex fallback backend)', () => {
     expect(aiChatFollowups).toHaveBeenCalledTimes(1)
     expect(getModuleState().followups).toStrictEqual(sixFollowups.slice(0, 4))
   })
+
+  it('aborts the follow-ups request and discards its answer when a new run starts', async () => {
+    const signals: AbortSignal[] = []
+    const pending: Array<(value: { followups: AiChatFollowup[] }) => void> = []
+    const aiChatFollowups = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+        signals.push(options.properties!.signal!)
+        return new Promise<{ followups: AiChatFollowup[] }>(resolve => pending.push(resolve))
+      },
+    )
+    const options: Partial<XPluginOptions> = {
+      adapter: {
+        ...getMockedAdapter(),
+        aiChat: defaultAiChat() as XComponentsAdapter['aiChat'],
+        aiChatFollowups: aiChatFollowups as XComponentsAdapter['aiChatFollowups'],
+      },
+      initialXModules: [aiChatXModule],
+      __PRIVATE__xModules: {
+        aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
+      },
+    }
+    mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+    await runToFinish('query-1')
+    await waitFor(() => aiChatFollowups.mock.calls.length === 1, 'the first follow-ups request')
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query-2')
+    expect(getModuleState().followups).toStrictEqual([])
+    await waitFor(() => signals[0].aborted, 'the first request to be aborted')
+    pending[0]({ followups: [{ label: 'label-1', prompt: 'prompt-1' }] })
+    await waitFor(() => aiChatFollowups.mock.calls.length === 2, 'the second follow-ups request')
+
+    expect(getModuleState().followups).toStrictEqual([])
+  })
+
+  it('empties the follow-ups and aborts the request in flight when the chat is reset', async () => {
+    let signal: AbortSignal | undefined
+    const aiChatFollowups = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) => {
+        signal = options.properties?.signal
+        return new Promise<{ followups: AiChatFollowup[] }>(() => undefined)
+      },
+    )
+    const options: Partial<XPluginOptions> = {
+      adapter: {
+        ...getMockedAdapter(),
+        aiChat: defaultAiChat() as XComponentsAdapter['aiChat'],
+        aiChatFollowups: aiChatFollowups as XComponentsAdapter['aiChatFollowups'],
+      },
+      initialXModules: [aiChatXModule],
+      __PRIVATE__xModules: {
+        aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
+      },
+    }
+    mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+    await runToFinish('query-1')
+    await waitFor(() => signal !== undefined, 'the follow-ups request')
+    XPlugin.store.commit('x/aiChat/setFollowups', [{ label: 'label-1', prompt: 'prompt-1' }])
+
+    void XPlugin.store.dispatch('x/aiChat/resetChat')
+
+    expect(getModuleState().followups).toStrictEqual([])
+    await waitFor(() => signal!.aborted, 'the request to be aborted')
+  })
 })
 
 describe('aiChat wiring', () => {
@@ -383,6 +446,9 @@ describe('aiChat follow-ups', () => {
 
     await runToFinish('query-1')
     await waitFor(() => aiChatFollowups.mock.calls.length === 1, 'the first follow-ups request')
+    // Run 1 has follow-ups in the state, so the check is not trivially an empty list.
+    XPlugin.store.commit('x/aiChat/setFollowups', [{ label: 'label-0', prompt: 'prompt-0' }])
+    expect(getModuleState().followups).toHaveLength(1)
 
     void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'query-2')
     expect(getModuleState().followups).toStrictEqual([])
@@ -426,6 +492,22 @@ describe('aiChat follow-ups', () => {
     XPlugin.store.commit('x/aiChat/applyChatState', {
       threadId: state.threadId,
       status: 'running',
+      messages: [],
+      interrupts: [],
+    })
+
+    expect(getModuleState().followups).toStrictEqual([])
+  })
+
+  it('empties the follow-ups when a finished snapshot of another thread is applied', async () => {
+    installAiChat()
+    await runToFinish('query-1')
+    await waitFor(() => getModuleState().followups.length > 0, 'the follow-ups to be saved')
+
+    XPlugin.store.commit('x/aiChat/applyChatState', {
+      threadId: 'another-thread',
+      runId: 'run-1',
+      status: 'finished',
       messages: [],
       interrupts: [],
     })

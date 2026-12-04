@@ -308,7 +308,7 @@ describe('aiChat', () => {
       const sent = vi.fn()
       const selected = vi.fn()
       XPlugin.bus.on('UserSentAChatMessage', false).subscribe(sent)
-      XPlugin.bus.on('UserSelectedAnAiChatFollowup', false).subscribe(selected)
+      XPlugin.bus.on('UserSelectedAnAiChatFollowup', true).subscribe(selected)
       await sendMessage(wrapper, 'query-1')
       await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
       sent.mockClear()
@@ -319,7 +319,8 @@ describe('aiChat', () => {
       expect(document.activeElement).toBe(wrapper.find(INPUT).element)
       await waitFor(() => sent.mock.calls.length > 0, 'the message to be sent')
       expect(sent).toHaveBeenCalledWith({ content: 'prompt-1', parameters: { forwardedProps } })
-      expect(selected).toHaveBeenCalledWith(threeFollowups[0])
+      expect(selected.mock.calls[0][0].eventPayload).toStrictEqual(threeFollowups[0])
+      expect(selected.mock.calls[0][0].metadata.target).toBeInstanceOf(HTMLButtonElement)
       await waitFor(() => aiChat.mock.calls.length === 2, 'the second run')
       expect(wrapper.find(FOLLOWUPS).exists()).toBe(false)
 
@@ -398,6 +399,58 @@ describe('aiChat', () => {
       const custom = wrapper.find(getDataTestSelector('custom-messages')).element
       const followups = wrapper.find(FOLLOWUPS).element
       expect(custom.nextElementSibling).toBe(followups)
+    })
+
+    it('forwards `ui`, the label, the `followup` slot and `select` when the `messages` slot is replaced', async () => {
+      const { wrapper } = render(
+        { followups: { ui: { followup: 'followup-a' } }, followupsLabel: 'label-a' },
+        defaultAiChat(),
+        defaultAiChatFollowups(),
+        {
+          slots: {
+            messages: '<div data-test="custom-messages">messages</div>',
+            followup: '<span data-test="custom">{{ params.followup.prompt }}</span>',
+          },
+        },
+      )
+      const sent = vi.fn()
+      XPlugin.bus.on('UserSentAChatMessage', false).subscribe(sent)
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+      sent.mockClear()
+
+      expect(wrapper.find(FOLLOWUPS).attributes('aria-label')).toBe('label-a')
+      expect(wrapper.find(FOLLOWUP).classes()).toContain('followup-a')
+      expect(wrapper.find(getDataTestSelector('custom')).text()).toBe('prompt-1')
+      await wrapper.findAll(FOLLOWUP)[1].trigger('click')
+      await waitFor(() => sent.mock.calls.length > 0, 'the message to be sent')
+      expect(sent).toHaveBeenCalledWith('prompt-2')
+    })
+
+    it('scrolls the messages to the bottom when the follow-ups appear', async () => {
+      const { wrapper } = render()
+      const list = wrapper.find(MESSAGES).element as HTMLElement
+      Object.defineProperty(list, 'scrollHeight', { value: 3000, configurable: true })
+
+      await sendMessage(wrapper, 'query-1')
+      await waitFor(() => wrapper.findAll(FOLLOWUP).length === 3, 'the follow-ups')
+      await new Promise(resolve => setTimeout(resolve, 0))
+
+      expect(list.scrollTop).toBe(3000)
+    })
+
+    it('moves the focus to the root when the `prompt` slot is replaced', async () => {
+      const { wrapper } = render({}, defaultAiChat(), defaultAiChatFollowups(), {
+        attachTo: document.body,
+        slots: { prompt: '<div data-test="custom-prompt">prompt</div>' },
+      })
+      await wrapper.vm.$nextTick()
+      wrapper.vm.selectFollowup({ label: 'label-1', prompt: 'prompt-1' })
+
+      expect(document.activeElement).toBe(wrapper.find(getDataTestSelector('ai-chat')).element)
+
+      wrapper.unmount()
     })
   })
 })

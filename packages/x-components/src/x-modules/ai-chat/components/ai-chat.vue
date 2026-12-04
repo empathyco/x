@@ -1,5 +1,5 @@
 <template>
-  <div class="x-ai-chat" :class="ui?.root" data-test="ai-chat">
+  <div ref="rootRef" class="x-ai-chat" :class="ui?.root" tabindex="-1" data-test="ai-chat">
     <slot v-if="!hasMessages" name="welcome">
       <p
         v-if="welcomeText"
@@ -61,7 +61,7 @@
         </AiChatFollowups>
       </slot>
     </template>
-    <slot name="prompt" v-bind="{ sending, send: sendMessage, stop: stopChat }">
+    <slot name="prompt" v-bind="{ sending, send: sendMessage, stop: stopChat, focus: focusPrompt }">
       <AiChatPrompt
         ref="promptRef"
         class="x-ai-chat-prompt"
@@ -138,8 +138,9 @@ import { isVisibleChatMessage } from './message-text'
  * `followup` slot the content of each one. If the `messages` slot is replaced, they are rendered
  * right after it.
  *
- * The classes of the component's own elements are set with the `ui` prop; the classes of the `messages` and `prompt` parts are set with the `ui` of
- * the `messages` and `prompt` props, for example `:prompt="{ ui: { input: '…' } }"`.
+ * The classes of the component's own elements are set with the `ui` prop; the classes of the
+ * `messages`, `followups` and `prompt` parts are set with the `ui` of the `messages`, `followups`
+ * and `prompt` props, for example `:prompt="{ ui: { input: '…' } }"`.
  *
  * @public
  */
@@ -166,7 +167,9 @@ export default defineComponent({
     messages: Object as PropType<AiChatPartProps<AiChatMessagesUi>>,
     /** The accessible name of the list of follow-up questions. */
     followupsLabel: String,
-    /** The classes of the `AiChatFollowups` part, for example `:followups="{ ui: { followup: '…' } }"`. */
+    /**
+     * The classes of the `AiChatFollowups` part, for example `:followups="{ ui: { followup: '…' } }"`.
+     */
     followups: Object as PropType<AiChatPartProps<AiChatFollowupsUi>>,
     /** The classes of the `AiChatPrompt` part, for example `:prompt="{ ui: { input: '…' } }"`. */
     prompt: Object as PropType<AiChatPartProps<AiChatPromptUi>>,
@@ -181,6 +184,7 @@ export default defineComponent({
     const $x = use$x()
     const { messages: chatMessages, status, followups: chatFollowups } = useState('aiChat')
 
+    const rootRef = ref<HTMLElement>()
     const promptRef = ref<InstanceType<typeof AiChatPrompt>>()
     const messagesRef = ref<InstanceType<typeof AiChatMessages>>()
 
@@ -217,12 +221,26 @@ export default defineComponent({
      * follow-ups disappear while the answer is received.
      *
      * @param followup - The selected follow-up.
+     * @param event - The click event of the picked button, used as the event target.
      * @internal
      */
-    function selectFollowup(followup: AiChatFollowup): void {
-      $x.emit('UserSelectedAnAiChatFollowup', followup, { target: promptRef.value?.inputElement })
+    function selectFollowup(followup: AiChatFollowup, event?: Event): void {
+      const target = (event?.currentTarget as HTMLElement | null) ?? promptRef.value?.inputElement
+      $x.emit('UserSelectedAnAiChatFollowup', followup, { target })
       sendMessage(followup.prompt)
-      promptRef.value?.inputElement?.focus()
+      focusPrompt()
+    }
+
+    /**
+     * Moves the focus to the prompt input. When the `prompt` slot replaces it, the focus goes to
+     * the root element, so it is not lost to the `body` when the picked follow-up disappears. A
+     * custom prompt can call the `focus` of its slot props to focus its own input instead.
+     *
+     * @internal
+     */
+    function focusPrompt(): void {
+      const input = promptRef.value?.inputElement
+      ;(input ?? rootRef.value)?.focus()
     }
 
     /**
@@ -235,6 +253,8 @@ export default defineComponent({
     }
 
     return {
+      rootRef,
+      focusPrompt,
       promptRef,
       messagesRef,
       chatMessages,

@@ -40,8 +40,9 @@ export interface AiChatXEvents {
    */
   AiChatThreadChanged: string
   /**
-   * The user selected a follow-up question, through the `AiChatFollowups` component. It is sent
-   * as a chat message too (`UserSentAChatMessage`).
+   * The user selected a follow-up question, through the `AiChat` component (`AiChatFollowups`
+   * only emits `select`). It is sent as a chat message too (`UserSentAChatMessage`). Its target is
+   * the button that was picked, or the prompt input when the selection did not come from a click.
    * Payload: The selected {@link @empathyco/x-types#AiChatFollowup | follow-up}.
    */
   UserSelectedAnAiChatFollowup: AiChatFollowup
