@@ -196,3 +196,60 @@ export interface AiChatFootprintPartProps extends AiChatPartProps<AiChatFootprin
   /** Builds the text of the tokens from the tokens the run used. */
   tokensText?: (tokens: number) => string
 }
+
+/**
+ * The elements of the `AiChatButton` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatButtonUi {
+  /** The root element, the button that opens the dock. */
+  root?: AiChatUiClass
+}
+
+/**
+ * The elements of the `AiChatDock` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatDockUi {
+  /** The root element, the floating `section` placed over the results. */
+  root?: AiChatUiClass
+  /** The card that contains the close button, the question and the form. */
+  card?: AiChatUiClass
+  /** The button that closes the dock. */
+  closeButton?: AiChatUiClass
+  /** The question about the current query (or the generic one, without a query). */
+  question?: AiChatUiClass
+  /** The `form` that wraps the input and the buttons. */
+  form?: AiChatUiClass
+  /** The input the user types the question into. */
+  input?: AiChatUiClass
+  /** The button that asks the last question of the conversation again. */
+  repeatButton?: AiChatUiClass
+  /** The button that sends the question. */
+  sendButton?: AiChatUiClass
+}
+
+/**
+ * The elements of the `AiChatModal` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatModalUi {
+  /** The root element, the fullscreen dialog. */
+  root?: AiChatUiClass
+  /** The header, that contains the back button and the extra header content. */
+  header?: AiChatUiClass
+  /** The button that closes the chat and goes back to the results. */
+  backButton?: AiChatUiClass
+  /** The text of the back button. */
+  backButtonText?: AiChatUiClass
+  /** The query and the total results of the current search, inside the back button. */
+  searchContext?: AiChatUiClass
+  /** The element that contains the chat (the default slot). */
+  content?: AiChatUiClass
+}

@@ -12,4 +12,6 @@ export const aiChatEmitters = createStoreEmitters(aiChatXStoreModule, {
   AiChatRunStatusChanged: (state: AiChatState) => state.status,
   AiChatInterruptsChanged: (state: AiChatState) => state.interrupts,
   AiChatThreadChanged: (state: AiChatState) => state.threadId,
+  AiChatDockOpenChanged: (state: AiChatState) => state.isDockOpen,
+  AiChatOpenChanged: (state: AiChatState) => state.isChatOpen,
 })

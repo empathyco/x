@@ -73,6 +73,15 @@ export const aiChatXStore = defineXStore('aiChat', {
     setSearchTotalResults(totalResults: number) {
       this.searchTotalResults = totalResults
     },
+    setQuery(query: string) {
+      this.query = query
+    },
+    setIsDockOpen(isDockOpen: boolean) {
+      this.isDockOpen = isDockOpen
+    },
+    setIsChatOpen(isChatOpen: boolean) {
+      this.isChatOpen = isChatOpen
+    },
     applyChatState(snapshot: AgUiChatState) {
       this.$patch(state => {
         applyChatState(state, snapshot)
@@ -117,6 +126,9 @@ export const aiChatXStore = defineXStore('aiChat', {
       'setParams',
       'setOrigin',
       'setSearchTotalResults',
+      'setQuery',
+      'setIsDockOpen',
+      'setIsChatOpen',
       'setConfig',
       'setFollowups',
       'mergeConfig',
