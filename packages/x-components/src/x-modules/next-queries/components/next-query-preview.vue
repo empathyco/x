@@ -1,39 +1,48 @@
 <template>
-  <ul v-if="suggestionResults" data-test="next-query-preview" class="x-next-query-preview">
-    <!--
+  <ul
+    ref="rootRef"
+    data-test="next-query-preview"
+    class="x-next-query-preview"
+    :class="{ 'x-next-query-preview--placeholder': !suggestionResults }"
+  >
+    <template v-if="suggestionResults">
+      <!--
       @slot Next Query Preview default slot.
           @binding {NextQuery} suggestion - Next Query suggestion data
           @binding {Result[]} results - The results preview of the next query
           @binding {number} totalResults - The total results of the search request
     -->
-    <slot
-      :suggestion="suggestion"
-      :results="suggestionResults.items"
-      :total-results="suggestionResults.totalResults"
-    >
-      <li
-        v-for="result in suggestionResults.items"
-        :key="result.id"
-        class="x-next-query-preview__item"
-        data-test="next-query-preview-item"
+      <slot
+        :suggestion="suggestion"
+        :results="suggestionResults.items"
+        :total-results="suggestionResults.totalResults"
       >
-        <!--
+        <li
+          v-for="result in suggestionResults.items"
+          :key="result.id"
+          class="x-next-query-preview__item"
+          data-test="next-query-preview-item"
+        >
+          <!--
           @slot Next Query Preview result slot.
               @binding {Result} result - A Next Query Preview result
         -->
-        <slot name="result" :result="result">
-          <span data-test="result-name">{{ result.name }}</span>
-        </slot>
-      </li>
-    </slot>
+          <slot name="result" :result="result">
+            <span data-test="result-name">{{ result.name }}</span>
+          </slot>
+        </li>
+      </slot>
+    </template>
   </ul>
 </template>
 
 <script lang="ts">
 import type { NextQuery, PreviewResults } from '@empathyco/x-types'
-import type { PropType } from 'vue'
-import { computed, defineComponent, onMounted } from 'vue'
+import type { PropType, Ref } from 'vue'
+import { computed, defineComponent, inject, onMounted, ref } from 'vue'
+import { QUERY_KEY } from '../../../components/decorators/injection.consts'
 import { use$x } from '../../../composables/use-$x'
+import { useOnDisplay } from '../../../composables/use-on-display'
 import { useState } from '../../../composables/use-state'
 import { nextQueriesXModule } from '../x-module'
 
@@ -42,6 +51,10 @@ import { nextQueriesXModule } from '../x-module'
  * along with the next query and the totalResults of the search request.
  * By default, it renders the names of the results.
  *
+ * Without `suggestion`, it is the placeholder of the reserved next queries group inserted by
+ * `NextQueriesList`: it renders nothing and requests the next queries of the search query when it
+ * becomes visible.
+ *
  * @public
  */
 export default defineComponent({
@@ -49,14 +62,12 @@ export default defineComponent({
   xModule: nextQueriesXModule.name,
   props: {
     /**
-     * The next query to retrieve the results preview.
+     * The next query to retrieve the results preview. If it is not provided, the component is the
+     * placeholder of the reserved next queries group.
      *
      * @public
      */
-    suggestion: {
-      type: Object as PropType<NextQuery>,
-      required: true,
-    },
+    suggestion: Object as PropType<NextQuery>,
     /**
      * Number of suggestion results to be rendered.
      *
@@ -70,13 +81,52 @@ export default defineComponent({
      * The results preview of the next queries mounted.
      * It is a dictionary, indexed by the next query query.
      */
-    const { resultsPreview } = useState('nextQueries')
+    const { config, resultsPreview } = useState('nextQueries')
 
     /**
-     * The component emits the NextQueryPreviewMountedHook event to retrieve the results preview
-     * of the next query.
+     * The search query of the results list, updated when the search request has succeeded.
      */
-    onMounted(() => $x.emit('NextQueryPreviewMountedHook', props.suggestion.query))
+    const searchQuery = inject<Ref<string> | undefined>(QUERY_KEY as string, undefined)
+
+    const rootRef = ref<HTMLElement | null>(null)
+
+    /**
+     * Requests the results preview of the next query if it is not in the state yet or, without
+     * suggestion, the next queries of the search query.
+     */
+    function request() {
+      if (!props.suggestion) {
+        if (searchQuery?.value) {
+          void $x.emit('NextQueriesPlaceholderVisible', searchQuery.value)
+        }
+      } else if (!resultsPreview.value[props.suggestion.query]) {
+        void $x.emit('NextQueryPreviewMountedHook', props.suggestion.query)
+      }
+    }
+
+    /**
+     * Makes the request the first time the component is displayed, if it is the placeholder or
+     * `requestOnlyWhenVisible` is enabled. Zero threshold so the placeholder, which has no height,
+     * is detected. The 1px bottom `rootMargin`, computed against the nearest scroll container,
+     * makes it visible also when it is the last element of the scrollable content.
+     */
+    useOnDisplay({
+      element: rootRef,
+      callback: () => {
+        if (!props.suggestion || config.value.requestOnlyWhenVisible) {
+          request()
+        }
+      },
+      threshold: 0,
+      rootMargin: '0px 0px 1px 0px',
+      scrollContainerAsRoot: true,
+    })
+
+    onMounted(() => {
+      if (props.suggestion && !config.value.requestOnlyWhenVisible) {
+        request()
+      }
+    })
 
     /**
      * Gets from the state the results preview of the next query.
@@ -84,7 +134,9 @@ export default defineComponent({
      * @returns The results preview of the actual next query.
      */
     const suggestionResults = computed((): PreviewResults | undefined => {
-      const previewResults = resultsPreview.value[props.suggestion.query] as PreviewResults
+      const previewResults = props.suggestion
+        ? (resultsPreview.value[props.suggestion.query] as PreviewResults | undefined)
+        : undefined
 
       return previewResults
         ? {
@@ -94,17 +146,74 @@ export default defineComponent({
         : undefined
     })
 
-    return { suggestionResults }
+    return { suggestionResults, rootRef }
   },
 })
 </script>
 
+<style lang="css">
+/*
+ * The placeholder takes no space, so no gap is left while the results preview is not available.
+ */
+.x-next-query-preview--placeholder {
+  block-size: 0;
+  min-block-size: 0;
+  margin-block: 0;
+  padding-block: 0;
+  overflow: hidden;
+}
+</style>
+
 <docs lang="mdx">
 ## Events
 
-This component emits the
-[`NextQueryPreviewMountedHook`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts)
-when it is mounted.
+A list of events that the component will emit:
+
+- [`NextQueryPreviewMountedHook`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
+  the event is emitted to request the results preview of the `suggestion`, when the component is
+  mounted or, if `requestOnlyWhenVisible` is enabled, the first time it is displayed. It is not
+  emitted if the results preview is already in the state. The event payload is the query of the
+  next query.
+- [`NextQueriesPlaceholderVisible`](https://github.com/empathyco/x/blob/main/packages/x-components/src/wiring/events.types.ts):
+  the event is emitted the first time the component without `suggestion` (the placeholder of the
+  reserved next queries group) is displayed. The event payload is the search query of the results
+  list.
+
+## Placeholder
+
+`NextQueriesList` reserves a group (with no `nextQueries`) in the results grid while there are no
+next queries for the search query. The `next-queries-group` slot of the grid should render a
+`NextQueryPreview` for it with no `suggestion` (e.g. `:suggestion="nextQueries[0]"`, which is
+`undefined` for the reserved group). That component renders nothing and, when it becomes visible,
+requests the next queries of the search query. Once they arrive, the groups of next queries are
+inserted instead.
+
+## Request only when visible
+
+By default, the results preview of the next query is requested when the component is mounted.
+
+When the `requestOnlyWhenVisible` option of the next queries module config is enabled, the results
+preview is requested the first time the component is displayed instead (the visibility is computed
+against its nearest scroll container), and it is not requested again if it is already in the state. This way, the search requests of the carousels inserted in the results grid are made
+progressively, as the user scrolls to each of them.
+
+Regardless of that option, while the results preview of the next query is not in the state, the
+component renders no results and has the `x-next-query-preview--placeholder` class, which sets its
+height, vertical margins and paddings to `0`. Its visibility is still detected while it is in the
+viewport, and no gap is left if the request returns no results.
+
+```js
+new XInstaller({
+  // ...
+  xModules: {
+    nextQueries: {
+      config: {
+        requestOnlyWhenVisible: true,
+      },
+    },
+  },
+}).init()
+```
 
 ## See it in action
 

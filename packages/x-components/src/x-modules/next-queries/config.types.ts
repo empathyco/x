@@ -38,4 +38,10 @@ export interface NextQueriesConfig {
    * Number of results that will be requested to preview the next queries.
    */
   maxPreviewItemsToRequest: number
+  /**
+   * Requests the results preview of each next query (the search request made by the
+   * `NextQueryPreview` component) only when its `NextQueryPreview` component becomes visible in
+   * the viewport, instead of when it is mounted. Each preview is only requested once.
+   */
+  requestOnlyWhenVisible: boolean
 }

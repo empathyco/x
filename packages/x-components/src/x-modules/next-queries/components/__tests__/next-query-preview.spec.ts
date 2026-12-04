@@ -2,9 +2,10 @@ import type { NextQuery, PreviewResults } from '@empathyco/x-types'
 import type { DeepPartial } from '@empathyco/x-utils'
 import type { RootXStoreState } from '../../../../store/store.types'
 import type { XEvent } from '../../../../wiring/events.types'
-import { mount } from '@vue/test-utils'
-import { describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { flushPromises, mount } from '@vue/test-utils'
+import { useElementVisibility } from '@vueuse/core'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { nextTick, provide, ref } from 'vue'
 import { Store } from 'vuex'
 import { createNextQueryStub, getResultsStub } from '../../../../__stubs__/index'
 import {
@@ -12,11 +13,24 @@ import {
   getDataTestSelector,
   installNewXPlugin,
 } from '../../../../__tests__/utils'
+import { QUERY_KEY } from '../../../../components/decorators/injection.consts'
 import { getXComponentXModuleName, isXComponent } from '../../../../components/x-component.utils'
 import { XPlugin } from '../../../../plugins/x-plugin'
 import { nextQueriesXModule } from '../../x-module'
 import NextQueryPreview from '../next-query-preview.vue'
 import { resetXNextQueriesStateWith } from './utils'
+
+vi.mock('@vueuse/core', async importOriginal => ({
+  ...(await importOriginal<typeof import('@vueuse/core')>()),
+  useElementVisibility: vi.fn(),
+}))
+
+const isElementVisible = ref(false)
+
+beforeEach(() => {
+  isElementVisible.value = false
+  vi.mocked(useElementVisibility).mockReturnValue(isElementVisible)
+})
 
 describe('next query preview', () => {
   function renderNextQueryPreview({
@@ -65,6 +79,7 @@ describe('next query preview', () => {
     }
 
     return {
+      rootWrapper: wrapper,
       wrapper: wrapper.findComponent(NextQueryPreview),
       eventSpy,
       suggestion,
@@ -154,11 +169,166 @@ describe('next query preview', () => {
     })
   })
 
-  it('wont render if there are no results', () => {
+  it('renders an empty placeholder if there are no results', () => {
     const { wrapper } = renderNextQueryPreview({
       resultsPreview: null,
     })
-    expect(wrapper.find(getDataTestSelector('next-query-preview')).exists()).toBe(false)
+    const preview = wrapper.find(getDataTestSelector('next-query-preview'))
+    expect(preview.exists()).toBe(true)
+    expect(preview.classes()).toContain('x-next-query-preview--placeholder')
+    expect(preview.findAll(getDataTestSelector('next-query-preview-item'))).toHaveLength(0)
+  })
+
+  it('does not have the placeholder class when there are results', async () => {
+    const { wrapper } = renderNextQueryPreview()
+    await nextTick()
+    expect(wrapper.find(getDataTestSelector('next-query-preview')).classes()).not.toContain(
+      'x-next-query-preview--placeholder',
+    )
+  })
+
+  it('detects its visibility against the nearest scroll container, even with no height', () => {
+    renderNextQueryPreview()
+
+    expect(useElementVisibility).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({
+        threshold: 0,
+        rootMargin: '0px 0px 1px 0px',
+        scrollTarget: expect.anything(),
+      }),
+    )
+  })
+})
+
+describe('next query preview placeholder (without suggestion)', () => {
+  function render(searchQuery = 'jacket') {
+    const store = new Store<DeepPartial<RootXStoreState>>({})
+    const wrapper = mount(
+      {
+        components: { NextQueryPreview },
+        template: `<NextQueryPreview />`,
+        setup() {
+          provide(QUERY_KEY as string, ref(searchQuery))
+        },
+      },
+      {
+        global: { plugins: [installNewXPlugin({ store, initialXModules: [nextQueriesXModule] })] },
+      },
+    )
+    const placeholderListener = vi.fn()
+    const mountedListener = vi.fn()
+    XPlugin.bus.on('NextQueriesPlaceholderVisible').subscribe(placeholderListener)
+    XPlugin.bus.on('NextQueryPreviewMountedHook').subscribe(mountedListener)
+    return { wrapper, store, placeholderListener, mountedListener }
+  }
+
+  it('renders an empty placeholder and does not request any preview', async () => {
+    const { wrapper, mountedListener } = render()
+    await flushPromises()
+
+    const preview = wrapper.find(getDataTestSelector('next-query-preview'))
+    expect(preview.exists()).toBe(true)
+    expect(preview.classes()).toContain('x-next-query-preview--placeholder')
+    expect(mountedListener).not.toHaveBeenCalled()
+  })
+
+  it('emits `NextQueriesPlaceholderVisible` with the search query when it is visible', async () => {
+    const { placeholderListener } = render('jacket')
+
+    isElementVisible.value = true
+    await vi.waitFor(() => expect(placeholderListener).toHaveBeenCalledWith('jacket'))
+
+    isElementVisible.value = false
+    await flushPromises()
+    expect(placeholderListener).toHaveBeenCalledTimes(1)
+  })
+
+  it('requests the next queries of the search query when it is visible', async () => {
+    const { store } = render('jacket')
+
+    isElementVisible.value = true
+    await vi.waitFor(() =>
+      expect((store.state.x as RootXStoreState['x']).nextQueries.query).toBe('jacket'),
+    )
+  })
+})
+
+describe('next query preview requests', () => {
+  /**
+   * Mounts a `NextQueryPreview` with the given `requestOnlyWhenVisible` config.
+   *
+   * @param options - The rendering options.
+   * @param options.requestOnlyWhenVisible - The value of the module config flag.
+   * @returns The store and a spy of the `NextQueryPreviewMountedHook` event.
+   */
+  function render({ requestOnlyWhenVisible = true } = {}) {
+    const store = new Store<RootXStoreState>({})
+    const mountedListener = vi.fn()
+    mount(
+      {
+        components: { NextQueryPreview },
+        template: `<NextQueryPreview :suggestion="suggestion" />`,
+        setup() {
+          XPlugin.bus.on('NextQueryPreviewMountedHook').subscribe(mountedListener)
+          return { suggestion: createNextQueryStub('milk') }
+        },
+      },
+      {
+        global: {
+          plugins: [
+            installNewXPlugin({
+              store,
+              initialXModules: [nextQueriesXModule],
+              xModules: { nextQueries: { config: { requestOnlyWhenVisible } } },
+            }),
+          ],
+        },
+      },
+    )
+
+    return { store, mountedListener }
+  }
+
+  async function setVisible(isVisible: boolean) {
+    isElementVisible.value = isVisible
+    await flushPromises()
+  }
+
+  it('requests the preview on mount when `requestOnlyWhenVisible` is disabled', async () => {
+    const { mountedListener } = render({ requestOnlyWhenVisible: false })
+    await flushPromises()
+    expect(mountedListener).toHaveBeenCalledTimes(1)
+    expect(mountedListener).toHaveBeenCalledWith('milk')
+
+    await setVisible(true)
+    expect(mountedListener).toHaveBeenCalledTimes(1)
+  })
+
+  describe('when `requestOnlyWhenVisible` is enabled', () => {
+    it('requests the preview only the first time it is displayed', async () => {
+      const { mountedListener } = render()
+      await flushPromises()
+      expect(mountedListener).not.toHaveBeenCalled()
+
+      await setVisible(true)
+      expect(mountedListener).toHaveBeenCalledTimes(1)
+      expect(mountedListener).toHaveBeenCalledWith('milk')
+
+      await setVisible(false)
+      await setVisible(true)
+      expect(mountedListener).toHaveBeenCalledTimes(1)
+    })
+
+    it('does not request the preview if it is already in the state', async () => {
+      const { store, mountedListener } = render()
+      resetXNextQueriesStateWith(store, {
+        resultsPreview: { milk: { query: 'milk', items: getResultsStub(2), totalResults: 2 } },
+      })
+
+      await setVisible(true)
+      expect(mountedListener).not.toHaveBeenCalled()
+    })
   })
 })
 

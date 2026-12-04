@@ -33,4 +33,9 @@ export interface NextQueriesXEvents {
    * Payload: The next query to preview.
    */
   NextQueryPreviewMountedHook: string
+  /**
+   * The placeholder of the next queries reserved in the results grid is visible.
+   * Payload: The search query of the results list, to request its next queries.
+   */
+  NextQueriesPlaceholderVisible: string
 }

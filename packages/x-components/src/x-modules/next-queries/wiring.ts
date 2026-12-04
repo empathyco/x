@@ -4,11 +4,13 @@ import type {
   NamespacedWireDispatch,
   NamespacedWiringData,
 } from '../../wiring/namespaced-wiring.types'
+import type { Wire } from '../../wiring/wiring.types'
 import {
   namespacedWireCommit,
   namespacedWireCommitWithoutPayload,
   namespacedWireDispatch,
 } from '../../wiring/namespaced-wires.factory'
+import { filter } from '../../wiring/wires.operators'
 import { createWiring } from '../../wiring/wiring.utils'
 
 /**
@@ -44,6 +46,29 @@ const wireDispatch: NamespacedWireDispatch<typeof moduleName> = namespacedWireDi
  * @public
  */
 export const setNextQueriesQuery = wireCommit('setQuery')
+
+/**
+ * Sets the next-queries module query from the search box query sent in the event metadata. If
+ * the search box is empty and `loadOnInit` is enabled, the last searched query is used instead.
+ *
+ * @remarks
+ * Only when `requestOnlyWhenVisible` is enabled. Used to request the next queries only when the
+ * user interacts again with the search box, instead of when a query is accepted, as the next queries are usually hidden at that point. As
+ * with the query suggestions, the next queries are not reset: if the query does not change, the
+ * current next queries are kept, and if it changes, the new ones are requested.
+ *
+ * @public
+ */
+export const setNextQueriesQueryFromSearchBox = filter(
+  wireCommit('setQuery', ({ metadata, state }) => {
+    const searchBoxQuery = metadata.query as string
+    return (
+      searchBoxQuery || (state.config.loadOnInit ? (state.searchedQueries[0]?.query ?? '') : '')
+    )
+  }),
+  ({ metadata, store }) =>
+    store.state.x.nextQueries.config.requestOnlyWhenVisible && typeof metadata.query === 'string',
+)
 
 /**
  * Reset the next queries state `query`.
@@ -136,6 +161,17 @@ export const resetResultsPreviewWire = wireCommitWithoutPayload('resetResultsPre
 export const resetNextQueriesWire = wireCommitWithoutPayload('resetNextQueries')
 
 /**
+ * Makes a wire run only when `requestOnlyWhenVisible` is disabled, so the next queries are
+ * requested as usual. When it is enabled, they are requested when the placeholder group of the
+ * results grid is visible or the search box is used.
+ *
+ * @param wire - The wire to filter.
+ * @returns The filtered wire.
+ */
+const unlessRequestOnlyWhenVisible = <Payload>(wire: Wire<Payload>) =>
+  filter(wire, ({ store }) => !store.state.x.nextQueries.config.requestOnlyWhenVisible)
+
+/**
  * Sets the next queries state `searchedQueries` with the list of history queries.
  *
  * @public
@@ -155,8 +191,14 @@ export const nextQueriesWiring = createWiring({
     resetResultsPreviewWire,
   },
   UserAcceptedAQuery: {
-    resetNextQueriesWire,
-    setNextQueriesQuery,
+    resetNextQueriesWire: unlessRequestOnlyWhenVisible(resetNextQueriesWire),
+    setNextQueriesQuery: unlessRequestOnlyWhenVisible(setNextQueriesQuery),
+  },
+  UserFocusedSearchBox: {
+    setNextQueriesQueryFromSearchBox,
+  },
+  UserClickedSearchBox: {
+    setNextQueriesQueryFromSearchBox,
   },
   UserBrowsedToCategory: {
     resetNextQueriesWire,
@@ -168,7 +210,9 @@ export const nextQueriesWiring = createWiring({
   SessionHistoryQueriesChanged: {
     setSearchedQueries,
     // TODO setQueryFromLastHistoryQuery it has to be called only one time
-    setQueryFromLastHistoryQueryWire,
+    setQueryFromLastHistoryQueryWire: unlessRequestOnlyWhenVisible(
+      setQueryFromLastHistoryQueryWire,
+    ),
   },
   NextQueriesRequestUpdated: {
     fetchAndSaveNextQueriesWire,
@@ -178,6 +222,9 @@ export const nextQueriesWiring = createWiring({
   },
   NextQueryPreviewMountedHook: {
     fetchAndSaveNextQueryPreviewWire,
+  },
+  NextQueriesPlaceholderVisible: {
+    setNextQueriesQuery,
   },
   UserAcceptedAQueryPreview: {
     setNextQueriesQueryFromPreview,
