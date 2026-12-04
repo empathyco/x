@@ -49,8 +49,14 @@ export interface AiChatState {
   params: Dictionary<unknown>
   /** The origin of the request, for the tagging. */
   origin: QueryOrigin | null
+  /** The query of the current search, shown by the dock and the modal. */
+  query: string
   /** The total results of the current search, to pivot the agent on. */
   searchTotalResults: number
+  /** Whether the dock (`AiChatDock`) is open. It is only shown while the chat is closed. */
+  isDockOpen: boolean
+  /** Whether the fullscreen chat (`AiChatModal`) is open. */
+  isChatOpen: boolean
   /** Id of the conversation (AG-UI thread). */
   threadId: string
   /** Id of the last run, once the agent has sent `RUN_STARTED`. */
@@ -113,6 +119,21 @@ export interface AiChatMutations extends ConfigMutations<AiChatState> {
    * @param totalResults - The new total results.
    */
   setSearchTotalResults: (totalResults: number) => void
+  /**
+   * Sets the query of the current search.
+   * @param query - The new query.
+   */
+  setQuery: (query: string) => void
+  /**
+   * Sets whether the dock is open.
+   * @param isDockOpen - The new value.
+   */
+  setIsDockOpen: (isDockOpen: boolean) => void
+  /**
+   * Sets whether the fullscreen chat is open.
+   * @param isChatOpen - The new value.
+   */
+  setIsChatOpen: (isChatOpen: boolean) => void
   /**
    * Applies a snapshot of the AG-UI conversation to the state.
    * @param snapshot - The snapshot to apply.

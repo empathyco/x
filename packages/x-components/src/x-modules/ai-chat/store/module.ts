@@ -64,6 +64,15 @@ export const aiChatXStoreModule: AiChatXStoreModule = {
     setSearchTotalResults(state: AiChatState, totalResults: number) {
       state.searchTotalResults = totalResults
     },
+    setQuery(state: AiChatState, query: string) {
+      state.query = query
+    },
+    setIsDockOpen(state: AiChatState, isDockOpen: boolean) {
+      state.isDockOpen = isDockOpen
+    },
+    setIsChatOpen(state: AiChatState, isChatOpen: boolean) {
+      state.isChatOpen = isChatOpen
+    },
     applyChatState,
     setFollowups(state: AiChatState, followups: AiChatFollowup[]) {
       state.followups = followups

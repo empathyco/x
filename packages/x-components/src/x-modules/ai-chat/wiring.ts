@@ -1,3 +1,4 @@
+import type { InternalSearchResponse } from '../search/index'
 import {
   createWiring,
   filter,
@@ -21,6 +22,30 @@ const setSearchTotalResultsWire = wireCommit(
   'setSearchTotalResults',
   ({ eventPayload }: { eventPayload: { totalResults: number } }) => eventPayload.totalResults,
 )
+
+/** Resets the AI chat state `searchTotalResults`. */
+const resetSearchTotalResultsWire = wireCommit('setSearchTotalResults', 0)
+
+/** Sets the AI chat state `query`. */
+const setQueryWire = wireCommit(
+  'setQuery',
+  ({ eventPayload: { request } }: { eventPayload: InternalSearchResponse }) => request.query,
+)
+
+/** Resets the AI chat state `query`. */
+const resetQueryWire = wireCommit('setQuery', '')
+
+/** Opens the dock. */
+const openDockWire = wireCommit('setIsDockOpen', true)
+
+/** Closes the dock. */
+const closeDockWire = wireCommit('setIsDockOpen', false)
+
+/** Opens the fullscreen chat. */
+const openChatWire = wireCommit('setIsChatOpen', true)
+
+/** Closes the fullscreen chat. */
+const closeChatWire = wireCommit('setIsChatOpen', false)
 
 /** Sets the origin for the AI chat requests. */
 const saveAiChatOriginWire = wireDispatch('saveOrigin', ({ metadata }) => metadata)
@@ -59,6 +84,7 @@ export const aiChatWiring = createWiring({
     setExtraParamsWire,
   },
   SearchResponseChanged: {
+    setQueryWire,
     setSearchTotalResultsWire,
     saveAiChatOriginWire,
   },
@@ -69,10 +95,32 @@ export const aiChatWiring = createWiring({
   AiChatThreadChanged: {
     cancelFollowupsOnThreadChangeWire,
   },
+  UserClearedQuery: {
+    resetQueryWire,
+    resetSearchTotalResultsWire,
+  },
+  UserBrowsedToCategory: {
+    resetQueryWire,
+    resetSearchTotalResultsWire,
+  },
   UserSentAChatMessage: {
     sendChatMessageWire,
   },
   UserClickedStopAiChat: {
     stopChatWire,
+  },
+  UserOpenedAiChatDock: {
+    openDockWire,
+  },
+  UserClosedAiChatDock: {
+    closeDockWire,
+  },
+  UserOpenedAiChat: {
+    openChatWire,
+    closeDockWire,
+  },
+  UserClosedAiChat: {
+    closeChatWire,
+    openDockWire,
   },
 })

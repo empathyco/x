@@ -1,6 +1,8 @@
 <template>
   <MainModal :animation="modalAnimation">
     <div class="xds:h-full xds:bg-neutral-0 xds:layout">
+      <!-- AI CHAT: the dock the AI chat button opens, and the fullscreen chat -->
+      <HomeAiChat />
       <div class="xds:layout-container xds:layout-max-width-md xds:layout-min-margin-48">
         <!-- HEADER -->
         <header class="xds:layout-item xds:border-b-1 xds:border-b-neutral-25 xds:pt-32 xds:pb-16">
@@ -23,6 +25,10 @@
                 >
                   Clear
                 </ClearSearchInput>
+                <!-- AI CHAT BUTTON: opens the dock of the AI chat -->
+                <AiChatButton
+                  class="xds:input-group-button xds:input-group-button-rectangle xds:input-group-button-ghost"
+                />
                 <SearchButton aria-label="Search" class="xds:input-group-button-primary">
                   <SearchIcon />
                 </SearchButton>
@@ -588,6 +594,7 @@ import {
 import { use$x, useState } from '@x/composables'
 import { infiniteScroll } from '@x/directives'
 import { AiCarousel } from '@x/x-modules/ai'
+import { AiChatButton } from '@x/x-modules/ai-chat'
 import { RenderlessExtraParams } from '@x/x-modules/extra-params'
 import { NextQueriesList, NextQuery, NextQueryPreview } from '@x/x-modules/next-queries'
 import {
@@ -629,6 +636,7 @@ import Scroll from '../../../src/x-modules/scroll/components/scroll.vue'
 import Banner from './banner.vue'
 import DisplayResultProvider from './display-result-provider.vue'
 import FacetsAside from './facets-aside.vue'
+import HomeAiChat from './home-ai-chat.vue'
 import PredictiveLayer from './predictive-layer.vue'
 import Result from './result.vue'
 import VendorRelatedPrompt from './vendor-related-prompt.vue'

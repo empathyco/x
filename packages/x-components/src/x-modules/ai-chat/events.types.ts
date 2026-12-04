@@ -46,4 +46,32 @@ export interface AiChatXEvents {
    * Payload: The selected {@link @empathyco/x-types#AiChatFollowup | follow-up}.
    */
   UserSelectedAnAiChatFollowup: AiChatFollowup
+  /**
+   * The user opened the dock, through the `AiChatButton` component.
+   */
+  UserOpenedAiChatDock: void
+  /**
+   * The user closed the dock, through its close button or the Esc key.
+   */
+  UserClosedAiChatDock: void
+  /**
+   * The user opened the fullscreen chat, for example asking a question in the `AiChatDock`. It
+   * closes the dock.
+   */
+  UserOpenedAiChat: void
+  /**
+   * The user closed the fullscreen chat, through the back button of the `AiChatModal` or the Esc
+   * key. It goes back to the results, with the dock open.
+   */
+  UserClosedAiChat: void
+  /**
+   * Whether the dock is open has changed.
+   * Payload: The new value.
+   */
+  AiChatDockOpenChanged: boolean
+  /**
+   * Whether the fullscreen chat is open has changed.
+   * Payload: The new value.
+   */
+  AiChatOpenChanged: boolean
 }
