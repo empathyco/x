@@ -69,6 +69,11 @@ export interface AiChatMessagesUi {
   assistantMessage?: AiChatUiClass
   /** The text of a message from the user (its line breaks are kept). */
   userMessageText?: AiChatUiClass
+  /**
+   * The content of a message from the assistant: the root of its rendered Markdown. For example,
+   * `'xds:prose'` styles the answers with the design system.
+   */
+  content?: AiChatUiClass
 }
 
 /**
@@ -96,4 +101,82 @@ export interface AiChatUi {
   welcome?: AiChatUiClass
   /** The element of the disclaimer, shown under the prompt. */
   disclaimer?: AiChatUiClass
+  /**
+   * The content of each answer of the assistant: the root of its rendered Markdown. For example,
+   * `:ui="{ content: 'xds:prose' }"` styles the answers with the design system. It is added to the
+   * `content` of the `ui` of the `messages` prop, if any.
+   */
+  content?: AiChatUiClass
+}
+
+/**
+ * The elements of the `AiChatSteps` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatStepsUi {
+  /** The root element, the `details` that folds the steps. */
+  root?: AiChatUiClass
+  /** The `summary` of the steps, that opens and folds them. */
+  summary?: AiChatUiClass
+  /** The list of steps. */
+  list?: AiChatUiClass
+  /** The element of each step. */
+  step?: AiChatUiClass
+  /** The icon of each step: a spinner while it runs, and a check when it is done. */
+  stepIcon?: AiChatUiClass
+  /** The label of each step (the label of its tool). */
+  stepLabel?: AiChatUiClass
+  /** The query of each step, when its tool was called with one. */
+  stepQuery?: AiChatUiClass
+}
+
+/**
+ * The elements of the `AiChatFootprint` component that can be styled with its `ui` prop.
+ * Each one keeps its default `x-ai-chat-*` class, and the classes of `ui` are added to it.
+ *
+ * @public
+ */
+export interface AiChatFootprintUi {
+  /** The root element, that contains the route, the duration and the tokens. */
+  root?: AiChatUiClass
+  /** The route the agent took. */
+  route?: AiChatUiClass
+  /** The duration of the run. */
+  duration?: AiChatUiClass
+  /** The tokens the run used. */
+  tokens?: AiChatUiClass
+}
+
+/**
+ * The props of the `AiChatSteps` part of `AiChatMessages` and `AiChat`, set through their `steps`
+ * prop, for example `:steps="{ toolLabels: { catalog_search: 'Searching the catalog' } }"`.
+ *
+ * @public
+ */
+export interface AiChatStepsPartProps extends AiChatPartProps<AiChatStepsUi> {
+  /** The labels of the tools, by tool name. A tool without label shows its name. */
+  toolLabels?: Record<string, string>
+  /** The text of the summary while the run is in progress. */
+  runningText?: string
+  /** Builds the text of the summary once the run ends, from the number of steps. */
+  doneText?: (count: number) => string
+}
+
+/**
+ * The props of the `AiChatFootprint` part of `AiChatMessages` and `AiChat`, set through their
+ * `footprint` prop, for example `:footprint="{ routeLabels: { agent: 'Agent' } }"`.
+ *
+ * @public
+ */
+export interface AiChatFootprintPartProps extends AiChatPartProps<AiChatFootprintUi> {
+  /** The labels of the routes, by route name. A route without label shows its name. */
+  routeLabels?: Record<string, string>
+  /** Builds the text of the route from its label. */
+  routeText?: (label: string) => string
+  /** Builds the text of the duration from the milliseconds the run lasted. */
+  durationText?: (durationMs: number) => string
+  /** Builds the text of the tokens from the tokens the run used. */
+  tokensText?: (tokens: number) => string
 }

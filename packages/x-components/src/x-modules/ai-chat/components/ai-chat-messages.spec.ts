@@ -2,17 +2,39 @@ import type { Message } from '@ag-ui/client'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { getDataTestSelector } from '../../../__tests__/utils'
+import AiChatFootprint from './ai-chat-footprint.vue'
 import AiChatMarkdown from './ai-chat-markdown.vue'
 import AiChatMessages from './ai-chat-messages.vue'
+import AiChatSteps from './ai-chat-steps.vue'
 
 const ROOT = getDataTestSelector('ai-chat-messages')
 const USER_MESSAGE = getDataTestSelector('ai-chat-user-message')
 const ASSISTANT_MESSAGE = getDataTestSelector('ai-chat-assistant-message')
+const STEPS = getDataTestSelector('ai-chat-steps')
+const FOOTPRINT = getDataTestSelector('ai-chat-footprint')
 
 const messages: Message[] = [
   { id: 'system-1', role: 'system', content: 'You are a helpful assistant.' },
   { id: 'user-1', role: 'user', content: 'running shoes' },
   { id: 'assistant-1', role: 'assistant', content: 'Here are some **running shoes**.' },
+]
+
+/** A run with a tool call in its own assistant message, before the one with the text. */
+const runWithSteps: Message[] = [
+  { id: 'user-1', role: 'user', content: 'running shoes' },
+  {
+    id: 'tool-1',
+    role: 'assistant',
+    toolCalls: [
+      {
+        id: 'tool-1',
+        type: 'function',
+        function: { name: 'catalog_search', arguments: '{"query":"running shoes"}' },
+      },
+    ],
+  },
+  { id: 'result-1', role: 'tool', toolCallId: 'tool-1', content: '12 products' },
+  { id: 'assistant-1', role: 'assistant', content: 'These are the best ones.' },
 ]
 
 function render(props: Partial<InstanceType<typeof AiChatMessages>['$props']> = {}) {
@@ -145,5 +167,105 @@ describe('aiChatMessages', () => {
     await new Promise(resolve => setTimeout(resolve, 0))
 
     expect(element.scrollTop).toBe(1000)
+  })
+
+  it('renders the steps of a run before its answer, and not the messages with only tool calls', () => {
+    const wrapper = render({
+      messages: runWithSteps,
+      steps: { toolLabels: { catalog_search: 'Searching the catalog' }, ui: { root: 'steps-a' } },
+    })
+    const children = wrapper.find(ROOT).element.children
+
+    expect(wrapper.findAll(ASSISTANT_MESSAGE)).toHaveLength(1)
+    expect(children[0].getAttribute('data-test')).toBe('ai-chat-user-message')
+    expect(children[1].getAttribute('data-test')).toBe('ai-chat-steps')
+    expect(children[2].getAttribute('data-test')).toBe('ai-chat-assistant-message')
+    expect(wrapper.find(STEPS).classes()).toContain('steps-a')
+    expect(wrapper.find(STEPS).text()).toContain('Searching the catalog')
+  })
+
+  it('renders the steps open while the run is in progress, and folded once it ends', async () => {
+    const wrapper = render({ messages: runWithSteps, streaming: true })
+
+    expect(wrapper.findComponent(AiChatSteps).props('running')).toBe(true)
+
+    await wrapper.setProps({ streaming: false })
+
+    expect(wrapper.findComponent(AiChatSteps).props('running')).toBe(false)
+  })
+
+  it('only marks the steps of the last run as running', () => {
+    const wrapper = render({
+      messages: [...runWithSteps, { id: 'user-2', role: 'user', content: 'and socks?' }],
+      streaming: true,
+    })
+
+    expect(wrapper.findComponent(AiChatSteps).props('running')).toBe(false)
+  })
+
+  it('does not render the steps of a run without tool calls', () => {
+    const wrapper = render()
+
+    expect(wrapper.find(STEPS).exists()).toBe(false)
+  })
+
+  it('renders the footprint of a run after its last message, once it ends', async () => {
+    const wrapper = render({
+      messages: runWithSteps,
+      streaming: true,
+      footprints: { 'user-1': { route: 'agent', durationMs: 2000, tokens: 300 } },
+      footprint: { routeLabels: { agent: 'Agent' }, ui: { root: 'footprint-a' } },
+    })
+
+    expect(wrapper.find(FOOTPRINT).exists()).toBe(false)
+
+    await wrapper.setProps({ streaming: false })
+    const children = wrapper.find(ROOT).element.children
+
+    expect(children[children.length - 1].getAttribute('data-test')).toBe('ai-chat-footprint')
+    expect(wrapper.find(FOOTPRINT).classes()).toContain('footprint-a')
+    expect(wrapper.find(FOOTPRINT).text()).toContain('Agent mode')
+    expect(wrapper.findComponent(AiChatFootprint).props('footprint')).toStrictEqual({
+      route: 'agent',
+      durationMs: 2000,
+      tokens: 300,
+    })
+  })
+
+  it('renders the footprint of a previous run while the last one is in progress', () => {
+    const wrapper = render({
+      messages: [...runWithSteps, { id: 'user-2', role: 'user', content: 'and socks?' }],
+      streaming: true,
+      footprints: { 'user-1': { tokens: 300 } },
+    })
+
+    expect(wrapper.findAll(FOOTPRINT)).toHaveLength(1)
+  })
+
+  it('replaces the steps and the footprint through their slots', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: { messages: runWithSteps, footprints: { 'user-1': { tokens: 300 } } },
+      slots: {
+        steps: `<span data-test="custom-steps">
+                  {{ params.run.id }}|{{ params.steps.length }}|{{ params.running }}
+                </span>`,
+        footprint: `<span data-test="custom-footprint">
+                      {{ params.run.id }}|{{ params.footprint.tokens }}
+                    </span>`,
+      },
+    })
+
+    expect(wrapper.find(getDataTestSelector('custom-steps')).text()).toBe('user-1|1|false')
+    expect(wrapper.find(getDataTestSelector('custom-footprint')).text()).toBe('user-1|300')
+  })
+
+  it('adds the `content` classes of `ui` to the Markdown of the assistant messages', () => {
+    const wrapper = render({ ui: { content: 'xds:prose' } })
+
+    expect(wrapper.findComponent(AiChatMarkdown).props('ui')).toStrictEqual({ root: 'xds:prose' })
+    expect(wrapper.find(getDataTestSelector('ai-chat-markdown')).classes()).toEqual([
+      'x-ai-chat-markdown',
+      'xds:prose',
+    ])
   })
 })

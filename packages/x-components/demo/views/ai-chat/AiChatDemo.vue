@@ -48,6 +48,9 @@
       :disclaimer-text="`Talking to the real \`${instance}\` agent.`"
       placeholder="Ask something…"
       :forwarded-props="forwardedProps"
+      :ui="{ content: 'xds:prose' }"
+      :steps="{ toolLabels }"
+      :footprint="{ routeLabels }"
       data-test="ai-chat-demo"
     />
   </main>
@@ -55,6 +58,7 @@
 
 <script setup lang="ts">
 import type { SnippetConfig } from '@x/x-installer'
+import type { AgUiCustomEventHandler } from '@x/x-modules/ai-chat'
 import { DefaultSessionService } from '@empathyco/x-utils'
 import { useState } from '@x/composables'
 import { XPlugin } from '@x/plugins'
@@ -112,6 +116,37 @@ const forwardedProps = computed(() => ({
   pivots: pivots.value,
   ...(consent.value && { tagging: { session: DefaultSessionService.instance.getSessionId() } }),
 }))
+
+/** Labels of the tools of the agent, shown in the steps of each answer. */
+const toolLabels = {
+  docs_search: 'Searching the knowledge base',
+  catalog_search: 'Searching the catalog',
+  catalog_semantic: 'Looking for similar products',
+  list_documents: 'Exploring collections',
+  fetch_chunks: 'Reading documents',
+  grep_chunks: 'Searching the documents',
+}
+
+/** Labels of the routes of the agent, shown in the footprint of each answer. */
+const routeLabels = { fast: 'Fast', agent: 'Agent' }
+
+/**
+ * Sets the footprint of the run from the `metadata` event the agent sends at the end of each
+ * run. Only for this demo: the temporary transport of the module will do it (see #2223).
+ */
+const setFootprintFromMetadata: AgUiCustomEventHandler = event => {
+  const value = event.value as
+    | { path?: string; totalDurationMs?: number; tokensUsed?: { total?: number } }
+    | undefined
+  XPlugin.store.commit('x/aiChat/setRunFootprint', {
+    route: value?.path,
+    durationMs: value?.totalDurationMs,
+    tokens: value?.tokensUsed?.total,
+  })
+}
+XPlugin.store.commit('x/aiChat/mergeConfig', {
+  customEventHandlers: { metadata: setFootprintFromMetadata },
+})
 
 watch(
   instance,
@@ -262,6 +297,43 @@ watch(
 
 .x-ai-chat-prompt-stop-button {
   background: #c62828;
+}
+
+.x-ai-chat-steps,
+.x-ai-chat-footprint {
+  align-self: flex-start;
+  color: #666;
+  font-size: 0.8125rem;
+}
+
+.x-ai-chat-steps-list {
+  margin: 4px 0 0;
+  padding-inline-start: 12px;
+  list-style: none;
+  border-inline-start: 1px solid #d9d9d9;
+}
+
+.x-ai-chat-step {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0;
+}
+
+.x-ai-chat-step-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.x-ai-chat-step-query {
+  color: #1a1a1a;
+}
+
+.x-ai-chat-footprint {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 0.75rem;
 }
 
 .x-ai-chat-welcome,

@@ -1,9 +1,15 @@
-import type { ActivityMessage, AssistantMessage, Message, ToolMessage } from '@ag-ui/client'
+import type {
+  ActivityMessage,
+  AssistantMessage,
+  Message,
+  ToolMessage,
+  UserMessage,
+} from '@ag-ui/client'
 
 /**
  * A step of the agent: a tool call with its arguments and, once it ends, its result.
  *
- * @internal
+ * @public
  */
 export interface AgUiStep {
   /** Id of the tool call. */
@@ -25,7 +31,33 @@ export interface AgUiStep {
 }
 
 /**
+ * A run of the agent, as it is in the messages of the conversation: the user message that
+ * started it and every message the agent answered with, until the next user message.
+ *
+ * @remarks AG-UI messages carry no run id, but every run of the chat starts with one user
+ * message, so the runs are the groups of messages that start at a user message. A run can have
+ * several assistant messages (for example, one with the tool calls and another one with the
+ * text), and its steps and footprint belong to all of them.
+ *
+ * @public
+ */
+export interface AgUiRun {
+  /**
+   * Id of the run in the conversation: the id of its user message, or the id of its first
+   * message when the conversation does not start with a user message.
+   */
+  id: string
+  /** The user message that started the run, if any. */
+  userMessage?: UserMessage
+  /** The messages of the run after the user message, in order. */
+  messages: Message[]
+  /** The steps (tool calls) of the run, in order. */
+  steps: AgUiStep[]
+}
+
+/**
  * Checks if a message is an assistant message.
+ *
  *
  * @param message - The message to check.
  * @returns True if the message is an assistant message.
@@ -92,6 +124,31 @@ export function getSteps(messages: readonly Message[]): AgUiStep[] {
       }
     }),
   )
+}
+
+/**
+ * Gets the runs of the conversation: its messages grouped by the user message that starts each
+ * run, with the steps of each run.
+ *
+ * @param messages - The messages of the conversation.
+ * @returns The runs of the conversation, in order.
+ * @internal
+ */
+export function getRuns(messages: readonly Message[]): AgUiRun[] {
+  const runs: AgUiRun[] = []
+  messages.forEach(message => {
+    if (message.role === 'user') {
+      runs.push({ id: message.id, userMessage: message, messages: [], steps: [] })
+    } else if (runs.length === 0) {
+      runs.push({ id: message.id, messages: [message], steps: [] })
+    } else {
+      runs[runs.length - 1].messages.push(message)
+    }
+  })
+  runs.forEach(run => {
+    run.steps = getSteps(run.messages)
+  })
+  return runs
 }
 
 /**

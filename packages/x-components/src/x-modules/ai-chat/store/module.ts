@@ -3,6 +3,7 @@ import type { QueryOrigin, QueryOriginInit } from '../../../types'
 import type {
   AiChatActionContext,
   AiChatMessageInput,
+  AiChatRunFootprint,
   AiChatState,
   AiChatXStoreModule,
 } from './types'
@@ -10,7 +11,12 @@ import { XPlugin } from '../../../plugins'
 import { mergeConfig, setConfig } from '../../../store/utils/config-store.utils'
 import { createOrigin } from '../../../utils/origin'
 import { getAiChatController } from './chat.controller'
-import { applyChatState, createAiChatState, parseChatMessageInput } from './utils'
+import {
+  applyChatState,
+  createAiChatState,
+  mergeRunFootprint,
+  parseChatMessageInput,
+} from './utils'
 
 /**
  * Gets the AG-UI chat that backs the module, exposing it through the Vuex store.
@@ -57,6 +63,9 @@ export const aiChatXStoreModule: AiChatXStoreModule = {
       state.searchTotalResults = totalResults
     },
     applyChatState,
+    setRunFootprint(state: AiChatState, footprint: Partial<AiChatRunFootprint>) {
+      mergeRunFootprint(state, footprint)
+    },
   },
   actions: {
     async sendChatMessage(context, input: AiChatMessageInput) {
