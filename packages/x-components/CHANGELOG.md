@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.5.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.4.0...@empathyco/x-components@21.5.0) (2026-12-04)
+
+### Features
+
+* **ai-chat:** add the AiChatDock, AiChatButton and AiChatModal components (ENG-2780) (#2239)
+
+
 ## [21.4.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.3.0...@empathyco/x-components@21.4.0) (2026-12-04)
 
 ### Features
