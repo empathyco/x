@@ -3,7 +3,13 @@ import type { AiChatFollowup } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { ConfigMutations, XActionContext, XStoreModule } from '../../../store'
 import type { QueryOrigin, QueryOriginInit } from '../../../types'
-import type { AgUiChatState, AgUiRunError, AgUiRunParameters, AgUiRunStatus } from '../agui'
+import type {
+  AgUiChatState,
+  AgUiRun,
+  AgUiRunError,
+  AgUiRunParameters,
+  AgUiRunStatus,
+} from '../agui'
 import type { AiChatConfig } from '../config.types'
 
 /**
@@ -13,6 +19,22 @@ import type { AiChatConfig } from '../config.types'
  * @public
  */
 export type AiChatMessageInput = string | { content: string; parameters?: AgUiRunParameters }
+
+/**
+ * The footprint of a run of the agent: the route it took, how long it lasted and the tokens it
+ * used. Every field is optional, as each one is only known when the agent sends it (or, for the
+ * duration, when the run finishes).
+ *
+ * @public
+ */
+export interface AiChatRunFootprint {
+  /** The route the agent took to answer (for example `fast` or `agent`). */
+  route?: string
+  /** How long the run lasted, in milliseconds. */
+  durationMs?: number
+  /** The tokens the run used. */
+  tokens?: number
+}
 
 /**
  * The state of the {@link AiChatXModule}. It holds the module configuration and request data,
@@ -52,6 +74,15 @@ export interface AiChatState {
    * conversation changes.
    */
   followups: AiChatFollowup[]
+  /**
+   * The footprints of the runs of the conversation, by run id (the id of the user message that
+   * started the run, see {@link AgUiRun}). The duration of a finished run is measured by the
+   * store when the agent does not send it, and the rest of the fields are set with the
+   * `setRunFootprint` mutation.
+   */
+  footprints: Record<string, AiChatRunFootprint>
+  /** When the run in progress started, as a timestamp in milliseconds, to measure its duration. */
+  runStartedAt: number | undefined
 }
 
 /**
@@ -92,6 +123,13 @@ export interface AiChatMutations extends ConfigMutations<AiChatState> {
    * @param followups - The new follow-ups.
    */
   setFollowups: (followups: AiChatFollowup[]) => void
+  /**
+   * Merges the given fields into the footprint of the last run of the conversation (the one in
+   * progress, or the last one that ended). For example, a `CUSTOM` event handler can set the route
+   * and the tokens the agent sends. It does nothing when the conversation has no user message yet.
+   * @param footprint - The fields of the footprint to set.
+   */
+  setRunFootprint: (footprint: Partial<AiChatRunFootprint>) => void
 }
 
 /**

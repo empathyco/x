@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.3.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.2.0...@empathyco/x-components@21.3.0) (2026-12-04)
+
+### Features
+
+* **ai-chat:** add the steps and footprint of each answer (ENG-2777) (#2236)
+
+
 ## [21.2.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.1.1...@empathyco/x-components@21.2.0) (2026-12-03)
 
 ### Features

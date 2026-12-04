@@ -92,6 +92,8 @@ describe('aiChat store', () => {
     expect(state.threadId.length).toBeGreaterThan(0)
     expect(state.followups).toStrictEqual([])
     expect(state.config.maxFollowups).toBe(4)
+    expect(state.footprints).toStrictEqual({})
+    expect(state.runStartedAt).toBeUndefined()
   })
 
   it('sends a message through the aiChat adapter and updates the state', async () => {
@@ -232,6 +234,71 @@ describe('aiChat store', () => {
     )
   })
 
+  it('measures the duration of a finished run, keyed by its user message', async () => {
+    installAiChat()
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'running', 'the run to start')
+    expect(getModuleState().runStartedAt).toBeTypeOf('number')
+
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    const state = getModuleState()
+    const userMessage = state.messages.find(message => message.role === 'user')!
+    expect(state.runStartedAt).toBeUndefined()
+    expect(Object.keys(state.footprints)).toStrictEqual([userMessage.id])
+    expect(state.footprints[userMessage.id].durationMs).toBeGreaterThanOrEqual(0)
+  })
+
+  it('merges the footprint set by a custom event handler, keeping the duration of the agent', async () => {
+    installAiChat()
+    XPlugin.store.commit('x/aiChat/mergeConfig', {
+      customEventHandlers: {
+        metadata: () => {
+          XPlugin.store.commit('x/aiChat/setRunFootprint', { route: 'agent', tokens: 1200 })
+          XPlugin.store.commit('x/aiChat/setRunFootprint', { durationMs: 3400 })
+        },
+      },
+    })
+
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    const state = getModuleState()
+    const userMessage = state.messages.find(message => message.role === 'user')!
+    expect(state.footprints[userMessage.id]).toStrictEqual({
+      route: 'agent',
+      tokens: 1200,
+      durationMs: 3400,
+    })
+  })
+
+  it('does not set a footprint for a stopped run', async () => {
+    installAiChat({
+      aiChat: vi.fn(async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+        createSseResponse(toSse(getAgentStream('run-1').slice(0, 3)), {
+          hang: true,
+          signal: options?.properties?.signal,
+        }),
+      ),
+    })
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'running', 'the run to start')
+
+    void XPlugin.store.dispatch('x/aiChat/stopChat')
+    await waitFor(() => getModuleState().status === 'stopped', 'the run to stop')
+
+    expect(getModuleState().footprints).toStrictEqual({})
+    expect(getModuleState().runStartedAt).toBeUndefined()
+  })
+
+  it('does nothing when a footprint is set before the first user message', () => {
+    installAiChat()
+
+    XPlugin.store.commit('x/aiChat/setRunFootprint', { route: 'agent' })
+
+    expect(getModuleState().footprints).toStrictEqual({})
+  })
+
   it('applies a snapshot of the chat committed through the bridge', () => {
     installAiChat()
 
@@ -259,6 +326,7 @@ describe('aiChat store', () => {
     const state = getModuleState()
     expect(state.status).toBe('idle')
     expect(state.threadId).not.toBe(threadId)
+    expect(state.footprints).toStrictEqual({})
   })
 })
 
@@ -283,6 +351,28 @@ describe('aiChat store (Vuex fallback backend)', () => {
 
     expect(aiChat).toHaveBeenCalledTimes(1)
     expect(getModuleState().messages.some(m => m.role === 'assistant')).toBe(true)
+    expect(Object.values(getModuleState().footprints)).toStrictEqual([
+      { durationMs: expect.any(Number) },
+    ])
+  })
+
+  it('merges the footprint of the last run when the module is forced to Vuex', async () => {
+    const options: Partial<XPluginOptions> = {
+      adapter: { ...getMockedAdapter(), aiChat: defaultAiChat() as XComponentsAdapter['aiChat'] },
+      initialXModules: [aiChatXModule],
+      __PRIVATE__xModules: {
+        aiChat: { storeModule: { getters: { __forceVuex: () => 1 } } } as never,
+      },
+    }
+    mount({ template: '<div/>' }, { global: { plugins: [installNewXPlugin(options)] } })
+    void XPlugin.store.dispatch('x/aiChat/sendChatMessage', 'running shoes')
+    await waitFor(() => getModuleState().status === 'finished', 'the run to finish')
+
+    XPlugin.store.commit('x/aiChat/setRunFootprint', { route: 'fast' })
+
+    expect(Object.values(getModuleState().footprints)).toStrictEqual([
+      { durationMs: expect.any(Number), route: 'fast' },
+    ])
   })
 
   it('requests and saves the follow-ups when the run finishes, when the module is forced to Vuex', async () => {
