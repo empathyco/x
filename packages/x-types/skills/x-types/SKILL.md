@@ -11,9 +11,8 @@ are type guards.
 ## Models
 
 - Results: `Result`, `ResultPrice`, `ResultVariant`, `ResultLabel` (badges and ribbons of
-  `Result.labels`, mapped by the adapter; its position is a generic, `image-top-start` by default)
-  and `ResultLabelStyle` (closed look: `color`, `background`, `padding`, `border`,
-  `borderRadius`, `width`).
+  `Result.labels`, built by the adapter; its position is a generic, `image-top-start` by default;
+  the project styles each label by its `id`).
 - Facets: `Facet`, `SimpleFacet`, `HierarchicalFacet`, `NumberRangeFacet`,
   `EditableNumberRangeFacet`, `SliderFacet`.
 - Filters: `Filter`, `SimpleFilter`, `HierarchicalFilter`, `BooleanFilter`,
