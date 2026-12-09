@@ -17,6 +17,16 @@ import type { SnippetConfig } from '../../x-installer/api/api.types'
 export type ResultLabelDefaultPosition = 'image-top-start'
 
 /**
+ * Where a result label comes from:
+ * - `result`: a label declared in {@link ResultLabelsConfig.labels}, computed from the data of
+ * the result. Label data from the feed or the index is mapped into the result by the adapter.
+ * - `vendor`: a label sent by a vendor through the `vendor` x-module.
+ *
+ * @public
+ */
+export type ResultLabelSource = 'result' | 'vendor'
+
+/**
  * The tagging URLs of a result label, for labels that are tracked (e.g. vendor labels).
  *
  * @public
@@ -39,7 +49,7 @@ export interface ResultLabelTagging {
  * const label: ResultLabel<MyPositions> = {
  *   id: 'new',
  *   position: 'after-title',
- *   source: 'config',
+ *   source: 'result',
  *   text: 'New',
  * }
  * ```
@@ -54,24 +64,14 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   id: string
   /** The position of the label in the result card. */
   position: Position
-  /**
-   * Where the label comes from: `config` for the labels declared in
-   * {@link ResultLabelsConfig.labels}, or the id of the {@link ResultLabelsSource} or
-   * {@link ResultLabelsAsyncSource} that provided it.
-   */
-  source: string
+  /** Where the label comes from. */
+  source: ResultLabelSource
   /** The text of the label. */
   text?: string
   /** The URL of an image or icon of the label. */
   image?: string
   /** The alternative text of the image, when the label has no text. */
   alt?: string
-  /**
-   * Markup of the label, for trusted sources that send labels as HTML.
-   *
-   * @remarks It is rendered as it is, without sanitizing it. Use it only with trusted sources.
-   */
-  html?: string
   /** The priority of the label inside its position. Higher first. Defaults to `0`. */
   priority?: number
   /** CSS classes added to the label. */
@@ -83,17 +83,6 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   /** Free data of the label (e.g. a campaign id). */
   metadata?: Dictionary<unknown>
 }
-
-/**
- * A result label as provided by a source. The `source` field is assigned under the hood with
- * the id of the source.
- *
- * @public
- */
-export type ResultLabelInput<Position extends string = ResultLabelDefaultPosition> = Omit<
-  ResultLabel<Position>,
-  'source'
->
 
 /**
  * The data available to compute and to show or hide a result label.
@@ -123,7 +112,8 @@ export type ResultLabelValue<Value, SomeResult extends Result = Result> =
 
 /**
  * A result label declared by the project. The labels declared once are resolved for every
- * result.
+ * result, with `result` as their {@link ResultLabelSource}. Label data that comes from the feed
+ * or the index must be mapped into the result by the adapter, and read here from the result.
  *
  * @example
  * ```ts
@@ -161,7 +151,7 @@ export interface ResultLabelConfig<
   /**
    * Decides if the label is shown for a result: from the data of the result (e.g. it is new),
    * the date (seasonal labels), the query or the snippet config. If it is not provided, the label
-   * is shown when it has a text, an image or HTML.
+   * is shown when it has a text or an image.
    */
   visibilityFn?: (context: ResultLabelContext<SomeResult>) => boolean
   /** Free data of the label (e.g. a campaign id). */
@@ -169,81 +159,14 @@ export interface ResultLabelConfig<
 }
 
 /**
- * A source of labels computed from the data of each result, such as feed fields mapped by the
- * adapter (e.g. a `badges` or `ribbons` list).
- *
- * @example
- * ```ts
- * const ribbonsSource: ResultLabelsSource<MyResult> = {
- *   id: 'ribbons',
- *   getLabels: ({ result }) =>
- *     result.ribbons?.map(ribbon => ({ id: ribbon, text: ribbon, position: 'image-top-start' })),
- * }
- * ```
- *
- * @public
- */
-export interface ResultLabelsSource<
-  SomeResult extends Result = Result,
-  Position extends string = ResultLabelDefaultPosition,
-> {
-  /** The id of the source. It is set as the {@link ResultLabel.source} of its labels. */
-  id: string
-  /**
-   * Returns the labels of a result.
-   *
-   * @param context - The {@link ResultLabelContext} of the result.
-   * @returns The labels of the result, if any.
-   */
-  getLabels: (context: ResultLabelContext<SomeResult>) => ResultLabelInput<Position>[] | undefined
-}
-
-/**
- * The data available to an async source to fetch the labels of several results.
- *
- * @public
- */
-export type ResultLabelsFetchContext = Omit<ResultLabelContext, 'result'>
-
-/**
- * A source of labels that fetches them for several results at once, such as an external
- * endpoint of the client. It is called with the results of a page, so a single request covers
- * them all.
- *
- * @public
- */
-export interface ResultLabelsAsyncSource<
-  SomeResult extends Result = Result,
-  Position extends string = ResultLabelDefaultPosition,
-> {
-  /** The id of the source. It is set as the {@link ResultLabel.source} of its labels. */
-  id: string
-  /**
-   * Fetches the labels of several results.
-   *
-   * @param results - The results to fetch the labels of.
-   * @param context - The {@link ResultLabelsFetchContext}.
-   * @returns A promise of the labels of the results, by result id. Results without labels can be
-   * left out.
-   */
-  fetchLabels: (
-    results: SomeResult[],
-    context: ResultLabelsFetchContext,
-  ) => Promise<Dictionary<ResultLabelInput<Position>[]>>
-}
-
-/**
  * The configuration of the result labels of a project. It is declared once and used for every
  * result.
  *
- * @remarks How the labels of a result are combined:
- * - The labels of {@link ResultLabelsConfig.labels} and of every source are put together.
- * - If two labels have the same id, the one with the highest priority is kept. On a tie, the
- * first one wins, in this order: the declared labels, then the sources in the order of
- * {@link ResultLabelsConfig.sources}.
- * - The labels are grouped by position and sorted by priority, higher first. Labels with the same
- * priority keep the order above.
- * - {@link ResultLabelsConfig.maxPerPosition} drops the labels over the limit of each position.
+ * @remarks Labels come only from two places: the labels declared here, computed from the
+ * result, and the labels sent by a vendor through the `vendor` x-module. The labels of a result
+ * are grouped by position and sorted by priority, higher first. Labels with the same priority
+ * keep the order of {@link ResultLabelsConfig.labels}.
+ * {@link ResultLabelsConfig.maxPerPosition} drops the labels over the limit of each position.
  *
  * @example
  * ```ts
@@ -262,11 +185,6 @@ export interface ResultLabelsConfig<
 > {
   /** The labels declared by the project. */
   labels?: ResultLabelConfig<SomeResult, Position>[]
-  /** The sources that provide labels for the results, in order of precedence. */
-  sources?: (
-    | ResultLabelsSource<SomeResult, Position>
-    | ResultLabelsAsyncSource<SomeResult, Position>
-  )[]
   /**
    * The maximum number of labels of each position. A number applies to every position, and a
    * dictionary sets it by position. Positions without a limit show all their labels.

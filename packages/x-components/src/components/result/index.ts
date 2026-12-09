@@ -7,6 +7,5 @@ export { default as BasePlaceholderImage } from './base-result-placeholder-image
 export { default as BaseResultPreviousPrice } from './base-result-previous-price.vue'
 export { default as BaseResultRating } from './base-result-rating.vue'
 export * from './result-labels.types'
-export * from './result-labels.utils'
 export { default as ResultVariantSelector } from './result-variant-selector.vue'
 export { default as ResultVariantsProvider } from './result-variants-provider.vue'
