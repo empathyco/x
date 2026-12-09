@@ -1,7 +1,5 @@
 import type { Result } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
-import type { StyleValue } from 'vue'
-import type { VueCSSClasses } from '../../utils/types'
 import type { SnippetConfig } from '../../x-installer/api/api.types'
 
 /**
@@ -27,6 +25,34 @@ export type ResultLabelDefaultPosition = 'image-top-start'
 export type ResultLabelSource = 'result' | 'vendor'
 
 /**
+ * The look of a result label. It is a closed set of options, simple enough to be set by a vendor
+ * or a client without writing CSS. Every value is optional and is a CSS value. The rest of the look
+ * comes from the styles of the project.
+ *
+ * @example
+ * ```ts
+ * const style: ResultLabelStyle = {
+ *   color: '#ffffff',
+ *   background: '#d90612',
+ *   padding: '2px 8px',
+ *   border: '1px solid #a0040d',
+ * }
+ * ```
+ *
+ * @public
+ */
+export interface ResultLabelStyle {
+  /** The color of the text (e.g. `#ffffff`). */
+  color?: string
+  /** The background color (e.g. `#d90612`). */
+  background?: string
+  /** The space around the text (e.g. `2px 8px`). */
+  padding?: string
+  /** The border (e.g. `1px solid #a0040d`). */
+  border?: string
+}
+
+/**
  * A result label resolved for a result and ready to be rendered.
  *
  * @example
@@ -44,8 +70,8 @@ export type ResultLabelSource = 'result' | 'vendor'
  */
 export interface ResultLabel<Position extends string = ResultLabelDefaultPosition> {
   /**
-   * The id of the label. It must be unique among the labels of a result. It can be used by the
-   * project to style the label (e.g. `new`, `black-friday`, `free-shipping`).
+   * The id of the label. It must be unique among the labels of a result. The project can use it
+   * to style the label beyond {@link ResultLabelStyle} (e.g. `new`, `black-friday`).
    */
   id: string
   /** The position of the label in the result card. */
@@ -60,10 +86,8 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   alt?: string
   /** The priority of the label inside its position. Higher first. Defaults to `0`. */
   priority?: number
-  /** CSS classes added to the label. */
-  cssClass?: VueCSSClasses
-  /** Inline styles added to the label. */
-  style?: StyleValue
+  /** The look of the label. */
+  style?: ResultLabelStyle
   /** Free data of the label (e.g. a campaign id). */
   metadata?: Dictionary<unknown>
 }
@@ -128,10 +152,8 @@ export interface ResultLabelConfig<
   alt?: ResultLabelValue<string, SomeResult>
   /** The priority of the label inside its position. Higher first. Defaults to `0`. */
   priority?: number
-  /** CSS classes added to the label. */
-  cssClass?: VueCSSClasses
-  /** Inline styles added to the label. */
-  style?: StyleValue
+  /** The look of the label. */
+  style?: ResultLabelStyle
   /**
    * Decides if the label is shown for a result: from the data of the result (e.g. it is new),
    * the date (seasonal labels), the query or the snippet config. If it is not provided, the label

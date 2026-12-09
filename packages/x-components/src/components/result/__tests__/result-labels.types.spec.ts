@@ -20,6 +20,23 @@ describe('result labels types', () => {
     expect(label.source).toBe('external')
   })
 
+  it('only accepts the closed style options', () => {
+    const label: ResultLabel = {
+      id: 'sale',
+      position: 'image-top-start',
+      source: 'vendor',
+      style: {
+        color: '#ffffff',
+        background: '#d90612',
+        padding: '2px 8px',
+        border: '1px solid #a0040d',
+        // @ts-expect-error Only color, background, padding and border are supported.
+        fontSize: '12px',
+      },
+    }
+    expect(label.style?.color).toBe('#ffffff')
+  })
+
   it('types the declared labels with the result and the positions of the project', () => {
     const config: ResultLabelsConfig<Result & { isNew?: boolean }, 'after-title'> = {
       labels: [
