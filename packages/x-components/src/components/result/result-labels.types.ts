@@ -27,20 +27,6 @@ export type ResultLabelDefaultPosition = 'image-top-start'
 export type ResultLabelSource = 'result' | 'vendor'
 
 /**
- * The tagging URLs of a result label, for labels that are tracked (e.g. vendor labels).
- *
- * @public
- */
-export interface ResultLabelTagging {
-  /** URL to call when the label is inserted in the DOM. */
-  mountedUrl?: string
-  /** URL to call when the user views the label. */
-  viewUrl?: string
-  /** URL to call when the user clicks the label. */
-  clickUrl?: string
-}
-
-/**
  * A result label resolved for a result and ready to be rendered.
  *
  * @example
@@ -78,8 +64,6 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   cssClass?: VueCSSClasses
   /** Inline styles added to the label. */
   style?: StyleValue
-  /** The tagging URLs of the label, if it is tracked. */
-  tagging?: ResultLabelTagging
   /** Free data of the label (e.g. a campaign id). */
   metadata?: Dictionary<unknown>
 }
