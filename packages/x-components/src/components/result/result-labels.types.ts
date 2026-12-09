@@ -5,71 +5,16 @@ import type { VueCSSClasses } from '../../utils/types'
 import type { SnippetConfig } from '../../x-installer/api/api.types'
 
 /**
- * The premade positions of the result labels drawn over the result image. They are laid out as
- * a 3x3 grid: vertical position (`top`, `middle`, `bottom`) and horizontal position (`start`,
- * `center`, `end`). `start` and `end` are logical, so they are mirrored in right-to-left
- * languages.
+ * The default position of the result labels: over the result image, at its top start corner.
+ * `start` is logical, so it is mirrored in right-to-left languages.
+ *
+ * @remarks Projects that need more positions declare their own and pass them as the `Position`
+ * generic of the result labels types (e.g. `ResultLabel<'image-top-start' | 'after-title'>`).
+ * The result card decides where each position is rendered.
  *
  * @public
  */
-export const RESULT_LABEL_IMAGE_POSITIONS = [
-  'image-top-start',
-  'image-top-center',
-  'image-top-end',
-  'image-middle-start',
-  'image-middle-center',
-  'image-middle-end',
-  'image-bottom-start',
-  'image-bottom-center',
-  'image-bottom-end',
-] as const
-
-/**
- * The premade positions of the result labels rendered in the flow of the result card, before or
- * after its main parts.
- *
- * @public
- */
-export const RESULT_LABEL_INLINE_POSITIONS = [
-  'before-image',
-  'after-image',
-  'before-title',
-  'after-title',
-  'before-price',
-  'after-price',
-] as const
-
-/**
- * A premade position drawn over the result image.
- *
- * @public
- */
-export type ResultLabelImagePosition = (typeof RESULT_LABEL_IMAGE_POSITIONS)[number]
-
-/**
- * A premade position rendered in the flow of the result card.
- *
- * @public
- */
-export type ResultLabelInlinePosition = (typeof RESULT_LABEL_INLINE_POSITIONS)[number]
-
-/**
- * Any of the premade positions of the result labels.
- *
- * @public
- */
-export type ResultLabelPremadePosition = ResultLabelImagePosition | ResultLabelInlinePosition
-
-/**
- * The position of a result label in the result card. It is one of the premade positions or a
- * custom one: any other string names an area that the project places in its result card.
- *
- * @remarks The premade positions are only a contract between the labels and the result card: the
- * card decides where each of them is rendered.
- *
- * @public
- */
-export type ResultLabelPosition = ResultLabelPremadePosition | (string & {})
+export type ResultLabelDefaultPosition = 'image-top-start'
 
 /**
  * The tagging URLs of a result label, for labels that are tracked (e.g. vendor labels).
@@ -88,16 +33,27 @@ export interface ResultLabelTagging {
 /**
  * A result label resolved for a result and ready to be rendered.
  *
+ * @example
+ * ```ts
+ * type MyPositions = 'image-top-start' | 'after-title'
+ * const label: ResultLabel<MyPositions> = {
+ *   id: 'new',
+ *   position: 'after-title',
+ *   source: 'config',
+ *   text: 'New',
+ * }
+ * ```
+ *
  * @public
  */
-export interface ResultLabel {
+export interface ResultLabel<Position extends string = ResultLabelDefaultPosition> {
   /**
    * The id of the label. It must be unique among the labels of a result. It can be used by the
    * project to style the label (e.g. `new`, `black-friday`, `free-shipping`).
    */
   id: string
   /** The position of the label in the result card. */
-  position: ResultLabelPosition
+  position: Position
   /**
    * Where the label comes from: `config` for the labels declared in
    * {@link ResultLabelsConfig.labels}, or the id of the {@link ResultLabelsSource} or
@@ -134,7 +90,10 @@ export interface ResultLabel {
  *
  * @public
  */
-export type ResultLabelInput = Omit<ResultLabel, 'source'>
+export type ResultLabelInput<Position extends string = ResultLabelDefaultPosition> = Omit<
+  ResultLabel<Position>,
+  'source'
+>
 
 /**
  * The data available to compute and to show or hide a result label.
@@ -179,11 +138,14 @@ export type ResultLabelValue<Value, SomeResult extends Result = Result> =
  *
  * @public
  */
-export interface ResultLabelConfig<SomeResult extends Result = Result> {
+export interface ResultLabelConfig<
+  SomeResult extends Result = Result,
+  Position extends string = ResultLabelDefaultPosition,
+> {
   /** The id of the label. It must be unique among the labels of the config. */
   id: string
   /** The position of the label in the result card. */
-  position: ResultLabelPosition
+  position: Position
   /** The text of the label, fixed or computed from the result (e.g. the discount). */
   text?: ResultLabelValue<string, SomeResult>
   /** The URL of an image or icon of the label, fixed or computed from the result. */
@@ -221,7 +183,10 @@ export interface ResultLabelConfig<SomeResult extends Result = Result> {
  *
  * @public
  */
-export interface ResultLabelsSource<SomeResult extends Result = Result> {
+export interface ResultLabelsSource<
+  SomeResult extends Result = Result,
+  Position extends string = ResultLabelDefaultPosition,
+> {
   /** The id of the source. It is set as the {@link ResultLabel.source} of its labels. */
   id: string
   /**
@@ -230,7 +195,7 @@ export interface ResultLabelsSource<SomeResult extends Result = Result> {
    * @param context - The {@link ResultLabelContext} of the result.
    * @returns The labels of the result, if any.
    */
-  getLabels: (context: ResultLabelContext<SomeResult>) => ResultLabelInput[] | undefined
+  getLabels: (context: ResultLabelContext<SomeResult>) => ResultLabelInput<Position>[] | undefined
 }
 
 /**
@@ -247,7 +212,10 @@ export type ResultLabelsFetchContext = Omit<ResultLabelContext, 'result'>
  *
  * @public
  */
-export interface ResultLabelsAsyncSource<SomeResult extends Result = Result> {
+export interface ResultLabelsAsyncSource<
+  SomeResult extends Result = Result,
+  Position extends string = ResultLabelDefaultPosition,
+> {
   /** The id of the source. It is set as the {@link ResultLabel.source} of its labels. */
   id: string
   /**
@@ -261,7 +229,7 @@ export interface ResultLabelsAsyncSource<SomeResult extends Result = Result> {
   fetchLabels: (
     results: SomeResult[],
     context: ResultLabelsFetchContext,
-  ) => Promise<Dictionary<ResultLabelInput[]>>
+  ) => Promise<Dictionary<ResultLabelInput<Position>[]>>
 }
 
 /**
@@ -277,18 +245,33 @@ export interface ResultLabelsAsyncSource<SomeResult extends Result = Result> {
  * priority keep the order above.
  * - {@link ResultLabelsConfig.maxPerPosition} drops the labels over the limit of each position.
  *
+ * @example
+ * ```ts
+ * type ChedrauiResultLabelPositions = 'image-top-start' | 'after-price'
+ * const config: ResultLabelsConfig<ChedrauiResult, ChedrauiResultLabelPositions> = {
+ *   labels: [{ id: 'new', position: 'after-price', text: 'New', visibilityFn: isNew }],
+ *   maxPerPosition: { 'image-top-start': 2 },
+ * }
+ * ```
+ *
  * @public
  */
-export interface ResultLabelsConfig<SomeResult extends Result = Result> {
+export interface ResultLabelsConfig<
+  SomeResult extends Result = Result,
+  Position extends string = ResultLabelDefaultPosition,
+> {
   /** The labels declared by the project. */
-  labels?: ResultLabelConfig<SomeResult>[]
+  labels?: ResultLabelConfig<SomeResult, Position>[]
   /** The sources that provide labels for the results, in order of precedence. */
-  sources?: (ResultLabelsSource<SomeResult> | ResultLabelsAsyncSource<SomeResult>)[]
+  sources?: (
+    | ResultLabelsSource<SomeResult, Position>
+    | ResultLabelsAsyncSource<SomeResult, Position>
+  )[]
   /**
    * The maximum number of labels of each position. A number applies to every position, and a
    * dictionary sets it by position. Positions without a limit show all their labels.
    */
-  maxPerPosition?: number | Partial<Record<ResultLabelPosition, number>>
+  maxPerPosition?: number | Partial<Record<Position, number>>
 }
 
 /**
@@ -296,4 +279,6 @@ export interface ResultLabelsConfig<SomeResult extends Result = Result> {
  *
  * @public
  */
-export type ResultLabelsByPosition = Partial<Record<ResultLabelPosition, ResultLabel[]>>
+export type ResultLabelsByPosition<Position extends string = ResultLabelDefaultPosition> = Partial<
+  Record<Position, ResultLabel<Position>[]>
+>
