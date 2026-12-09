@@ -46,7 +46,8 @@ export interface ResultLabelStyle {
 /**
  * A label of a result, such as a badge or a ribbon ("New", "-20%", "Free shipping"…).
  *
- * @remarks The labels of the feed or the index are mapped by the adapter into
+ * @remarks The adapter is the single place where the labels of a result are built, from the
+ * feed or the index (lists of badges, flags such as `isNew`, discounts, seasonal labels…), into
  * {@link Result.labels}. The position is a generic, so each project declares its own positions.
  *
  * @example
@@ -70,7 +71,10 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   id: string
   /** The position of the label in the result card. */
   position: Position
-  /** The text of the label. */
+  /**
+   * The text of the label, already translated (e.g. a text of the feed). If it is not provided,
+   * the project can show a translated text by the `id` (e.g. `new` → "New").
+   */
   text?: string
   /** The URL of an image or icon of the label. */
   image?: string
