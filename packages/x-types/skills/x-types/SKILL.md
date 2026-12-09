@@ -10,7 +10,10 @@ are type guards.
 
 ## Models
 
-- Results: `Result`, `ResultPrice`, `ResultVariant`.
+- Results: `Result`, `ResultPrice`, `ResultVariant`, `ResultLabel` (badges and ribbons of
+  `Result.labels`, mapped by the adapter; its position is a generic, `image-top-start` by default)
+  and `ResultLabelStyle` (closed look: `color`, `background`, `padding`, `border`,
+  `borderRadius`, `width`).
 - Facets: `Facet`, `SimpleFacet`, `HierarchicalFacet`, `NumberRangeFacet`,
   `EditableNumberRangeFacet`, `SliderFacet`.
 - Filters: `Filter`, `SimpleFilter`, `HierarchicalFilter`, `BooleanFilter`,

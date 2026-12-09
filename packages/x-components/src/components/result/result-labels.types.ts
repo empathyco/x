@@ -1,23 +1,17 @@
-import type { Result } from '@empathyco/x-types'
+import type {
+  Result,
+  ResultLabel,
+  ResultLabelDefaultPosition,
+  ResultLabelStyle,
+} from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { SnippetConfig } from '../../x-installer/api/api.types'
 
 /**
- * The default position of the result labels: over the result image, at its top start corner.
- * `start` is logical, so it is mirrored in right-to-left languages.
- *
- * @remarks Projects that need more positions declare their own and pass them as the `Position`
- * generic of the result labels types (e.g. `ResultLabel<'image-top-start' | 'after-title'>`).
- * The result card decides where each position is rendered.
- *
- * @public
- */
-export type ResultLabelDefaultPosition = 'image-top-start'
-
-/**
  * Where a result label comes from:
- * - `result`: a label declared in {@link ResultLabelsConfig.labels}, computed from the data of
- * the result. Label data from the feed or the index is mapped into the result by the adapter.
+ * - `result`: a label of the result itself, either mapped by the adapter into
+ * {@link @empathyco/x-types#Result.labels} from the feed or the index, or declared in
+ * {@link ResultLabelsConfig.labels} and computed from the data of the result.
  * - `vendor`: a label sent by a vendor through the `vendor` x-module.
  *
  * @public
@@ -25,71 +19,16 @@ export type ResultLabelDefaultPosition = 'image-top-start'
 export type ResultLabelSource = 'result' | 'vendor'
 
 /**
- * The look of a result label. It is a closed set of options, simple enough to be set by a vendor
- * or a client without writing CSS. Every value is optional and is a CSS value. The rest of the look
- * comes from the styles of the project.
- *
- * @example
- * ```ts
- * const style: ResultLabelStyle = {
- *   color: '#ffffff',
- *   background: '#d90612',
- *   padding: '2px 8px',
- *   border: '1px solid #a0040d',
- * }
- * ```
+ * A {@link @empathyco/x-types#ResultLabel} resolved for a result and ready to be rendered, with
+ * the source it comes from.
  *
  * @public
  */
-export interface ResultLabelStyle {
-  /** The color of the text (e.g. `#ffffff`). */
-  color?: string
-  /** The background color (e.g. `#d90612`). */
-  background?: string
-  /** The space around the text (e.g. `2px 8px`). */
-  padding?: string
-  /** The border (e.g. `1px solid #a0040d`). */
-  border?: string
-}
-
-/**
- * A result label resolved for a result and ready to be rendered.
- *
- * @example
- * ```ts
- * type MyPositions = 'image-top-start' | 'after-title'
- * const label: ResultLabel<MyPositions> = {
- *   id: 'new',
- *   position: 'after-title',
- *   source: 'result',
- *   text: 'New',
- * }
- * ```
- *
- * @public
- */
-export interface ResultLabel<Position extends string = ResultLabelDefaultPosition> {
-  /**
-   * The id of the label. It must be unique among the labels of a result. The project can use it
-   * to style the label beyond {@link ResultLabelStyle} (e.g. `new`, `black-friday`).
-   */
-  id: string
-  /** The position of the label in the result card. */
-  position: Position
+export interface ResolvedResultLabel<
+  Position extends string = ResultLabelDefaultPosition,
+> extends ResultLabel<Position> {
   /** Where the label comes from. */
   source: ResultLabelSource
-  /** The text of the label. */
-  text?: string
-  /** The URL of an image or icon of the label. */
-  image?: string
-  /** The alternative text of the image, when the label has no text. */
-  alt?: string
-  /** The priority of the label inside its position. Higher first. Defaults to `0`. */
-  priority?: number
-  /** The look of the label. */
-  style?: ResultLabelStyle
-  /** Free data of the label (e.g. a campaign id). */
-  metadata?: Dictionary<unknown>
 }
 
 /**
@@ -120,8 +59,10 @@ export type ResultLabelValue<Value, SomeResult extends Result = Result> =
 
 /**
  * A result label declared by the project. The labels declared once are resolved for every
- * result, with `result` as their {@link ResultLabelSource}. Label data that comes from the feed
- * or the index must be mapped into the result by the adapter, and read here from the result.
+ * result, with `result` as their {@link ResultLabelSource}. Use them for labels driven by the data
+ * of the result (e.g. it is new, it has a discount) or by the date (seasonal labels). Lists of
+ * labels of the feed or the index are mapped by the adapter into
+ * {@link @empathyco/x-types#Result.labels} instead.
  *
  * @example
  * ```ts
@@ -168,11 +109,16 @@ export interface ResultLabelConfig<
  * The configuration of the result labels of a project. It is declared once and used for every
  * result.
  *
- * @remarks Labels come only from two places: the labels declared here, computed from the
- * result, and the labels sent by a vendor through the `vendor` x-module. The labels of a result
- * are grouped by position and sorted by priority, higher first. Labels with the same priority
- * keep the order of {@link ResultLabelsConfig.labels}.
- * {@link ResultLabelsConfig.maxPerPosition} drops the labels over the limit of each position.
+ * @remarks The labels of a result come from:
+ * - The result: its {@link @empathyco/x-types#Result.labels}, mapped by the adapter, and the
+ * labels declared here, computed from the result. If both have a label with the same id, the
+ * declared one is kept.
+ * - A vendor, through the `vendor` x-module.
+ *
+ * They are grouped by position and sorted by priority, higher first. Labels with the same
+ * priority keep this order: the labels of the result, then the declared ones in the order of
+ * {@link ResultLabelsConfig.labels}. {@link ResultLabelsConfig.maxPerPosition} drops the labels
+ * over the limit of each position.
  *
  * @example
  * ```ts
@@ -204,5 +150,5 @@ export interface ResultLabelsConfig<
  * @public
  */
 export type ResultLabelsByPosition<Position extends string = ResultLabelDefaultPosition> = Partial<
-  Record<Position, ResultLabel<Position>[]>
+  Record<Position, ResolvedResultLabel<Position>[]>
 >
