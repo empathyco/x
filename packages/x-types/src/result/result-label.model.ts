@@ -15,7 +15,8 @@ export type ResultLabelDefaultPosition = 'image-top-start'
  *
  * @remarks The adapter is the single place where the labels of a result are built, from the
  * feed or the index (lists of badges, flags such as `isNew`, discounts, seasonal labels…), into
- * {@link Result.labels}. The position is a generic, so each project declares its own positions.
+ * {@link Result.labels}, most important first: the labels are rendered in the order of the list.
+ * The position is a generic, so each project declares its own positions.
  *
  * @example
  * ```ts
@@ -46,8 +47,6 @@ export interface ResultLabel<Position extends string = ResultLabelDefaultPositio
   image?: string
   /** The alternative text of the image, when the label has no text. */
   alt?: string
-  /** The priority of the label inside its position. Higher first. Defaults to `0`. */
-  priority?: number
   /**
    * Free data of the label, for the projects that need more than the fields above (e.g. the size
    * of a badge or a campaign id).
