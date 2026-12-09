@@ -1,0 +1,150 @@
+import type { Result, ResultLabel } from '@empathyco/x-types'
+import { mount } from '@vue/test-utils'
+import { describe, expect, it } from 'vitest'
+import { createResultStub } from '../../../__stubs__/results-stubs.factory'
+import { getDataTestSelector } from '../../../__tests__/utils'
+import ResultLabels from '../result-labels.vue'
+
+function render({
+  labels,
+  props = {},
+  slots,
+}: {
+  labels?: ResultLabel<string>[]
+  props?: Partial<{ position: string; max: number; texts: Record<string, string> }>
+  slots?: Record<string, string>
+} = {}) {
+  const result: Result = createResultStub('Jacket', { labels })
+  const wrapper = mount(ResultLabels, { props: { result, ...props }, slots })
+
+  return {
+    wrapper,
+    getRoot: () => wrapper.find(getDataTestSelector('result-labels')),
+    getLabels: () => wrapper.findAll(getDataTestSelector('result-label')),
+    getTexts: () =>
+      wrapper.findAll(getDataTestSelector('result-label-text')).map(text => text.text()),
+    getImages: () => wrapper.findAll(getDataTestSelector('result-label-image')),
+  }
+}
+
+describe('testing ResultLabels component', () => {
+  it('renders nothing when the result has no labels', () => {
+    expect(render().getRoot().exists()).toBe(false)
+    expect(render({ labels: [] }).getRoot().exists()).toBe(false)
+  })
+
+  it('renders nothing when the result has no labels for the position', () => {
+    const { getRoot } = render({ labels: [{ id: 'new', position: 'after-title', text: 'New' }] })
+
+    expect(getRoot().exists()).toBe(false)
+  })
+
+  it('renders the labels of the default position in the order of the list', () => {
+    const { getRoot, getTexts } = render({
+      labels: [
+        { id: 'new', position: 'image-top-start', text: 'New' },
+        { id: 'eco', position: 'after-title', text: 'Eco' },
+        { id: 'discount', position: 'image-top-start', text: '-20%' },
+      ],
+    })
+
+    expect(getRoot().classes()).toEqual(['x-result-labels', 'x-result-labels--image-top-start'])
+    expect(getTexts()).toEqual(['New', '-20%'])
+  })
+
+  it('renders the labels of the given position', () => {
+    const { getRoot, getTexts } = render({
+      labels: [
+        { id: 'new', position: 'image-top-start', text: 'New' },
+        { id: 'eco', position: 'after-title', text: 'Eco' },
+      ],
+      props: { position: 'after-title' },
+    })
+
+    expect(getRoot().classes()).toContain('x-result-labels--after-title')
+    expect(getTexts()).toEqual(['Eco'])
+  })
+
+  it('adds a class with the id to each label', () => {
+    const { getLabels } = render({
+      labels: [{ id: 'free-shipping', position: 'image-top-start', text: 'Free shipping' }],
+    })
+
+    expect(getLabels()[0].classes()).toEqual(['x-result-label', 'x-result-label--free-shipping'])
+  })
+
+  it('keeps the first labels when there are more than the max', () => {
+    const { getTexts } = render({
+      labels: [
+        { id: 'a', position: 'image-top-start', text: 'A' },
+        { id: 'b', position: 'image-top-start', text: 'B' },
+        { id: 'c', position: 'image-top-start', text: 'C' },
+      ],
+      props: { max: 2 },
+    })
+
+    expect(getTexts()).toEqual(['A', 'B'])
+  })
+
+  it('renders the text of the texts prop for the labels without a text', () => {
+    const { getTexts } = render({
+      labels: [
+        { id: 'new', position: 'image-top-start' },
+        { id: 'outlet', position: 'image-top-start', text: 'Feed outlet' },
+        { id: 'unknown', position: 'image-top-start' },
+      ],
+      props: { texts: { new: 'Nuevo', outlet: 'Outlet' } },
+    })
+
+    expect(getTexts()).toEqual(['Nuevo', 'Feed outlet'])
+  })
+
+  it('renders the image of a label with its alt when it has no text', () => {
+    const { getImages, getTexts } = render({
+      labels: [{ id: 'eco', position: 'image-top-start', image: '/eco.svg', alt: 'Eco' }],
+    })
+
+    expect(getImages()[0].attributes()).toMatchObject({ src: '/eco.svg', alt: 'Eco' })
+    expect(getTexts()).toEqual([])
+  })
+
+  it('renders the text over the image when a label has both', () => {
+    const { getImages, getLabels, getTexts } = render({
+      labels: [
+        { id: 'sale', position: 'image-top-start', image: '/star.svg', alt: 'Sale', text: '-30%' },
+      ],
+    })
+
+    expect(getLabels()[0].classes()).toContain('x-result-label--with-image')
+    expect(getImages()[0].attributes('alt')).toBe('')
+    expect(getTexts()).toEqual(['-30%'])
+  })
+
+  it('allows to replace the content of each label with the label slot', () => {
+    const { getLabels } = render({
+      labels: [{ id: 'new', position: 'image-top-start', metadata: { size: 30 } }],
+      props: { texts: { new: 'New' } },
+      slots: {
+        label: `<template #label="{ label, text }">
+          <b data-test="custom-label">{{ text }} {{ label.metadata.size }}</b>
+        </template>`,
+      },
+    })
+
+    expect(getLabels()[0].find(getDataTestSelector('custom-label')).text()).toBe('New 30')
+  })
+
+  it('updates the labels when the result changes', async () => {
+    const { wrapper, getTexts } = render({
+      labels: [{ id: 'new', position: 'image-top-start', text: 'New' }],
+    })
+
+    await wrapper.setProps({
+      result: createResultStub('Jacket', {
+        labels: [{ id: 'outlet', position: 'image-top-start', text: 'Outlet' }],
+      }),
+    })
+
+    expect(getTexts()).toEqual(['Outlet'])
+  })
+})
