@@ -9,6 +9,8 @@ export default mergeConfig(viteConfig, {
   },
   test: {
     globals: true,
+    // Node 25+ ships a built-in `localStorage` global that shadows the jsdom one
+    execArgv: ['--no-experimental-webstorage'],
     environment: 'jsdom',
     environmentOptions: {
       customExportConditions: ['node', 'node-addons'],
