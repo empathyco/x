@@ -56,18 +56,35 @@ jobs:
 
       # Creates the release commit and the annotated tags (the next release is computed from them)
       - name: Prepare the release (version, commit and tag the packages)
-        run: pnpm run release:prepare
+        run: |
+          echo "BASE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          pnpm run release:prepare
 
-      # Before publishing: if `main` moved, nothing is published and the newer run takes over
+      # Before publishing: if `main` moved, nothing is published and the newer run (triggered by
+      # that push) takes over, so this run ends successfully instead of failing
       - name: Push commits and tags
-        run: git push --atomic origin ${{ github.ref_name }} --tags
+        id: push
+        run: |
+          if git push --atomic origin ${{ github.ref_name }} --tags; then
+            echo "pushed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git fetch origin ${{ github.ref_name }}
+          if [ "$(git rev-parse origin/${{ github.ref_name }})" != "$BASE_SHA" ]; then
+            echo "::notice::${{ github.ref_name }} moved during the release, skipping it: the newer run will release these changes"
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit 1
 
       # Only publishes what is not in npm yet, so it can be retried
       - name: Publish packages to NPM
+        if: steps.push.outputs.pushed == 'true'
         run: pnpm run release:publish
 
       # Each package tagged in this release gets a GitHub release with its CHANGELOG section
       - name: Create the GitHub releases
+        if: steps.push.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
