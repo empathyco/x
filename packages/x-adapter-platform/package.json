@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-adapter-platform",
-  "version": "13.0.1",
+  "version": "13.0.2",
   "description": "A search client for the Empathy Platform API",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -49,7 +49,7 @@
   },
   "dependencies": {
     "@empathyco/x-adapter": "19.0.1",
-    "@empathyco/x-types": "11.20.1",
+    "@empathyco/x-types": "11.21.0",
     "@empathyco/x-utils": "1.21.1"
   },
   "devDependencies": {

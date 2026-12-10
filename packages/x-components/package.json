@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-components",
-  "version": "21.6.3",
+  "version": "21.7.0",
   "description": "Empathy X Components",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -75,8 +75,8 @@
   "dependencies": {
     "@ag-ui/client": "1.0.5",
     "@empathyco/x-adapter": "19.0.1",
-    "@empathyco/x-adapter-platform": "13.0.1",
-    "@empathyco/x-types": "11.20.1",
+    "@empathyco/x-adapter-platform": "13.0.2",
+    "@empathyco/x-types": "11.21.0",
     "@empathyco/x-utils": "1.21.1",
     "@vue/devtools-api": "~6.6.4",
     "@vueuse/core": "~15.1.0",
