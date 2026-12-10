@@ -99,7 +99,7 @@
     "@tailwindcss/vite": "4.3.5",
     "@testing-library/vue": "8.1.0",
     "@types/aria-query": "5.0.4",
-    "@types/node": "24.19.4",
+    "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "5.2.4",
     "@vitest/browser": "4.1.12",
     "@vitest/ui": "4.1.12",
