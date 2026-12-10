@@ -537,11 +537,9 @@ export const trackAiCarouselAddToCartWire = createTrackAiCarouselTaggingWire('ad
 export function createTrackAiChatTaggingWire(
   property: 'promptClick' | 'promptAdd2Cart',
 ): Wire<Taggable> {
-  return filter(
-    wireDispatch('track', ({ eventPayload: { tagging } }) => tagging[property] as TaggingRequest),
-    ({ eventPayload: { tagging } }) =>
-      // eslint-disable-next-line ts/no-unsafe-member-access
-      !!tagging?.[property]?.url,
+  return filter<Taggable>(
+    wireDispatch('track', ({ eventPayload: { tagging } }) => tagging[property]),
+    ({ eventPayload: { tagging } }) => !!tagging?.[property]?.url,
   )
 }
 

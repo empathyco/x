@@ -75,6 +75,33 @@ describe('ai chat results tagging', () => {
     })
   })
 
+  it('does not track the standard `click` / `add2cart` of an AI chat result', async () => {
+    const source = createResult('sku-1')
+    const withStandardTagging = {
+      ...source,
+      tagging: {
+        ...source.tagging,
+        click: 'https://tagging.example.com/standard-click?id=sku-1',
+        add2cart: 'https://tagging.example.com/standard-add2cart?id=sku-1',
+      },
+    }
+    const { wrapper, tagging } = render(withStandardTagging)
+
+    await wrapper.find(getDataTestSelector('result-link')).trigger('click')
+    expect(tagging).toHaveBeenCalledTimes(1)
+    expect(tagging).toHaveBeenLastCalledWith({
+      url: 'https://tagging.example.com/click',
+      params: { id: 'sku-1', follow: false },
+    })
+
+    await wrapper.find(getDataTestSelector('result-add-to-cart')).trigger('click')
+    expect(tagging).toHaveBeenCalledTimes(2)
+    expect(tagging).toHaveBeenLastCalledWith({
+      url: 'https://tagging.example.com/add2cart',
+      params: { id: 'sku-1', follow: false },
+    })
+  })
+
   it('sends nothing for the results without the prompt tagging', async () => {
     const { tagging: _tagging, ...withoutTagging } = createResult('sku-1')
     const { wrapper, tagging } = render(withoutTagging)
