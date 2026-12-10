@@ -161,7 +161,9 @@ export default defineComponent({
     } = useState('relatedPrompts')
     const { request } = useGetter('relatedPrompts')
     /**
-     * Whether the related prompts in the state belong to the current request.
+     * Whether the related prompts in the state belong to the current request. When
+     * `requestOnlyWhenVisible` is disabled, the related prompts of the previous request are kept in
+     * the state while the new ones are loading.
      */
     const isUpToDate = computed(
       () =>
@@ -445,6 +447,12 @@ A list of events that the component will emit:
 When the `requestOnlyWhenVisible` option of the related prompts module config is enabled, the
 related prompts are only requested while this component is visible in the viewport. If it becomes
 visible again with the same request as the last one, the request is not repeated.
+
+With that option enabled, when the user accepts a query different from the one of the last related
+prompts request, the related prompts of the previous query are removed from the state, and any
+pending request is cancelled. This way, the `relatedPrompts` of the state never belong to a previous
+query while the new ones are not requested yet. If the same query is accepted again, the related
+prompts are kept, as they are not requested again.
 
 Regardless of that option, while the related prompts of the current request have not been fetched
 yet, the component renders no related prompts and has the `x-related-prompts-tag-list--placeholder`

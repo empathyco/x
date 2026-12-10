@@ -42,6 +42,14 @@ export interface NextQueriesConfig {
    * Requests the results preview of each next query (the search request made by the
    * `NextQueryPreview` component) only when its `NextQueryPreview` component becomes visible in
    * the viewport, instead of when it is mounted. Each preview is only requested once.
+   *
+   * @remarks
+   * The next queries are not requested when a query is accepted either, but when the placeholder
+   * group of the `NextQueriesList` becomes visible or when the user interacts with the search box.
+   * Meanwhile, the module `query` and its `nextQueries` are not changed, so they still belong to
+   * each other, although the `query` may differ from the search query. To know whether the next
+   * queries belong to the search query, compare it with the module `query`, as the
+   * `NextQueriesList` does.
    */
   requestOnlyWhenVisible: boolean
 }
