@@ -524,6 +524,42 @@ export const trackAiCarouselResultClickedWire = createTrackAiCarouselTaggingWire
 export const trackAiCarouselAddToCartWire = createTrackAiCarouselTaggingWire('add2cart')
 
 /**
+ * Factory helper to create a wire for the track of an AI chat result. The prompt tagging of the
+ * result (`promptClick` / `promptAdd2Cart`) is only tracked when it has a URL. The wires are on
+ * the standard result events, so the callbacks of the host work as in the search results: only the
+ * results of the AI chat have this tagging, and they have no standard one.
+ *
+ * @param property - Key of the tagging object to track.
+ * @returns A new wire for the given property of the AI chat result.
+ *
+ * @public
+ */
+export function createTrackAiChatTaggingWire(
+  property: 'promptClick' | 'promptAdd2Cart',
+): Wire<Taggable> {
+  return filter(
+    wireDispatch('track', ({ eventPayload: { tagging } }) => tagging[property] as TaggingRequest),
+    ({ eventPayload: { tagging } }) =>
+      // eslint-disable-next-line ts/no-unsafe-member-access
+      !!tagging?.[property]?.url,
+  )
+}
+
+/**
+ * Tracks the `promptClick` tagging of an AI chat result clicked.
+ *
+ * @public
+ */
+export const trackAiChatResultClickedWire = createTrackAiChatTaggingWire('promptClick')
+
+/**
+ * Tracks the `promptAdd2Cart` tagging of an AI chat result added to the cart.
+ *
+ * @public
+ */
+export const trackAiChatAddToCartWire = createTrackAiChatTaggingWire('promptAdd2Cart')
+
+/**
  * Wiring configuration for the {@link TaggingXModule | tagging module}.
  *
  * @internal
@@ -561,10 +597,12 @@ export const taggingWiring = createWiring({
   },
   UserClickedAResult: {
     trackResultClickedWire,
+    trackAiChatResultClickedWire,
     storeClickedResultWire,
   },
   UserClickedResultAddToCart: {
     trackAddToCartWire,
+    trackAiChatAddToCartWire,
     trackResultClickedWire,
     storeAddToCartWire,
   },
