@@ -12,7 +12,19 @@
       :aria-busy="running ? 'true' : undefined"
       data-test="ai-chat-steps-summary"
     >
+      <!-- @slot Replaces the whole content of the summary: its icon and its text. -->
       <slot name="summary" v-bind="{ steps, running }">
+        <span
+          class="x-ai-chat-steps-summary-icon"
+          :class="ui?.summaryIcon"
+          aria-hidden="true"
+          data-test="ai-chat-steps-summary-icon"
+        >
+          <!-- @slot Replaces only the icon of the summary, that turns when the steps are open. -->
+          <slot name="summary-icon" v-bind="{ steps, running, open }">
+            <ChevronTinyRightIcon />
+          </slot>
+        </span>
         {{ running ? runningText : doneText(steps.length) }}
       </slot>
     </summary>
@@ -68,12 +80,22 @@ import type { PropType } from 'vue'
 import type { AgUiStep } from '../agui'
 import type { AiChatStepsUi } from './ui.types'
 import { ref, watch } from 'vue'
-import { CheckTinyIcon, CrossTinyIcon, SpinnerIcon } from '../../../components/icons'
+import {
+  CheckTinyIcon,
+  ChevronTinyRightIcon,
+  CrossTinyIcon,
+  SpinnerIcon,
+} from '../../../components/icons'
 
 /**
  * Renders the steps of a run of the agent: the tools it called, each one with its label and the
  * query it was called with. A step shows a spinner while it runs, a check once it is done, and a
  * cross when it failed or the run ended before its result arrived.
+ *
+ * The summary starts with an icon, a chevron, that turns 90° when the steps are open. Replace only the icon with the `summary-icon` slot, which
+ * receives the `steps`, whether the run is `running` and whether the steps are `open`, or the whole
+ * content of the summary (icon and text) with the `summary` slot. Each step can be replaced with
+ * the `step` slot. The native marker of the `summary` is hidden.
  *
  * The steps are open while the run is in progress, and folded once it ends. The user can open and
  * fold them at any time.
@@ -176,6 +198,24 @@ function isActive(step: AgUiStep): boolean {
 /* Zero specificity (`:where`), so any project class overrides it. */
 :where(.x-ai-chat-steps-summary) {
   cursor: pointer;
+}
+
+/* The icon replaces the native marker. */
+:where(.x-ai-chat-steps-summary) {
+  list-style: none;
+}
+
+:where(.x-ai-chat-steps-summary)::-webkit-details-marker {
+  display: none;
+}
+
+:where(.x-ai-chat-steps-summary-icon) {
+  display: inline-flex;
+}
+
+/* The chevron turns to point down when the steps are open. */
+:where(.x-ai-chat-steps[open] > .x-ai-chat-steps-summary .x-ai-chat-steps-summary-icon) {
+  transform: rotate(90deg);
 }
 
 :where(.x-ai-chat-step--active .x-ai-chat-step-icon) {

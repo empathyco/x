@@ -136,6 +136,8 @@ export interface AiChatStepsUi {
   root?: AiChatUiClass
   /** The `summary` of the steps, that opens and folds them. */
   summary?: AiChatUiClass
+  /** The container of the icon of the summary, `x-ai-chat-steps-summary-icon`. */
+  summaryIcon?: AiChatUiClass
   /** The list of steps. */
   list?: AiChatUiClass
   /** The element of each step. */
