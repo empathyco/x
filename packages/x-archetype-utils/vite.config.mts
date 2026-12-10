@@ -24,7 +24,7 @@ export default defineConfig({
   plugins: [
     dts({
       entryRoot: 'src',
-      outDir: 'dist',
+      outDirs: 'dist',
       exclude: ['**/__tests__/**'],
     }),
     viteStaticCopy({

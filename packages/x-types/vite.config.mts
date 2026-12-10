@@ -28,7 +28,7 @@ export default defineConfig({
   plugins: [
     dts({
       entryRoot: 'src',
-      outDir: 'temp/types',
+      outDirs: 'temp/types',
       insertTypesEntry: true,
     }),
   ],
