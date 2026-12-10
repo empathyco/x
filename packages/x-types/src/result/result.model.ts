@@ -34,6 +34,8 @@ export interface Result extends NamedModel<'Result' | 'VendorResult'>, Identifia
    * {@link ResultLabel | Labels of the result} (badges, ribbons…), mapped by the adapter from the
    * feed or the index, most important first: they are rendered in this order. Each project can
    * narrow their positions in its own result type (e.g. `labels?: ResultLabel<MyPositions>[]`).
+   * A {@link ResultVariant | variant} has its own labels: they replace the ones of the result
+   * instead of being merged with them.
    */
   labels?: ResultLabel<string>[]
 }

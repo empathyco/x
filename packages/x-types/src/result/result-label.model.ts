@@ -11,45 +11,82 @@
 export type ResultLabelDefaultPosition = 'image-top-start'
 
 /**
+ * The fields shared by all the {@link ResultLabel | result labels}.
+ *
+ * @public
+ */
+export interface ResultLabelBase<
+  Position extends string = ResultLabelDefaultPosition,
+  Metadata extends Record<string, unknown> = Record<string, unknown>,
+> {
+  /**
+   * The id of the label. It must be unique among the labels of a result, and it must be CSS-safe
+   * (letters, digits, `-` and `_`), as it is used as the key of the label, in its CSS class
+   * (`x-result-label--{id}`) and to look for its translated text (e.g. `new`, `black-friday`).
+   * To show the same label in several positions, use a different id for each one.
+   */
+  id: string
+  /**
+   * The position of the label in the result card. When it is not provided, the label is rendered
+   * in the {@link ResultLabelDefaultPosition | default position}.
+   */
+  position?: Position
+  /**
+   * Free data of the label, for the projects that need more than the fields above (e.g. the size
+   * of a badge or a campaign id). Projects can type it with the `Metadata` generic.
+   */
+  metadata?: Metadata
+}
+
+/**
  * A label of a result, such as a badge or a ribbon ("New", "-20%", "Free shipping"…).
  *
  * @remarks The adapter is the single place where the labels of a result are built, from the
  * feed or the index (lists of badges, flags such as `isNew`, discounts, seasonal labels…), into
- * {@link Result.labels}, most important first: the labels are rendered in the order of the list.
- * The position is a generic, so each project declares its own positions.
+ * {@link Result.labels}, most important first: the labels are rendered in the order of the
+ * list, a `max` cut keeps the first ones, and a project can still reorder them visually with the
+ * CSS `order`. The position is a generic, so each project declares its own positions.
+ *
+ * A label must have a `text`, an `image`, or both. A label with an `image` and no `text` also
+ * needs an `alt`, so it is accessible. A `text` is already translated (e.g. a text of the
+ * feed); without it, the project can show a translated text by the `id` (e.g. `new` → "New")
+ * as the adapter has no i18n.
  *
  * @example
  * ```ts
  * type MyPositions = 'image-top-start' | 'after-title'
- * const label: ResultLabel<MyPositions> = {
+ * const textLabel: ResultLabel<MyPositions> = {
  *   id: 'new',
  *   position: 'after-title',
  *   text: 'New',
+ * }
+ * const imageLabel: ResultLabel<MyPositions> = {
+ *   id: 'eco',
+ *   image: 'https://my-cdn.com/eco.svg',
+ *   alt: 'Eco-friendly',
  * }
  * ```
  *
  * @public
  */
-export interface ResultLabel<Position extends string = ResultLabelDefaultPosition> {
-  /**
-   * The id of the label. It must be unique among the labels of a result. The project styles the
-   * label by its id (e.g. `new`, `black-friday`).
-   */
-  id: string
-  /** The position of the label in the result card. */
-  position: Position
-  /**
-   * The text of the label, already translated (e.g. a text of the feed). If it is not provided,
-   * the project can show a translated text by the `id` (e.g. `new` → "New").
-   */
-  text?: string
-  /** The URL of an image or icon of the label. */
-  image?: string
-  /** The alternative text of the image, when the label has no text. */
-  alt?: string
-  /**
-   * Free data of the label, for the projects that need more than the fields above (e.g. the size
-   * of a badge or a campaign id).
-   */
-  metadata?: Record<string, unknown>
-}
+export type ResultLabel<
+  Position extends string = ResultLabelDefaultPosition,
+  Metadata extends Record<string, unknown> = Record<string, unknown>,
+> = ResultLabelBase<Position, Metadata> &
+  (
+    | {
+        /** The text of the label, already translated (e.g. a text of the feed). */
+        text: string
+        /** The URL of an image or icon of the label. */
+        image?: string
+        /** The alternative text of the image. */
+        alt?: string
+      }
+    | {
+        text?: undefined
+        /** The URL of an image or icon of the label. */
+        image: string
+        /** The alternative text of the image. It is required when the label has no text. */
+        alt: string
+      }
+  )
