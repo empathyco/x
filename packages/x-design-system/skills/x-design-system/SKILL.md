@@ -47,6 +47,21 @@ color modifiers.
 
 Theme colors: neutral, lead, auxiliary, accent, highlight, success, warning, error.
 
+## Animations
+
+- `xds:motion-safe:animate-attention-pulse`: attention pulse. A halo in `--xds-color-lead` grows
+  12px from the element's edge and fades out when the element is rendered (1.1s, 0.3s delay,
+  2 iterations). Same class for a card, a form or an input. Always use the `motion-safe:` variant
+  so it is skipped when the user asks for reduced motion.
+
+  It animates `box-shadow` and keeps the shadows set with Tailwind utilities (`xds:shadow-*`,
+  `xds:ring-*`). A `box-shadow` written by hand in CSS is replaced while the pulse runs, so give
+  the element its shadow with utilities (for example `xds:shadow-[0_18px_60px_rgb(0_0_0/0.18)]`).
+
+  ```html
+  <div class="xds:rounded-lg xds:shadow-md xds:motion-safe:animate-attention-pulse">…</div>
+  ```
+
 ## Variants
 
 Custom variants: `xds:selected:…`, `xds:hover-active:…`, `xds:hover-active-focus:…`,

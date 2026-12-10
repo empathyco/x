@@ -8,6 +8,7 @@
       dir: {{ direction }}
     </button>
     <Layout />
+    <Animation />
     <Button />
     <ButtonGroup />
     <FilterFacet />
@@ -33,6 +34,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import Animation from './components/animation.vue'
 import Badge from './components/badge.vue'
 import ButtonGroup from './components/button-group.vue'
 import Button from './components/button.vue'
