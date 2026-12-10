@@ -285,4 +285,10 @@ describe('aiChatMarkdown', () => {
       expect(renderer.mock.calls.map(([markdown]) => markdown)).toEqual(['open block'])
     })
   })
+
+  it('wraps the tables in a container', () => {
+    const wrapper = render({ content: '| a | b |\n|---|---|\n| 1 | 2 |' })
+
+    expect(wrapper.find('.x-ai-chat-markdown-table > table').exists()).toBe(true)
+  })
 })

@@ -115,6 +115,70 @@ describe('defaultAiChatMarkdownRenderer', () => {
     expect(dom.querySelectorAll('ul > li')).toHaveLength(2)
   })
 
+  describe('tables', () => {
+    const TABLE = '| a | b |\n|---|---|\n| 1 | 2 |'
+
+    it('wraps each table in the scroll container', () => {
+      const dom = toDom(defaultAiChatMarkdownRenderer(`${TABLE}\n\ntext\n\n${TABLE}`))
+      const wrappers = dom.querySelectorAll('div.x-ai-chat-markdown-table')
+
+      expect(wrappers).toHaveLength(2)
+      wrappers.forEach(wrapper => {
+        expect(wrapper.children).toHaveLength(1)
+        expect(wrapper.firstElementChild?.tagName).toBe('TABLE')
+      })
+      expect(dom.querySelectorAll('div')).toHaveLength(2)
+    })
+
+    it('wraps a table inside a list item and a blockquote', () => {
+      const dom = toDom(
+        defaultAiChatMarkdownRenderer(
+          `- item\n\n  ${TABLE.replaceAll('\n', '\n  ')}\n\n> ${TABLE.replaceAll('\n', '\n> ')}`,
+        ),
+      )
+
+      expect(dom.querySelectorAll('li div.x-ai-chat-markdown-table > table')).toHaveLength(1)
+      expect(dom.querySelectorAll('blockquote div.x-ai-chat-markdown-table > table')).toHaveLength(
+        1,
+      )
+    })
+
+    it('does not render a div for a table that is not one', () => {
+      expect(defaultAiChatMarkdownRenderer('| a | b |')).not.toContain('<div')
+      expect(defaultAiChatMarkdownRenderer('| a | b |\n|---|')).not.toContain('<div')
+    })
+
+    it('does not render tables nor wrappers with renderMode: inline', () => {
+      const html = defaultAiChatMarkdownRenderer(TABLE, { renderMode: 'inline' })
+
+      expect(html).not.toContain('<table')
+      expect(html).not.toContain('<div')
+    })
+
+    it('escapes the raw HTML of the cells and keeps the wrapper as the only div', () => {
+      const html = defaultAiChatMarkdownRenderer(
+        '| <div class="x-ai-chat-markdown-table"> | <script>alert(1)</script> |\n|---|---|\n| [a](javascript:alert(1)) | ![i](https://example.com/a.png) |',
+        { allowImages: false },
+      )
+      const dom = toDom(html)
+
+      assertSafeMarkdownHtml(html)
+      expect(dom.querySelectorAll('div')).toHaveLength(1)
+      expect(dom.querySelector('script, img, a')).toBeNull()
+    })
+
+    it('is safe with the hostile fixtures inside the cells', () => {
+      for (const markdown of hostileMarkdown) {
+        const cell = markdown.replaceAll('\n', ' ').replaceAll('|', '\\|')
+        const html = defaultAiChatMarkdownRenderer(`| h |\n|---|\n| ${cell} |`, {
+          allowImages: true,
+        })
+        assertSafeMarkdownHtml(html)
+        expect(toDom(html).querySelectorAll('div').length).toBeLessThanOrEqual(1)
+      }
+    })
+  })
+
   it('encodes a backslash after a slash, so it is not a URL of another host', () => {
     const link = toDom(defaultAiChatMarkdownRenderer('[a](/\\evil.example)')).querySelector('a')
 

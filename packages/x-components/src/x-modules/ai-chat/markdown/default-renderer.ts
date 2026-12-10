@@ -3,6 +3,8 @@ import type { AiChatMarkdownRendererOptions } from './types'
 import { createMarkdownExit } from 'markdown-exit'
 import { isAllowedMarkdownUrl } from './link-policy'
 
+const TABLE_CLASS = 'x-ai-chat-markdown-table'
+
 let instance: MarkdownExit | undefined
 
 /**
@@ -17,6 +19,13 @@ function createParser(): MarkdownExit {
 
   const rules = md.renderer.rules
   const renderImage = rules.image
+
+  // The wrapper is HTML generated here, never from the agent, and it has no dynamic content. The
+  // table is only wrapped when it is complete, as the parser always emits both tokens together.
+  rules.table_open = (tokens, idx, options, env, self) =>
+    `<div class="${TABLE_CLASS}">${self.renderToken(tokens, idx, options)}`
+  rules.table_close = (tokens, idx, options, env, self) =>
+    `${self.renderToken(tokens, idx, options)}</div>\n`
 
   rules.link_open = (tokens, idx, options, env, self) => {
     if (env.allowLinks === false) {
@@ -62,6 +71,11 @@ function createParser(): MarkdownExit {
  * only has Vue. The parser is only in the bundles of the hosts that import
  * `@empathyco/x-components/ai-chat`, and a provided renderer does not remove it, as this one is
  * the fallback of the injection.
+ *
+ * Every `<table>` is wrapped in a `<div class="x-ai-chat-markdown-table">`, so it can scroll
+ * horizontally inside the message instead of making the whole list scroll. A renderer provided
+ * under {@link AI_CHAT_MARKDOWN_RENDERER_KEY} that does not wrap the tables the same way gets no
+ * horizontal scroll: it is its responsibility.
  *
  * It renders blocks, or only the inline content with `renderMode: 'inline'`. The images of
  * `allowImages: true` are loaded from the URL of the agent, so a third party can see that the user
