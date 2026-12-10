@@ -10,6 +10,7 @@
  *   `@empathyco/x-types` ships a runtime entry for its `/schemas` subpath.
  *   Both are verified against the real tarball: their builds (which pack the
  *   tarball as a post-build step) are run and the tarball entries are asserted.
+ *   x-components also ships the guide of the AI chat (`docs/ai-chat.md`), that its skill points to.
  *
  * Set SKILLS_CHECK_PACKED_NO_BUILD=1 to skip the build step and only inspect
  * the tarballs that already exist (CI uses this, because its
@@ -135,7 +136,7 @@ const xComponentsDir = join(packagesDir, 'x-components')
 const xComponentsTarball = currentTarball(xComponentsDir, [xComponentsDir, packagesDir])
 assertTarballContains(
   xComponentsTarball,
-  ['package/skills/x-components/SKILL.md'],
+  ['package/skills/x-components/SKILL.md', 'package/docs/ai-chat.md'],
   '@empathyco/x-components',
 )
 

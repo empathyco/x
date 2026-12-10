@@ -2,6 +2,7 @@ import type { Message } from '@ag-ui/client'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { getDataTestSelector } from '../../../__tests__/utils'
+import { createResult, createSurfaceOperation, SURFACE_ID } from '../a2ui/__tests__/fixtures'
 import AiChatFootprint from './ai-chat-footprint.vue'
 import AiChatMarkdown from './ai-chat-markdown.vue'
 import AiChatMessages from './ai-chat-messages.vue'
@@ -12,6 +13,36 @@ const USER_MESSAGE = getDataTestSelector('ai-chat-user-message')
 const ASSISTANT_MESSAGE = getDataTestSelector('ai-chat-assistant-message')
 const STEPS = getDataTestSelector('ai-chat-steps')
 const FOOTPRINT = getDataTestSelector('ai-chat-footprint')
+const SURFACE = getDataTestSelector('ai-chat-a2ui-surface')
+
+/** An `a2ui-surface` activity message with a `Result` node of the given product. */
+function surfaceMessage(id: string, sku: string): Message {
+  return {
+    id,
+    role: 'activity',
+    activityType: 'a2ui-surface',
+    content: {
+      operations: [
+        createSurfaceOperation,
+        {
+          version: 'v0.9',
+          updateComponents: {
+            surfaceId: SURFACE_ID,
+            components: [{ id: 'root', component: 'Result', result: createResult(sku) }],
+          },
+        },
+      ],
+    },
+  }
+}
+
+/** A run whose answer has a text, a surface with a product, and another text. */
+const runWithSurface: Message[] = [
+  { id: 'user-1', role: 'user', content: 'running shoes' },
+  { id: 'assistant-1', role: 'assistant', content: 'These are the best ones:' },
+  surfaceMessage('surface-1', 'sku-1'),
+  { id: 'assistant-2', role: 'assistant', content: 'Anything else?' },
+]
 
 const messages: Message[] = [
   { id: 'system-1', role: 'system', content: 'You are a helpful assistant.' },
@@ -305,5 +336,57 @@ describe('aiChatMessages', () => {
       'x-ai-chat-markdown',
       'xds:prose',
     ])
+  })
+
+  it('renders the A2UI surfaces of a run in order, with the `result` slot', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: { messages: runWithSurface },
+      slots: {
+        result: `<template #result="{ result }">
+                   <span data-test="result-card">{{ result.id }}|{{ result.name }}</span>
+                 </template>`,
+      },
+    })
+
+    expect(wrapper.find(getDataTestSelector('result-card')).text()).toBe('sku-1|Result sku-1')
+    const [first, second] = wrapper.findAll(ASSISTANT_MESSAGE)
+    const surface = wrapper.find(SURFACE).element
+    expect(first.element.compareDocumentPosition(surface)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(surface.compareDocumentPosition(second.element)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('only marks the last assistant message with text as `streaming`, after a surface', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: { messages: runWithSurface, streaming: true },
+    })
+
+    const markdowns = wrapper.findAllComponents(AiChatMarkdown)
+    expect(markdowns.map(markdown => markdown.props('streaming'))).toEqual([false, true])
+  })
+
+  it('passes the `a2ui` props to the surfaces', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: {
+        messages: runWithSurface,
+        a2ui: {
+          catalog: { Result: { props: ['result'], template: '<b data-test="custom-result" />' } },
+          ui: { root: 'surfaces-a' },
+        },
+      },
+    })
+
+    expect(wrapper.find(SURFACE).classes()).toContain('surfaces-a')
+    expect(wrapper.find(getDataTestSelector('custom-result')).exists()).toBe(true)
+  })
+
+  it('does not render the activities that are not A2UI surfaces', () => {
+    const wrapper = render({
+      messages: [
+        ...messages,
+        { id: 'activity-1', role: 'activity', activityType: 'other', content: { operations: [] } },
+      ],
+    })
+
+    expect(wrapper.find(SURFACE).exists()).toBe(false)
   })
 })

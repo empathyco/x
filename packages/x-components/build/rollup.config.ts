@@ -100,6 +100,12 @@ export const rollupConfig: RollupOptions = {
       targets: [
         { src: ['build/tools'], dest: buildPath },
         { src: ['CHANGELOG.md', 'package.json', 'README.md', 'docs', 'skills'], dest: buildPath },
+        // The guides of the modules, published as `docs/<module>.md`.
+        {
+          src: 'src/x-modules/ai-chat/README.md',
+          dest: path.join(buildPath, 'docs'),
+          rename: 'ai-chat.md',
+        },
       ],
       hook: 'writeBundle',
     }),

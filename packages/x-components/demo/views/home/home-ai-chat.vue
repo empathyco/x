@@ -29,6 +29,7 @@
       disclaimer-text="The AI can make mistakes."
       placeholder="Ask a question or try an idea"
       :forwarded-props="forwardedProps"
+      :a2ui="{ catalog: { Row: AiChatDemoRow } }"
       :steps="{
         toolLabels,
         ui: {
@@ -70,7 +71,11 @@
           stopButton: 'xds:input-group-button xds:input-group-button-primary',
         },
       }"
-    />
+    >
+      <template #result="{ result }">
+        <AiChatDemoResult :result="result" />
+      </template>
+    </AiChat>
   </AiChatModal>
 </template>
 
@@ -83,10 +88,14 @@ import { useState } from '@x/composables'
 import { XPlugin } from '@x/plugins'
 import { AiChat, AiChatDock, AiChatModal } from '@x/x-modules/ai-chat'
 import { computed, inject, watch } from 'vue'
+import AiChatDemoResult from '../ai-chat/AiChatDemoResult.vue'
+import AiChatDemoRow from '../ai-chat/AiChatDemoRow.vue'
 
 /**
  * The AI chat of the home: the dock that the `AiChatButton` of the search box opens, and the
  * fullscreen chat it asks to. Styled with the `ui` prop of every component and the design system.
+ * It talks to the mock agent of the AI chat demo, unless `VITE_AI_CHAT_AGENT_URL` is set (see
+ * `ai-chat/ai-chat-agent.ts`).
  */
 defineOptions({ name: 'HomeAiChat' })
 
