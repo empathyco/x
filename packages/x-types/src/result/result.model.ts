@@ -2,6 +2,7 @@ import type { Identifiable } from '../identifiable.model'
 import type { NamedModel } from '../named-model.model'
 import type { Taggable } from '../tagging.model'
 import type { ResultIdentifier } from './result-identifier.model'
+import type { ResultLabel } from './result-label.model'
 import type { ResultPrice } from './result-price.model'
 import type { ResultRating } from './result-rating.model'
 
@@ -29,6 +30,14 @@ export interface Result extends NamedModel<'Result' | 'VendorResult'>, Identifia
   isWishlisted?: boolean
   /** {@link ResultVariant | Variants of the result}.  */
   variants?: ResultVariant[]
+  /**
+   * {@link ResultLabel | Labels of the result} (badges, ribbons…), mapped by the adapter from the
+   * feed or the index, most important first: they are rendered in this order. Each project can
+   * narrow their positions in its own result type (e.g. `labels?: ResultLabel<MyPositions>[]`).
+   * A {@link ResultVariant | variant} has its own labels: they replace the ones of the result
+   * instead of being merged with them.
+   */
+  labels?: ResultLabel<string>[]
 }
 
 /**
