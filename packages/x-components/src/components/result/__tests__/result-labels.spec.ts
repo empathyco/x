@@ -119,27 +119,17 @@ describe('testing ResultLabels component', () => {
     expect(getLabels()[0].classes()).toEqual(['x-result-label', 'x-result-label--free-shipping'])
   })
 
-  it('adds the data-ui and data-label attributes to style the labels', () => {
-    const { getRoot, getLabels, wrapper } = render({
+  it('adds the data-label attributes to style the labels', () => {
+    const { getRoot, getLabels } = render({
       labels: [
-        { id: 'sale', position: 'after-title', text: 'Sale', image: 'sale.svg' },
+        { id: 'sale', position: 'after-title', text: 'Sale' },
         { id: 'new', position: 'after-title', text: 'New' },
       ],
       props: { position: 'after-title' },
     })
 
-    expect(getRoot().attributes('data-ui')).toBe('result-labels')
     expect(getRoot().attributes('data-label-position')).toBe('after-title')
-    expect(getLabels().map(label => label.attributes('data-ui'))).toEqual([
-      'result-label',
-      'result-label',
-    ])
     expect(getLabels().map(label => label.attributes('data-label-id'))).toEqual(['sale', 'new'])
-    expect(wrapper.find('[data-ui="result-label-image"]').attributes('src')).toBe('sale.svg')
-    expect(wrapper.findAll('[data-ui="result-label-text"]').map(text => text.text())).toEqual([
-      'Sale',
-      'New',
-    ])
   })
 
   it('keeps the first labels when there are more than the max', () => {

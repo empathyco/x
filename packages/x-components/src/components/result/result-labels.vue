@@ -4,7 +4,6 @@
     class="x-result-labels"
     :class="[`x-result-labels--${position}`, { 'x-result-labels--over-image': isOverImage }]"
     :data-label-position="position"
-    data-ui="result-labels"
     data-test="result-labels"
   >
     <span
@@ -16,7 +15,6 @@
         { 'x-result-label--with-image': !!label.image && !!getText(label) },
       ]"
       :data-label-id="label.id"
-      data-ui="result-label"
       data-test="result-label"
     >
       <!--
@@ -31,15 +29,9 @@
           :src="label.image"
           :alt="getText(label) ? '' : (label.alt ?? '')"
           class="x-result-label__image"
-          data-ui="result-label-image"
           data-test="result-label-image"
         />
-        <span
-          v-if="getText(label)"
-          class="x-result-label__text"
-          data-ui="result-label-text"
-          data-test="result-label-text"
-        >
+        <span v-if="getText(label)" class="x-result-label__text" data-test="result-label-text">
           {{ getText(label) }}
         </span>
       </slot>
@@ -74,8 +66,8 @@ const IMAGE_POSITIONS: string[] = [
  *
  * The labels are built by the adapter into `result.labels`, most important first, and rendered
  * in that order. The project places one `ResultLabels` in its result card for each position it
- * uses, and styles the labels in its own CSS with the `data-ui` and `data-label-*` attributes
- * (or the `x-result-label--{id}` and `x-result-labels--{position}` classes). The place of the
+ * uses, and styles the labels in its own CSS with the `data-label-position` and `data-label-id`
+ * attributes (or the `x-result-labels--{position}` and `x-result-label--{id}` classes). The place of the
  * labels over the image is set with CSS custom properties: `--x-result-labels-inset` (or
  * `--x-result-labels-inset-block` and `--x-result-labels-inset-inline`), `--x-result-labels-gap`
  * and `--x-result-labels-direction`.
@@ -252,11 +244,11 @@ const result = {
 </script>
 
 <style>
-[data-ui='result-label'][data-label-id='new'] {
+[data-label-id='new'] {
   background: #0093d0;
   color: #ffffff;
 }
-[data-ui='result-label'][data-label-id='discount'] {
+[data-label-id='discount'] {
   background: #e01218;
   color: #ffffff;
 }
@@ -394,9 +386,8 @@ const result = {
 
 ### Styling
 
-Each element has a `data-ui` attribute to style it: `result-labels` (with a `data-label-position`
-attribute), `result-label` (with a `data-label-id` attribute), `result-label-image` and
-`result-label-text`. The labels drawn over the image are placed with CSS custom properties, set in
+The root element has a `data-label-position` attribute with the position, and each label a
+`data-label-id` attribute with its id, to style them. The labels drawn over the image are placed with CSS custom properties, set in
 any element that contains the component:
 
 - `--x-result-labels-inset`: the distance to the corner of the image (`0` by default).
@@ -435,13 +426,13 @@ const result = {
   --x-result-labels-gap: 4px;
   --x-result-labels-direction: row;
 }
-[data-ui='result-label'] {
+[data-label-id] {
   border-radius: 999px;
   padding: 2px 8px;
   background: #000000;
   color: #ffffff;
 }
-[data-ui='result-label'][data-label-id='black-friday'] {
+[data-label-id='black-friday'] {
   background: #eeff00;
   color: #000000;
 }
