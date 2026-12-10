@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.8.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.7.0...%40empathyco%2Fx-components%4021.8.0) (2026-12-10)
+
+### Features
+
+* **components:** add the ResultLabels component (ENG-2922) (#2242) ([0c02f14](https://github.com/empathyco/x/commit/0c02f1452876e03af916bccc15c84246a8c47cd3))
+
+
 ## [21.7.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.6.3...%40empathyco%2Fx-components%4021.7.0) (2026-12-10)
 
 ### Features
