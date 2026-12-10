@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.9.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.8.1...%40empathyco%2Fx-components%4021.9.0) (2026-12-10)
+
+### Features
+
+* **related-prompts:** reset the related prompts of the previous query when requesting only when visible (ENG-2830) (#2246) ([d652f7f](https://github.com/empathyco/x/commit/d652f7fd573f4ee1cb5c5cb5eed709ab0daedfb2))
+
+
 ## [21.8.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.8.0...%40empathyco%2Fx-components%4021.8.1) (2026-12-10)
 
 **Note:** Version bump only for package @empathyco/x-components
