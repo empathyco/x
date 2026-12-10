@@ -432,7 +432,7 @@ interface RenderUseOnDisplayTesterAPI {
   /** The callback spy. */
   callbackSpy: ReturnType<typeof vi.fn>
   /** Toggle element visibility. */
-  isElementVisible: ReturnType<typeof useElementVisibility>
+  isElementVisible: Ref<boolean>
   /** The watch stop handle for the callback. */
   unwatchDisplay: () => void
   /** Toggle element visibility. */
@@ -456,7 +456,7 @@ interface RenderUseEmitDisplayEventOptions {
  */
 interface RenderUseEmitDisplayEventAPI {
   /** The visibility of the element. */
-  isElementVisible: ReturnType<typeof useElementVisibility>
+  isElementVisible: Ref<boolean>
   /** The watch stop handle for the callback. */
   unwatchDisplay: () => void
   /** Toggle element visibility. */
