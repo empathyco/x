@@ -3,6 +3,7 @@
     v-if="labels.length"
     class="x-result-labels"
     :class="[`x-result-labels--${position}`, { 'x-result-labels--over-image': isOverImage }]"
+    :data-label-position="position"
     data-test="result-labels"
   >
     <span
@@ -13,13 +14,14 @@
         `x-result-label--${label.id}`,
         { 'x-result-label--with-image': !!label.image && !!getText(label) },
       ]"
+      :data-label-id="label.id"
       data-test="result-label"
     >
       <!--
         @slot Content of a label.
         @binding {ResultLabel} label - The label to render.
-        @binding {string | undefined} text - The text of the label: its own text or the text of
-        `texts` for its id.
+        @binding {string | undefined} text - The text of the label: its own text or the one of
+        `texts`.
       -->
       <slot name="label" :label="label" :text="getText(label)">
         <img
@@ -64,8 +66,11 @@ const IMAGE_POSITIONS: string[] = [
  *
  * The labels are built by the adapter into `result.labels`, most important first, and rendered
  * in that order. The project places one `ResultLabels` in its result card for each position it
- * uses, and styles the labels in its own CSS with the `x-result-label--{id}` and
- * `x-result-labels--{position}` classes.
+ * uses, and styles the labels in its own CSS with the `data-label-position` and `data-label-id`
+ * attributes (or the `x-result-labels--{position}` and `x-result-label--{id}` classes). The place of the
+ * labels over the image is set with CSS custom properties: `--x-result-labels-inset` (or
+ * `--x-result-labels-inset-block` and `--x-result-labels-inset-inline`), `--x-result-labels-gap`
+ * and `--x-result-labels-direction`.
  *
  * @public
  */
@@ -94,23 +99,29 @@ export default defineComponent({
       default: undefined,
     },
     /**
-     * The texts of the labels by id, for the labels without a text (e.g.
-     * `{ new: 'New', outlet: 'Outlet' }`, already translated by the project).
+     * The texts of the labels without a text, already translated by the project: by id (e.g.
+     * `{ new: 'New', outlet: 'Outlet' }`), or a function that receives the label and returns its
+     * text, so it can use the `metadata` of the label (e.g. `"Ends on {date}"`).
      */
     texts: {
-      type: Object as PropType<Dictionary<string>>,
+      type: [Object, Function] as PropType<
+        Dictionary<string> | ((label: ResultLabel<string>) => string | undefined)
+      >,
       default: undefined,
     },
   },
   setup(props) {
     /**
-     * Returns the text of a label: its own text, or the text of `texts` for its id.
+     * Returns the text of a label: its own text, or the one of `texts`.
      *
      * @param label - The label to get the text of.
      * @returns The text of the label, if any.
      */
     function getText(label: ResultLabel<string>): string | undefined {
-      return label.text ?? props.texts?.[label.id]
+      if (label.text) {
+        return label.text
+      }
+      return typeof props.texts === 'function' ? props.texts(label) : props.texts?.[label.id]
     }
 
     /**
@@ -140,34 +151,37 @@ export default defineComponent({
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
+  gap: var(--x-result-labels-gap, 0);
 }
 
 .x-result-labels--over-image {
   position: absolute;
   z-index: 1;
-  flex-direction: column;
+  flex-direction: var(--x-result-labels-direction, column);
 }
 
 .x-result-labels--image-top-start {
-  inset-block-start: 0;
-  inset-inline-start: 0;
+  inset-block-start: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-start: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
 }
 
 .x-result-labels--image-top-end {
-  inset-block-start: 0;
-  inset-inline-end: 0;
+  inset-block-start: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-end: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
   align-items: flex-end;
+  justify-content: flex-end;
 }
 
 .x-result-labels--image-bottom-start {
-  inset-block-end: 0;
-  inset-inline-start: 0;
+  inset-block-end: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-start: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
 }
 
 .x-result-labels--image-bottom-end {
-  inset-block-end: 0;
-  inset-inline-end: 0;
+  inset-block-end: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-end: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
   align-items: flex-end;
+  justify-content: flex-end;
 }
 
 .x-result-label {
@@ -230,11 +244,11 @@ const result = {
 </script>
 
 <style>
-.x-result-label--new {
+[data-label-id='new'] {
   background: #0093d0;
   color: #ffffff;
 }
-.x-result-label--discount {
+[data-label-id='discount'] {
   background: #e01218;
   color: #ffffff;
 }
@@ -324,6 +338,28 @@ const result = {
 </script>
 ```
 
+#### Texts from a function
+
+The `texts` prop can also be a function that receives the label and returns its text, so the text
+can use the `metadata` of the label (e.g. a date or a discount, formatted by the adapter).
+
+```vue
+<template>
+  <ResultLabels :result="result" :texts="getText" />
+</template>
+
+<script setup>
+import { ResultLabels } from '@empathyco/x-components'
+const result = {
+  id: 'jacket',
+  modelName: 'Result',
+  name: 'Jacket',
+  labels: [{ id: 'ends-on', position: 'image-top-start', metadata: { date: '12 Dec' } }],
+}
+const getText = label => (label.id === 'ends-on' ? `Ends on ${label.metadata.date}` : undefined)
+</script>
+```
+
 #### Images
 
 A label can have an `image`. When it also has a text, the text is drawn over the image. When it
@@ -346,6 +382,61 @@ const result = {
   ],
 }
 </script>
+```
+
+### Styling
+
+The root element has a `data-label-position` attribute with the position, and each label a
+`data-label-id` attribute with its id, to style them. The labels drawn over the image are placed with CSS custom properties, set in
+any element that contains the component:
+
+- `--x-result-labels-inset`: the distance to the corner of the image (`0` by default).
+  `--x-result-labels-inset-block` and `--x-result-labels-inset-inline` set a different distance
+  to the top or bottom edge and to the start or end edge.
+- `--x-result-labels-gap`: the gap between the labels (`0` by default).
+- `--x-result-labels-direction`: the direction of the labels over the image (`column` by default).
+
+```vue
+<template>
+  <div class="card">
+    <div style="position: relative">
+      <img :src="result.images[0]" :alt="result.name" />
+      <ResultLabels :result="result" />
+    </div>
+  </div>
+</template>
+
+<script setup>
+import { ResultLabels } from '@empathyco/x-components'
+const result = {
+  id: 'jacket',
+  modelName: 'Result',
+  name: 'Jacket',
+  images: ['https://picsum.photos/200'],
+  labels: [
+    { id: 'new', text: 'New' },
+    { id: 'black-friday', text: 'Black Friday' },
+  ],
+}
+</script>
+
+<style>
+.card {
+  --x-result-labels-inset: 8px;
+  --x-result-labels-gap: 4px;
+  --x-result-labels-direction: row;
+}
+[data-label-id] {
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: #000000;
+  color: #ffffff;
+}
+[data-label-id='black-friday'] {
+  background: #eeff00;
+  color: #000000;
+}
+</style>
 ```
 
 ### Extending the component
