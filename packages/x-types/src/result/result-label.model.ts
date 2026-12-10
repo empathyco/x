@@ -50,8 +50,9 @@ export interface ResultLabelBase<
  * A label can have a `text`, an `image`, or both. A label with an `image` and no `text` also
  * needs an `alt`, so it is accessible. A `text` is already translated (e.g. a text of the
  * feed). A label with neither only has an `id` (e.g. `new`): the project shows a translated
- * text by that `id`, as the adapter has no i18n, or styles it in its own CSS. A label without
- * `text`, `image` or a text by `id` is not rendered.
+ * text by that `id`, as the adapter has no i18n. A label needs a `text`, an `image` or a text by
+ * `id` to be rendered, so a label that is only styled in CSS (e.g. a colored dot) is not
+ * rendered.
  *
  * @example
  * ```ts
