@@ -1,4 +1,3 @@
-import type { AiSuggestionTagging } from '@empathyco/x-types'
 import type { ComponentMountingOptions } from '@vue/test-utils'
 import { mount } from '@vue/test-utils'
 import { vi } from 'vitest'
@@ -18,35 +17,6 @@ const useStateStub = {
       results: getResultsStub(),
     })),
   ),
-  tagging: ref<AiSuggestionTagging>({
-    toolingDisplayClick: {
-      url: 'toolingDisplayClick',
-      params: { param1: 'value1' },
-    },
-    toolingDisplay: {
-      url: 'toolingDisplay',
-      params: { param1: 'value1' },
-    },
-    searchQueries: Object.fromEntries(
-      ['suggestion 1', 'suggestion 2'].map((query, index) => [
-        query,
-        {
-          toolingDisplay: {
-            url: `query${index + 1}TaggingRequest`,
-            params: { param1: 'value1' },
-          },
-          toolingDisplayClick: {
-            url: `query${index + 1}TaggingClick`,
-            params: { param1: 'value1' },
-          },
-          toolingDisplayAdd2Cart: {
-            url: `query${index + 1}TaggingAdd2Cart`,
-            params: { param1: 'value1' },
-          },
-        },
-      ]),
-    ),
-  }),
 }
 
 const useStateMock = vi.fn(() => useStateStub)
@@ -67,7 +37,7 @@ function render(options: ComponentMountingOptions<typeof AIGroupedCarousel> = {}
       stubs: {
         DisplayClickProvider: {
           template: '<div><slot /></div>',
-          props: ['toolingDisplayTagging', 'toolingAdd2CartTagging', 'resultFeature'],
+          props: ['resultFeature'],
         },
         SlidingPanel: {
           template:
@@ -123,15 +93,8 @@ describe('ai-grouped-carousel component', () => {
   it('should pass correct props to DisplayClickProvider for each suggestion', () => {
     const sut = render()
 
-    useStateStub.suggestionsSearch.value.forEach((suggestion, index) => {
-      const provider = sut.displayClickProviders[index]
+    sut.displayClickProviders.forEach(provider => {
       expect(provider.props().resultFeature).toBe('ai_carousel')
-      expect(provider.props().toolingDisplayTagging).toBe(
-        useStateStub.tagging.value.searchQueries[suggestion.query].toolingDisplayClick,
-      )
-      expect(provider.props().toolingAdd2CartTagging).toBe(
-        useStateStub.tagging.value.searchQueries[suggestion.query].toolingDisplayAdd2Cart,
-      )
     })
   })
 
@@ -239,32 +202,6 @@ describe('ai-grouped-carousel component', () => {
           results: getResultsStub(2),
         },
       ]),
-      tagging: ref<AiSuggestionTagging>({
-        toolingDisplayClick: {
-          url: 'toolingDisplayClick',
-          params: { param1: 'value1' },
-        },
-        toolingDisplay: {
-          url: 'toolingDisplay',
-          params: { param1: 'value1' },
-        },
-        searchQueries: {
-          'single suggestion': {
-            toolingDisplay: {
-              url: 'singleTaggingRequest',
-              params: { param1: 'value1' },
-            },
-            toolingDisplayClick: {
-              url: 'singleTaggingClick',
-              params: { param1: 'value1' },
-            },
-            toolingDisplayAdd2Cart: {
-              url: 'singleTaggingAdd2Cart',
-              params: { param1: 'value1' },
-            },
-          },
-        },
-      }),
     }))
 
     const sut = render()
@@ -290,33 +227,6 @@ describe('ai-grouped-carousel component', () => {
           results: getResultsStub(1),
         },
       ]),
-      tagging: ref<AiSuggestionTagging>({
-        toolingDisplayClick: {
-          url: 'toolingDisplayClick',
-          params: { param1: 'value1' },
-        },
-        toolingDisplay: {
-          url: 'toolingDisplay',
-          params: { param1: 'value1' },
-        },
-        searchQueries: {
-          'suggestion 1': {
-            toolingDisplay: { url: 'query1TaggingRequest', params: { param1: 'value1' } },
-            toolingDisplayClick: { url: 'query1TaggingClick', params: { param1: 'value1' } },
-            toolingDisplayAdd2Cart: { url: 'query1TaggingAdd2Cart', params: { param1: 'value1' } },
-          },
-          'suggestion 2': {
-            toolingDisplay: { url: 'query2TaggingRequest', params: { param1: 'value1' } },
-            toolingDisplayClick: { url: 'query2TaggingClick', params: { param1: 'value1' } },
-            toolingDisplayAdd2Cart: { url: 'query2TaggingAdd2Cart', params: { param1: 'value1' } },
-          },
-          'suggestion 3': {
-            toolingDisplay: { url: 'query3TaggingRequest', params: { param1: 'value1' } },
-            toolingDisplayClick: { url: 'query3TaggingClick', params: { param1: 'value1' } },
-            toolingDisplayAdd2Cart: { url: 'query3TaggingAdd2Cart', params: { param1: 'value1' } },
-          },
-        },
-      }),
     }))
 
     const sut = render()
@@ -357,28 +267,6 @@ describe('ai-grouped-carousel component', () => {
     vi.mocked(useState).mockImplementation(() => ({
       ...useStateStub,
       suggestionsSearch: ref(customSuggestions as any),
-      tagging: ref<AiSuggestionTagging>({
-        toolingDisplayClick: {
-          url: 'toolingDisplayClick',
-          params: { param1: 'value1' },
-        },
-        toolingDisplay: {
-          url: 'toolingDisplay',
-          params: { param1: 'value1' },
-        },
-        searchQueries: {
-          'query A': {
-            toolingDisplay: { url: 'queryATaggingRequest', params: { param1: 'value1' } },
-            toolingDisplayClick: { url: 'queryATaggingClick', params: { param1: 'value1' } },
-            toolingDisplayAdd2Cart: { url: 'queryATaggingAdd2Cart', params: { param1: 'value1' } },
-          },
-          'query B': {
-            toolingDisplay: { url: 'queryBTaggingRequest', params: { param1: 'value1' } },
-            toolingDisplayClick: { url: 'queryBTaggingClick', params: { param1: 'value1' } },
-            toolingDisplayAdd2Cart: { url: 'queryBTaggingAdd2Cart', params: { param1: 'value1' } },
-          },
-        },
-      }),
     }))
 
     const sut = render({

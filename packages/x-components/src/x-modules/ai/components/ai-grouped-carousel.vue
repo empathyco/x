@@ -18,8 +18,6 @@
       <DisplayClickProvider
         v-for="suggestion in suggestionsSearch"
         :key="suggestion.query"
-        :tooling-display-tagging="tagging?.searchQueries[suggestion.query].toolingDisplayClick"
-        :tooling-add2-cart-tagging="tagging?.searchQueries[suggestion.query].toolingDisplayAdd2Cart"
         result-feature="ai_carousel"
       >
         <li
@@ -56,11 +54,10 @@ export default defineComponent({
     slidingPanelButtonsClasses: String,
   },
   setup() {
-    const { suggestionsSearch, tagging } = useState('ai')
+    const { suggestionsSearch } = useState('ai')
 
     return {
       suggestionsSearch,
-      tagging,
     }
   },
 })

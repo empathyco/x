@@ -83,8 +83,7 @@ If the source does not match, a warning is logged and the raw source is mapped a
 
 ## Helpers
 
-`mapFilters`, `getFacetConfig`, `extractUrlParameters`, `getTaggingInfoFromUrl`,
-`getDisplayTaggingInfoFromUrl`.
+`mapFilters`, `getFacetConfig`, `extractUrlParameters`, `getTaggingInfoFromUrl`.
 
 ## Exact API
 

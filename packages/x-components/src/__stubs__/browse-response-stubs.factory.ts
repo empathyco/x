@@ -18,7 +18,6 @@ export function getBrowseResponseStub(): BrowseResponse {
     facets: getFacetsStub(),
     promoteds: getPromotedsStub(),
     browseTagging: getTaggingResponseStub(),
-    displayBrowseTagging: getTaggingResponseStub(),
     results: getResultsStub(),
     totalResults: 100,
   }

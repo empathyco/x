@@ -1,6 +1,4 @@
-import type { AiSuggestionTagging } from '@empathyco/x-types'
 import type { ComponentMountingOptions } from '@vue/test-utils'
-import type DisplayEmitter from '../../../components/display-emitter.vue'
 import type { AriaLabels } from '../../../types'
 import { mount } from '@vue/test-utils'
 import { vi } from 'vitest'
@@ -50,35 +48,6 @@ const useStateStub = {
     })),
   ),
   queries: ref(['suggestion 1', 'suggestion 2'].map(query => ({ query }))),
-  tagging: ref<AiSuggestionTagging>({
-    toolingDisplayClick: {
-      url: 'toolingDisplayClick',
-      params: { param1: 'value1' },
-    },
-    toolingDisplay: {
-      url: 'toolingDisplay',
-      params: { param1: 'value1' },
-    },
-    searchQueries: Object.fromEntries(
-      ['suggestion 1', 'suggestion 2'].map((query, index) => [
-        query,
-        {
-          toolingDisplay: {
-            url: `query${index + 1}TaggingRequest`,
-            params: { param1: 'value1' },
-          },
-          toolingDisplayClick: {
-            url: `query${index + 1}TaggingClick`,
-            params: { param1: 'value1' },
-          },
-          toolingDisplayAdd2Cart: {
-            url: `query${index + 1}TaggingAdd2Cart`,
-            params: { param1: 'value1' },
-          },
-        },
-      ]),
-    ),
-  }),
 }
 
 const emitMock = vi.fn()
@@ -105,13 +74,9 @@ function render(
       ...mountOptions.global,
       provide: ariaProvide(ariaLabels),
       stubs: {
-        DisplayEmitter: {
-          template: '<div v-bind="$attrs"><slot /></div>',
-          props: ['payload', 'eventMetadata'],
-        },
         DisplayClickProvider: {
           template: '<div><slot /></div>',
-          props: ['toolingDisplayTagging', 'toolingAdd2CartTagging', 'resultFeature'],
+          props: ['resultFeature'],
         },
         CollapseHeight: {
           template: '<div><slot /></div>',
@@ -136,16 +101,6 @@ function render(
     wrapper,
     get carousel() {
       return wrapper.find('.x-ai-carousel')
-    },
-    get displayEmitter() {
-      return wrapper.findComponent<typeof DisplayEmitter>(
-        getDataTestSelector('ai-carousel-display-emitter'),
-      )
-    },
-    get queryDisplayEmitters() {
-      return wrapper.findAllComponents<typeof DisplayEmitter>(
-        getDataTestSelector('ai-carousel-query-display-emitter'),
-      )
     },
     get title() {
       return wrapper.find(getDataTestSelector('ai-carousel-title'))
@@ -296,10 +251,6 @@ describe('ai-carousel component', () => {
     expect(sut.carousel.exists()).toBeTruthy()
     expect(sut.title.text()).toContain(propsStub.title)
     expect(sut.aiStarIcon.exists()).toBeTruthy()
-    expect(sut.displayEmitter.exists()).toBeTruthy()
-    expect(sut.displayEmitter.props().payload).toStrictEqual(
-      useStateStub.tagging.value.toolingDisplay,
-    )
     expect(sut.aiGroupedCarousel.exists()).toBeTruthy()
     expect(sut.suggestionsContainer.exists()).toBeFalsy()
   })
@@ -325,20 +276,10 @@ describe('ai-carousel component', () => {
     expect(sut.suggestionsContainer.exists()).toBeTruthy()
     expect(sut.suggestions).toHaveLength(useStateStub.suggestionsSearch.value.length)
 
-    // Should have DisplayEmitters for each query
-    expect(sut.queryDisplayEmitters).toHaveLength(useStateStub.suggestionsSearch.value.length)
-
     // Each suggestion should have DisplayClickProvider with correct props
     expect(sut.displayClickProviders).toHaveLength(useStateStub.suggestionsSearch.value.length)
-    useStateStub.suggestionsSearch.value.forEach((suggestion, index) => {
-      const provider = sut.displayClickProviders[index]
+    sut.displayClickProviders.forEach(provider => {
       expect(provider.props().resultFeature).toBe('ai_carousel')
-      expect(provider.props().toolingDisplayTagging).toBe(
-        useStateStub.tagging.value.searchQueries[suggestion.query].toolingDisplayClick,
-      )
-      expect(provider.props().toolingAdd2CartTagging).toBe(
-        useStateStub.tagging.value.searchQueries[suggestion.query].toolingDisplayAdd2Cart,
-      )
     })
   })
 })

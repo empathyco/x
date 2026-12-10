@@ -24,7 +24,7 @@ describe('browseResponseMapper tests', () => {
     expect(mapped.results).toHaveLength(1)
     expect(mapped.results[0]).toMatchObject({ id: result.id, name: result.name })
     expect(mapped.browseTagging).toBeDefined()
-    expect(mapped.displayBrowseTagging).toBeDefined()
+    expect(mapped).not.toHaveProperty('displayBrowseTagging')
   })
 
   it('should map an empty response', () => {

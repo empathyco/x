@@ -57,9 +57,7 @@ export interface VendorRelatedPromptTagging {
  * @public
  */
 export interface VendorRelatedPrompt
-  extends
-    Omit<RelatedPrompt, 'modelName' | 'tagging' | 'toolingDisplayTagging'>,
-    NamedModel<'VendorRelatedPrompt'> {
+  extends Omit<RelatedPrompt, 'modelName'>, NamedModel<'VendorRelatedPrompt'> {
   /** The vendor tagging URLs of the related prompt. */
   tagging?: VendorRelatedPromptTagging
   /** Free data provided by the vendor, sent back in the events (e.g. a product or campaign id). */

@@ -89,7 +89,7 @@ Never guess a name, prop or event. The installed package ships its generated ref
 - Suggestions: `BaseSuggestions`, `BaseSuggestion`, `ItemsList`, `Highlight` (highlights any
   `highlight` substring in a `text`).
 - Events and tracking: `GlobalXBus` (component to listen to X events — not the bus itself),
-  `SnippetCallbacks` (runs `snippetConfig.callbacks` on X events), `DisplayEmitter`,
+  `SnippetCallbacks` (runs `snippetConfig.callbacks` on X events),
   `DisplayClickProvider`, `LocationProvider`.
 - Animations are separate components (`Fade`, `CrossFade`, `CollapseHeight`,
   `StaggeredFadeAndSlide`, `NoAnimation`…). Icons are separate components too (`SearchIcon`,

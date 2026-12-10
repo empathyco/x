@@ -1,7 +1,7 @@
 import type { Result } from '@empathyco/x-types'
 import type { PlatformResultSource } from '../source.types'
 import { createTransformSchema } from '@empathyco/x-adapter'
-import { getDisplayTaggingInfoFromUrl, getTaggingInfoFromUrl } from '../../mappers/url.utils'
+import { getTaggingInfoFromUrl } from '../../mappers/url.utils'
 import { mapResult } from './result.utils'
 
 /**
@@ -19,7 +19,6 @@ export const browseResultSchema = createTransformSchema<PlatformResultSource, Re
           add2cart: getTaggingInfoFromUrl(tagging.browseAdd2Cart as string),
           click: getTaggingInfoFromUrl(tagging.browseProduct as string),
           checkout: getTaggingInfoFromUrl(tagging.browseCheckout as string),
-          displayClick: getDisplayTaggingInfoFromUrl(tagging.displayBrowseProduct as string),
         },
       }),
     }

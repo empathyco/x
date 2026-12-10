@@ -13,7 +13,6 @@ import type { Stats } from '../stats.model'
 export interface BrowseResponse {
   facets?: Facet[]
   browseTagging?: TaggingRequest
-  displayBrowseTagging?: TaggingRequest
   results: Result[]
   totalResults: number
   banners?: Banner[]

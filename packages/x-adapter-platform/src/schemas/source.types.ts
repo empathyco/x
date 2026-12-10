@@ -49,11 +49,9 @@ export interface PlatformResultSource extends PlatformSource {
     add2cart?: string
     checkout?: string
     click?: string
-    displayClick?: string
     browseAdd2Cart?: string
     browseProduct?: string
     browseCheckout?: string
-    displayBrowseProduct?: string
     promptClick?: string
     promptAdd2Cart?: string
   }
@@ -147,17 +145,6 @@ export interface PlatformPartialResultSource extends PlatformSource {
 }
 
 /**
- * The tagging of a next query of a related prompt that the Platform API returns.
- *
- * @public
- */
-export interface PlatformRelatedPromptNextQueryTaggingSource extends PlatformSource {
-  toolingDisplay?: string
-  toolingDisplayClick?: string
-  toolingDisplayAdd2Cart?: string
-}
-
-/**
  * The related prompt that the Platform API returns.
  *
  * @public
@@ -167,11 +154,6 @@ export interface PlatformRelatedPromptSource extends PlatformSource {
   suggestionText: string
   suggestionImageUrl?: string
   type?: 'SYNTHETIC' | 'CURATED'
-  tagging: PlatformSource & {
-    toolingDisplay?: string
-    toolingDisplayClick?: string
-    nextQueries?: Record<string, PlatformRelatedPromptNextQueryTaggingSource>
-  }
 }
 
 /**
@@ -239,8 +221,6 @@ export interface PlatformAiSuggestionsSearchSource extends PlatformSource {
     query?: string
     add2cart?: string
     click?: string
-    display?: string
-    displayClick?: string
     checkout?: string
   }
 }
@@ -257,7 +237,7 @@ export interface PlatformSearchResponseSource extends PlatformSource {
     numFound?: number
     spellchecked?: string
     partials?: unknown[]
-    tagging?: PlatformSource & { query?: string; display?: string }
+    tagging?: PlatformSource & { query?: string }
     stats?: unknown
   }
   banner?: PlatformContentSource
@@ -275,7 +255,7 @@ export interface PlatformBrowseResponseSource extends PlatformSource {
     content?: unknown[]
     facets?: unknown[]
     numFound?: number
-    tagging?: PlatformSource & { browseCategory?: string; displayBrowseCategory?: string }
+    tagging?: PlatformSource & { browseCategory?: string }
     stats?: unknown
   }
   banner?: PlatformContentSource
