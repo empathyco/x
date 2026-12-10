@@ -1,14 +1,33 @@
 /**
  * The default position of the result labels: over the result image, at its top start corner.
- * `start` is logical, so it is mirrored in right-to-left languages.
- *
- * @remarks Projects that need more positions declare their own and pass them as the `Position`
- * generic of the result labels types (e.g. `ResultLabel<'image-top-start' | 'after-title'>`).
- * The result card decides where each position is rendered.
+ * It is the position of the labels without a `position`.
  *
  * @public
  */
 export type ResultLabelDefaultPosition = 'image-top-start'
+
+/**
+ * The positions of the result labels shared by all the projects:
+ *
+ * - `image-top-start`, `image-top-end`, `image-bottom-start` and `image-bottom-end`: over the
+ *   result image, at one of its corners. `start` and `end` are logical, so they are mirrored in
+ *   right-to-left languages.
+ * - `before-title` and `after-title`: in the flow of the result card, before or after its title.
+ *
+ * @remarks It is the default of the `Position` generic of the result labels types, so most
+ * projects don't need to declare their own positions. A project with a layout that doesn't fit
+ * them can still pass its own (e.g. `ResultLabel<ResultLabelPosition | 'middle-center'>`). The
+ * result card decides where each position is rendered.
+ *
+ * @public
+ */
+export type ResultLabelPosition =
+  | ResultLabelDefaultPosition
+  | 'image-top-end'
+  | 'image-bottom-start'
+  | 'image-bottom-end'
+  | 'before-title'
+  | 'after-title'
 
 /**
  * The fields shared by all the {@link ResultLabel | result labels}.
@@ -16,7 +35,7 @@ export type ResultLabelDefaultPosition = 'image-top-start'
  * @public
  */
 export interface ResultLabelBase<
-  Position extends string = ResultLabelDefaultPosition,
+  Position extends string = ResultLabelPosition,
   Metadata extends Record<string, unknown> = Record<string, unknown>,
 > {
   /**
@@ -45,22 +64,24 @@ export interface ResultLabelBase<
  * feed or the index (lists of badges, flags such as `isNew`, discounts, seasonal labels…), into
  * {@link Result.labels}, most important first: the labels are rendered in the order of the
  * list, a `max` cut keeps the first ones, and a project can still reorder them visually with the
- * CSS `order`. The position is a generic, so each project declares its own positions.
+ * CSS `order`. The position is one of the {@link ResultLabelPosition | shared positions}, or a
+ * project position passed as the `Position` generic.
  *
- * A label must have a `text`, an `image`, or both. A label with an `image` and no `text` also
+ * A label can have a `text`, an `image`, or both. A label with an `image` and no `text` also
  * needs an `alt`, so it is accessible. A `text` is already translated (e.g. a text of the
- * feed); without it, the project can show a translated text by the `id` (e.g. `new` → "New")
- * as the adapter has no i18n.
+ * feed). A label with neither only has an `id` (e.g. `new`): the project shows a translated
+ * text by that `id`, as the adapter has no i18n. A label needs a `text`, an `image` or a text by
+ * `id` to be rendered, so a label that is only styled in CSS (e.g. a colored dot) is not
+ * rendered.
  *
  * @example
  * ```ts
- * type MyPositions = 'image-top-start' | 'after-title'
- * const textLabel: ResultLabel<MyPositions> = {
+ * const textLabel: ResultLabel = {
  *   id: 'new',
  *   position: 'after-title',
  *   text: 'New',
  * }
- * const imageLabel: ResultLabel<MyPositions> = {
+ * const imageLabel: ResultLabel = {
  *   id: 'eco',
  *   image: 'https://my-cdn.com/eco.svg',
  *   alt: 'Eco-friendly',
@@ -70,7 +91,7 @@ export interface ResultLabelBase<
  * @public
  */
 export type ResultLabel<
-  Position extends string = ResultLabelDefaultPosition,
+  Position extends string = ResultLabelPosition,
   Metadata extends Record<string, unknown> = Record<string, unknown>,
 > = ResultLabelBase<Position, Metadata> &
   (
@@ -88,5 +109,11 @@ export type ResultLabel<
         image: string
         /** The alternative text of the image. It is required when the label has no text. */
         alt: string
+      }
+    | {
+        /** An id-only label: its text is provided by the project from the `id`. */
+        text?: undefined
+        image?: undefined
+        alt?: undefined
       }
   )
