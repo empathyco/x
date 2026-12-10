@@ -76,8 +76,9 @@ const IMAGE_POSITIONS: string[] = [
  * in that order. The project places one `ResultLabels` in its result card for each position it
  * uses, and styles the labels in its own CSS with the `data-ui` and `data-label-*` attributes
  * (or the `x-result-label--{id}` and `x-result-labels--{position}` classes). The place of the
- * labels over the image is set with CSS custom properties: `--x-result-labels-inset`,
- * `--x-result-labels-gap` and `--x-result-labels-direction`.
+ * labels over the image is set with CSS custom properties: `--x-result-labels-inset` (or
+ * `--x-result-labels-inset-block` and `--x-result-labels-inset-inline`), `--x-result-labels-gap`
+ * and `--x-result-labels-direction`.
  *
  * @public
  */
@@ -168,25 +169,25 @@ export default defineComponent({
 }
 
 .x-result-labels--image-top-start {
-  inset-block-start: var(--x-result-labels-inset, 0);
-  inset-inline-start: var(--x-result-labels-inset, 0);
+  inset-block-start: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-start: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
 }
 
 .x-result-labels--image-top-end {
-  inset-block-start: var(--x-result-labels-inset, 0);
-  inset-inline-end: var(--x-result-labels-inset, 0);
+  inset-block-start: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-end: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
   align-items: flex-end;
   justify-content: flex-end;
 }
 
 .x-result-labels--image-bottom-start {
-  inset-block-end: var(--x-result-labels-inset, 0);
-  inset-inline-start: var(--x-result-labels-inset, 0);
+  inset-block-end: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-start: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
 }
 
 .x-result-labels--image-bottom-end {
-  inset-block-end: var(--x-result-labels-inset, 0);
-  inset-inline-end: var(--x-result-labels-inset, 0);
+  inset-block-end: var(--x-result-labels-inset-block, var(--x-result-labels-inset, 0));
+  inset-inline-end: var(--x-result-labels-inset-inline, var(--x-result-labels-inset, 0));
   align-items: flex-end;
   justify-content: flex-end;
 }
@@ -399,6 +400,8 @@ attribute), `result-label` (with a `data-label-id` attribute), `result-label-ima
 any element that contains the component:
 
 - `--x-result-labels-inset`: the distance to the corner of the image (`0` by default).
+  `--x-result-labels-inset-block` and `--x-result-labels-inset-inline` set a different distance
+  to the top or bottom edge and to the start or end edge.
 - `--x-result-labels-gap`: the gap between the labels (`0` by default).
 - `--x-result-labels-direction`: the direction of the labels over the image (`column` by default).
 
