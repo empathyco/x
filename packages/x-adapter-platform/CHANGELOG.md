@@ -3,6 +3,22 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [13.0.2](https://github.com/empathyco/x/compare/%40empathyco%2Fx-adapter-platform%4013.0.1...%40empathyco%2Fx-adapter-platform%4013.0.2) (2026-12-10)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
+## [13.0.1](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@13.0.0...@empathyco/x-adapter-platform@13.0.1) (2026-12-10)
+
+**Note:** Version bump only for package @empathyco/x-adapter-platform
+
+
+
+
+
 ## [13.0.0](https://github.com/empathyco/x/compare/@empathyco/x-adapter-platform@12.0.0...@empathyco/x-adapter-platform@13.0.0) (2026-12-02)
 
 **Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-adapter-platform` compared to 12.0.0.

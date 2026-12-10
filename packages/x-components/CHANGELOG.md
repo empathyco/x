@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.7.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.6.3...%40empathyco%2Fx-components%4021.7.0) (2026-12-10)
+
+### Features
+
+* **ai-chat:** track the click and add to cart of the results of an answer (ENG-2776) (#2244) ([34a6611](https://github.com/empathyco/x/commit/34a66114b457361f35875fddbc33897b50e5c34c))
+
+
+## [21.6.3](https://github.com/empathyco/x/compare/@empathyco/x-components@21.6.2...@empathyco/x-components@21.6.3) (2026-12-10)
+
+**Note:** Version bump only for package @empathyco/x-components
+
+
+
+
+
+## [21.6.2](https://github.com/empathyco/x/compare/@empathyco/x-components@21.6.1...@empathyco/x-components@21.6.2) (2026-12-10)
+
+**Note:** Version bump only for package @empathyco/x-components
+
+
+
+
+
+## [21.6.1](https://github.com/empathyco/x/compare/@empathyco/x-components@21.6.0...@empathyco/x-components@21.6.1) (2026-12-10)
+
+**Note:** Version bump only for package @empathyco/x-components
+
+
+
+
+
 ## [21.6.0](https://github.com/empathyco/x/compare/@empathyco/x-components@21.5.0...@empathyco/x-components@21.6.0) (2026-12-04)
 
 ### Features

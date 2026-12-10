@@ -29,7 +29,7 @@ const isElementVisible = ref(false)
 
 beforeEach(() => {
   isElementVisible.value = false
-  vi.mocked(useElementVisibility).mockReturnValue(isElementVisible)
+  vi.mocked(useElementVisibility).mockReturnValue(isElementVisible as any)
 })
 
 describe('next query preview', () => {
