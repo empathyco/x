@@ -192,8 +192,7 @@ The project needs the `tagging` module, as for the search results.
 
 ## Demo
 
-The `/ai-chat` route of the x-components demo (`pnpm run serve:demo`) talks to a mock AG-UI agent
-with deterministic fixtures, so it works offline: text, tool calls, the product fences of the
-temporary transport, an A2UI surface with `Result` nodes, and an error. Set the
-`VITE_AI_CHAT_AGENT_URL` env variable to talk to a real agent: `platform` for the one of the
-platform adapter, or the base URL of another one.
+The `/ai-chat` route of the x-components demo (`pnpm run serve:demo`) talks to the real agent of the
+platform adapter, with a form to change the instance, the `lang` and more `pivots`. The products of
+the answers are rendered with a demo result card in the `#result` slot, and the A2UI catalog gets an
+extra `Row` component through the `a2ui` prop.

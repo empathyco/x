@@ -94,8 +94,6 @@ import AiChatDemoRow from '../ai-chat/AiChatDemoRow.vue'
 /**
  * The AI chat of the home: the dock that the `AiChatButton` of the search box opens, and the
  * fullscreen chat it asks to. Styled with the `ui` prop of every component and the design system.
- * It talks to the mock agent of the AI chat demo, unless `VITE_AI_CHAT_AGENT_URL` is set (see
- * `ai-chat/ai-chat-agent.ts`).
  */
 defineOptions({ name: 'HomeAiChat' })
 
