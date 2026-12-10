@@ -1,2 +1,13 @@
 packages:
   - "packages/*"
+
+# Enable pre and post scripts due to pnpm not running them by default
+enablePrePostScripts: true
+engineStrict: true
+linkWorkspacePackages: true
+# Use hoisted node-linker to ensure .modules.yaml is created for Nx/Lerna compatibility
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: true
+  nx: true
