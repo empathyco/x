@@ -126,7 +126,7 @@ describe('relatedPromptsTagList component', () => {
     statusStub.value = 'success'
     requestStub.value = { query: 'query' }
     lastRequestStub.value = { query: 'query' }
-    vi.mocked(useElementVisibility).mockReturnValue(isElementVisible)
+    vi.mocked(useElementVisibility).mockReturnValue(isElementVisible as any)
   })
 
   afterEach(() => {
