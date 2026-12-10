@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.11.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.10.0...%40empathyco%2Fx-components%4021.11.0) (2026-12-10)
+
+### Features
+
+* add the attention pulse animation and the refresh icon (#2249) ([f5e7e4e](https://github.com/empathyco/x/commit/f5e7e4ee852b3e511d60fbef207a3c775f96f7a1))
+
+
 ## [21.10.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.9.0...%40empathyco%2Fx-components%4021.10.0) (2026-12-10)
 
 ### Features
