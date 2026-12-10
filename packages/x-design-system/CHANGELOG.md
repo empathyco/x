@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.23.2](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.23.1...@empathyco/x-design-system@1.23.2) (2026-12-10)
+
+### Bug Fixes
+
+* **design-system:** revert accidental css formatting from #2190 (#2243)
+
+
 ## [1.23.1](https://github.com/empathyco/x/compare/@empathyco/x-design-system@1.23.0...@empathyco/x-design-system@1.23.1) (2026-12-10)
 
 **Note:** Version bump only for package @empathyco/x-design-system

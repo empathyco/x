@@ -1,6 +1,6 @@
 {
   "name": "@empathyco/x-components",
-  "version": "21.6.1",
+  "version": "21.6.2",
   "description": "Empathy X Components",
   "author": "Empathy Systems Corporation S.L.",
   "license": "Apache-2.0",
@@ -93,7 +93,7 @@
   "devDependencies": {
     "@a2ui/web_core": "0.17.0",
     "@babel/preset-env": "8.0.7",
-    "@empathyco/x-design-system": "1.23.1",
+    "@empathyco/x-design-system": "1.23.2",
     "@microsoft/api-documenter": "7.30.21",
     "@microsoft/api-extractor": "7.60.2",
     "@tailwindcss/vite": "4.3.5",
