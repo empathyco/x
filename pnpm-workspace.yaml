@@ -11,3 +11,10 @@ nodeLinker: hoisted
 allowBuilds:
   esbuild: true
   nx: true
+
+# Already locked on main before pnpm 12 introduced the default 1-day release age policy
+minimumReleaseAgeExclude:
+  - "@sigstore/sign"
+  - "@sigstore/verify"
+  - sigstore
+  - tar
