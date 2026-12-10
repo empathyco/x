@@ -126,49 +126,49 @@
   }
 
   @variant selected {
-    color: --value(--color-*-75);
+    color: --value(--color- * -75);
 
     @variant hover-active {
-      color: --value(--color-*-75);
+      color: --value(--color- * -75);
     }
   }
 
   &.xds\:tab-underline {
     @variant hover-active {
-      color: --value(--color-*-75);
+      color: --value(--color- * -75);
     }
 
     @variant selected {
-      border-color: --value(--color-*-75);
-      color: --value(--color-*-75);
+      border-color: --value(--color- * -75);
+      color: --value(--color- * -75);
     }
   }
 
   &.xds\:tab-pill {
     @variant hover-active {
-      background-color: --value(--color-*-25);
-      color: --value(--color-*-75);
+      background-color: --value(--color- * -25);
+      color: --value(--color- * -75);
     }
 
     @variant selected {
-      background-color: --value(--color-*-75);
+      background-color: --value(--color- * -75);
       color: var(--xds-color-neutral-0);
 
       @variant hover-active {
-        background-color: --value(--color-*-75);
+        background-color: --value(--color- * -75);
       }
     }
   }
 
   &.xds\:tab-boxed {
     @variant hover-active {
-      background-color: --value(--color-*-25);
+      background-color: --value(--color- * -25);
     }
 
     @variant selected {
       background-color: var(--xds-color-neutral-0);
-      border-color: --value(--color-*-25);
-      color: --value(--color-*-75);
+      border-color: --value(--color- * -25);
+      color: --value(--color- * -75);
     }
   }
 }
