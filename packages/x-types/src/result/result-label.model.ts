@@ -12,7 +12,7 @@ export type ResultLabelDefaultPosition = 'image-top-start'
  * - `image-top-start`, `image-top-end`, `image-bottom-start` and `image-bottom-end`: over the
  *   result image, at one of its corners. `start` and `end` are logical, so they are mirrored in
  *   right-to-left languages.
- * - `after-title`: in the flow of the result card, after its title.
+ * - `before-title` and `after-title`: in the flow of the result card, before or after its title.
  *
  * @remarks It is the default of the `Position` generic of the result labels types, so most
  * projects don't need to declare their own positions. A project with a layout that doesn't fit
@@ -26,6 +26,7 @@ export type ResultLabelPosition =
   | 'image-top-end'
   | 'image-bottom-start'
   | 'image-bottom-end'
+  | 'before-title'
   | 'after-title'
 
 /**

@@ -81,7 +81,7 @@ export default defineComponent({
      * The position of the labels to render. The `image-top-start` (default), `image-top-end`,
      * `image-bottom-start` and `image-bottom-end` positions are drawn over the result image, at
      * that corner: the element that contains the component must be positioned (e.g.
-     * `position: relative`). Any other position, shared (`after-title`) or of the project, is
+     * `position: relative`). Any other position, shared (`before-title`, `after-title`) or of the project, is
      * rendered in the flow, where the result card places the component.
      */
     position: {
@@ -199,8 +199,8 @@ export default defineComponent({
 
 The labels of a result are built by the adapter into `result.labels`, most important first. Each
 label has an `id`, a `position` and a `text` and/or an `image`. The shared positions are
-`image-top-start` (the default), `image-top-end`, `image-bottom-start`, `image-bottom-end` and
-`after-title`.
+`image-top-start` (the default), `image-top-end`, `image-bottom-start`, `image-bottom-end`,
+`before-title` and `after-title`.
 
 ### Basic example
 
@@ -246,8 +246,8 @@ const result = {
 #### Other positions
 
 The result card places one `ResultLabels` for each position it uses. The `image-*` positions are
-drawn over the corners of the image; `after-title`, and any position of the project, are rendered
-in the flow.
+drawn over the corners of the image; `before-title`, `after-title` and any position of the project
+are rendered in the flow.
 
 ```vue
 <template>
