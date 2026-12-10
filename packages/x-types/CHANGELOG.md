@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [11.22.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-types%4011.22.0...%40empathyco%2Fx-types%4011.22.1) (2026-12-10)
+
+### Others
+
+* **deps:** update dependency vite-plugin-dts to v5 (#2111) ([4bf63fd](https://github.com/empathyco/x/commit/4bf63fde737693b77d71c8c91c4bfc97c3558f69))
+
+
 ## [11.22.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-types%4011.21.0...%40empathyco%2Fx-types%4011.22.0) (2026-12-10)
 
 ### Features

@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [12.0.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-archetype-utils%4012.0.0...%40empathyco%2Fx-archetype-utils%4012.0.1) (2026-12-10)
+
+### Others
+
+* **deps:** update dependency vite-plugin-dts to v5 (#2111) ([4bf63fd](https://github.com/empathyco/x/commit/4bf63fde737693b77d71c8c91c4bfc97c3558f69))
+
+
 ## [12.0.0](https://github.com/empathyco/x/compare/@empathyco/x-archetype-utils@11.0.0...@empathyco/x-archetype-utils@12.0.0) (2026-12-02)
 
 **Note:** This major version was published by mistake. It has no breaking changes for `@empathyco/x-archetype-utils` compared to 11.0.0.
