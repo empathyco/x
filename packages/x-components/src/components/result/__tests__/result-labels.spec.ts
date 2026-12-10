@@ -52,6 +52,17 @@ describe('testing ResultLabels component', () => {
     expect(getTexts()).toEqual(['New', '-20%'])
   })
 
+  it('renders the labels without a position in the default position', () => {
+    const { getTexts } = render({
+      labels: [
+        { id: 'eco', text: 'Eco' },
+        { id: 'new', position: 'after-title', text: 'New' },
+      ],
+    })
+
+    expect(getTexts()).toEqual(['Eco'])
+  })
+
   it('renders the labels of the given position', () => {
     const { getRoot, getTexts } = render({
       labels: [
@@ -86,13 +97,22 @@ describe('testing ResultLabels component', () => {
     expect(getTexts()).toEqual(['A', 'B'])
   })
 
+  it('renders nothing when the max is 0', () => {
+    const { getRoot } = render({
+      labels: [{ id: 'a', position: 'image-top-start', text: 'A' }],
+      props: { max: 0 },
+    })
+
+    expect(getRoot().exists()).toBe(false)
+  })
+
   it('renders the text of the texts prop for the labels without a text', () => {
     const { getTexts } = render({
       labels: [
         { id: 'new', position: 'image-top-start' },
         { id: 'outlet', position: 'image-top-start', text: 'Feed outlet' },
         { id: 'unknown', position: 'image-top-start' },
-      ],
+      ] as unknown as ResultLabel<string>[],
       props: { texts: { new: 'Nuevo', outlet: 'Outlet' } },
     })
 
@@ -104,6 +124,7 @@ describe('testing ResultLabels component', () => {
       labels: [{ id: 'eco', position: 'image-top-start', image: '/eco.svg', alt: 'Eco' }],
     })
 
+    expect(getImages()).toHaveLength(1)
     expect(getImages()[0].attributes()).toMatchObject({ src: '/eco.svg', alt: 'Eco' })
     expect(getTexts()).toEqual([])
   })
@@ -122,7 +143,9 @@ describe('testing ResultLabels component', () => {
 
   it('allows to replace the content of each label with the label slot', () => {
     const { getLabels } = render({
-      labels: [{ id: 'new', position: 'image-top-start', metadata: { size: 30 } }],
+      labels: [
+        { id: 'new', position: 'image-top-start', metadata: { size: 30 } },
+      ] as unknown as ResultLabel<string>[],
       props: { texts: { new: 'New' } },
       slots: {
         label: `<template #label="{ label, text }">
@@ -132,6 +155,7 @@ describe('testing ResultLabels component', () => {
     })
 
     expect(getLabels()[0].find(getDataTestSelector('custom-label')).text()).toBe('New 30')
+    expect(getLabels()[0].find(getDataTestSelector('result-label-text')).exists()).toBe(false)
   })
 
   it('updates the labels when the result changes', async () => {

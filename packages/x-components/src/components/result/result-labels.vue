@@ -38,10 +38,13 @@
 </template>
 
 <script lang="ts">
-import type { Result, ResultLabel } from '@empathyco/x-types'
+import type { Result, ResultLabel, ResultLabelDefaultPosition } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { PropType } from 'vue'
 import { computed, defineComponent } from 'vue'
+
+/** The position of the labels without a `position`. */
+const DEFAULT_POSITION: ResultLabelDefaultPosition = 'image-top-start'
 
 /**
  * Renders the labels of a result (badges, ribbons…) for one position of the result card.
@@ -69,7 +72,7 @@ export default defineComponent({
      */
     position: {
       type: String,
-      default: 'image-top-start',
+      default: DEFAULT_POSITION,
     },
     /** The maximum number of labels to render. The first ones of the list are kept. */
     max: {
@@ -89,7 +92,7 @@ export default defineComponent({
     /** The labels of the result for the position, in order and cut by `max`. */
     const labels = computed<ResultLabel<string>[]>(() => {
       const positionLabels = (props.result.labels ?? []).filter(
-        ({ position }) => position === props.position,
+        ({ position = DEFAULT_POSITION }) => position === props.position,
       )
       return props.max === undefined ? positionLabels : positionLabels.slice(0, props.max)
     })
