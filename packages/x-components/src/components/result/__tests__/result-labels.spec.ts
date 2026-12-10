@@ -48,7 +48,11 @@ describe('testing ResultLabels component', () => {
       ],
     })
 
-    expect(getRoot().classes()).toEqual(['x-result-labels', 'x-result-labels--image-top-start'])
+    expect(getRoot().classes()).toEqual([
+      'x-result-labels',
+      'x-result-labels--image-top-start',
+      'x-result-labels--over-image',
+    ])
     expect(getTexts()).toEqual(['New', '-20%'])
   })
 
@@ -73,7 +77,34 @@ describe('testing ResultLabels component', () => {
     })
 
     expect(getRoot().classes()).toContain('x-result-labels--after-title')
+    expect(getRoot().classes()).not.toContain('x-result-labels--over-image')
     expect(getTexts()).toEqual(['Eco'])
+  })
+
+  it.each(['image-top-start', 'image-top-end', 'image-bottom-start', 'image-bottom-end'])(
+    'draws the labels of the %s position over the image',
+    position => {
+      const { getRoot } = render({
+        labels: [{ id: 'new', position, text: 'New' }],
+        props: { position },
+      })
+
+      expect(getRoot().classes()).toEqual([
+        'x-result-labels',
+        `x-result-labels--${position}`,
+        'x-result-labels--over-image',
+      ])
+    },
+  )
+
+  it('renders the labels of a project position in the flow', () => {
+    const { getRoot, getTexts } = render({
+      labels: [{ id: 'new', position: 'middle-center', text: 'New' }],
+      props: { position: 'middle-center' },
+    })
+
+    expect(getRoot().classes()).toEqual(['x-result-labels', 'x-result-labels--middle-center'])
+    expect(getTexts()).toEqual(['New'])
   })
 
   it('adds a class with the id to each label', () => {

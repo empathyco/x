@@ -2,7 +2,7 @@
   <div
     v-if="labels.length"
     class="x-result-labels"
-    :class="`x-result-labels--${position}`"
+    :class="[`x-result-labels--${position}`, { 'x-result-labels--over-image': isOverImage }]"
     data-test="result-labels"
   >
     <span
@@ -38,13 +38,26 @@
 </template>
 
 <script lang="ts">
-import type { Result, ResultLabel, ResultLabelDefaultPosition } from '@empathyco/x-types'
+import type {
+  Result,
+  ResultLabel,
+  ResultLabelDefaultPosition,
+  ResultLabelPosition,
+} from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
 import type { PropType } from 'vue'
 import { computed, defineComponent } from 'vue'
 
 /** The position of the labels without a `position`. */
 const DEFAULT_POSITION: ResultLabelDefaultPosition = 'image-top-start'
+
+/** The shared positions drawn over the result image, at one of its corners. */
+const IMAGE_POSITIONS: string[] = [
+  'image-top-start',
+  'image-top-end',
+  'image-bottom-start',
+  'image-bottom-end',
+] satisfies ResultLabelPosition[]
 
 /**
  * Renders the labels of a result (badges, ribbons…) for one position of the result card.
@@ -65,13 +78,14 @@ export default defineComponent({
       required: true,
     },
     /**
-     * The position of the labels to render. The default `image-top-start` position is drawn over
-     * the result image, at its top start corner: the element that contains the component must be
-     * positioned (e.g. `position: relative`). Any other position is rendered in the flow, where
-     * the result card places the component.
+     * The position of the labels to render. The `image-top-start` (default), `image-top-end`,
+     * `image-bottom-start` and `image-bottom-end` positions are drawn over the result image, at
+     * that corner: the element that contains the component must be positioned (e.g.
+     * `position: relative`). Any other position, shared (`after-title`) or of the project, is
+     * rendered in the flow, where the result card places the component.
      */
     position: {
-      type: String,
+      type: String as PropType<ResultLabelPosition | (string & {})>,
       default: DEFAULT_POSITION,
     },
     /** The maximum number of labels to render. The first ones of the list are kept. */
@@ -113,7 +127,10 @@ export default defineComponent({
       return props.max === undefined ? positionLabels : positionLabels.slice(0, props.max)
     })
 
-    return { labels, getText }
+    /** Whether the position is drawn over the result image. */
+    const isOverImage = computed(() => IMAGE_POSITIONS.includes(props.position))
+
+    return { labels, getText, isOverImage }
   },
 })
 </script>
@@ -125,12 +142,32 @@ export default defineComponent({
   align-items: flex-start;
 }
 
-.x-result-labels--image-top-start {
+.x-result-labels--over-image {
   position: absolute;
-  inset-block-start: 0;
-  inset-inline-start: 0;
   z-index: 1;
   flex-direction: column;
+}
+
+.x-result-labels--image-top-start {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.x-result-labels--image-top-end {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  align-items: flex-end;
+}
+
+.x-result-labels--image-bottom-start {
+  inset-block-end: 0;
+  inset-inline-start: 0;
+}
+
+.x-result-labels--image-bottom-end {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+  align-items: flex-end;
 }
 
 .x-result-label {
@@ -161,7 +198,9 @@ export default defineComponent({
 ## Examples
 
 The labels of a result are built by the adapter into `result.labels`, most important first. Each
-label has an `id`, a `position` and a `text` and/or an `image`.
+label has an `id`, a `position` and a `text` and/or an `image`. The shared positions are
+`image-top-start` (the default), `image-top-end`, `image-bottom-start`, `image-bottom-end` and
+`after-title`.
 
 ### Basic example
 
@@ -206,8 +245,9 @@ const result = {
 
 #### Other positions
 
-Each project declares its own positions and places one `ResultLabels` for each of them in its
-result card.
+The result card places one `ResultLabels` for each position it uses. The `image-*` positions are
+drawn over the corners of the image; `after-title`, and any position of the project, are rendered
+in the flow.
 
 ```vue
 <template>
@@ -215,6 +255,7 @@ result card.
     <div style="position: relative">
       <img :src="result.images[0]" :alt="result.name" />
       <ResultLabels :result="result" />
+      <ResultLabels :result="result" position="image-bottom-end" />
     </div>
     <h2>{{ result.name }}</h2>
     <ResultLabels :result="result" position="after-title" />
@@ -230,6 +271,7 @@ const result = {
   images: ['https://picsum.photos/200'],
   labels: [
     { id: 'new', position: 'image-top-start', text: 'New' },
+    { id: 'outdoor', position: 'image-bottom-end', text: 'Outdoor' },
     { id: 'free-shipping', position: 'after-title', text: 'Free shipping' },
   ],
 }
