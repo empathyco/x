@@ -89,14 +89,6 @@ export default defineComponent({
     },
   },
   setup(props) {
-    /** The labels of the result for the position, in order and cut by `max`. */
-    const labels = computed<ResultLabel<string>[]>(() => {
-      const positionLabels = (props.result.labels ?? []).filter(
-        ({ position = DEFAULT_POSITION }) => position === props.position,
-      )
-      return props.max === undefined ? positionLabels : positionLabels.slice(0, props.max)
-    })
-
     /**
      * Returns the text of a label: its own text, or the text of `texts` for its id.
      *
@@ -106,6 +98,20 @@ export default defineComponent({
     function getText(label: ResultLabel<string>): string | undefined {
       return label.text ?? props.texts?.[label.id]
     }
+
+    /**
+     * The labels of the result for the position, in order and cut by `max`. The labels with
+     * nothing to render (no text, no image and no text by id) are skipped, so they don't take
+     * a place of the `max`.
+     */
+    const labels = computed<ResultLabel<string>[]>(() => {
+      const positionLabels = (props.result.labels ?? []).filter(
+        label =>
+          (label.position ?? DEFAULT_POSITION) === props.position &&
+          (!!label.image || !!getText(label)),
+      )
+      return props.max === undefined ? positionLabels : positionLabels.slice(0, props.max)
+    })
 
     return { labels, getText }
   },
@@ -238,12 +244,27 @@ The `max` prop keeps the first labels of the list.
 <template>
   <ResultLabels :result="result" :max="2" />
 </template>
+
+<script setup>
+import { ResultLabels } from '@empathyco/x-components'
+const result = {
+  id: 'jacket',
+  modelName: 'Result',
+  name: 'Jacket',
+  labels: [
+    { id: 'new', position: 'image-top-start', text: 'New' },
+    { id: 'discount', position: 'image-top-start', text: '-20%' },
+    { id: 'outlet', position: 'image-top-start', text: 'Outlet' },
+  ],
+}
+</script>
 ```
 
 #### Texts by id
 
 The adapter has no translations, so it can build labels with an `id` and no `text`. The `texts`
-prop gives the translated text of each id.
+prop gives the translated text of each id. A label with only an `id` and no text in `texts` is not
+rendered.
 
 ```vue
 <template>
@@ -296,10 +317,34 @@ of a single project can be used from the label `metadata` (e.g. the size of a ba
 <template>
   <ResultLabels :result="result">
     <template #label="{ label, text }">
-      <img :src="label.image" alt="" :style="{ width: `${label.metadata?.size}%` }" />
+      <img
+        v-if="label.image"
+        :src="label.image"
+        alt=""
+        :style="{ width: `${label.metadata?.size}%` }"
+      />
       <strong>{{ text }}</strong>
     </template>
   </ResultLabels>
 </template>
+
+<script setup>
+import { ResultLabels } from '@empathyco/x-components'
+const result = {
+  id: 'jacket',
+  modelName: 'Result',
+  name: 'Jacket',
+  labels: [
+    {
+      id: 'eco',
+      position: 'image-top-start',
+      image: '/eco.svg',
+      text: 'Eco',
+      metadata: { size: 40 },
+    },
+    { id: 'new', position: 'image-top-start', text: 'New' },
+  ],
+}
+</script>
 ```
 </docs>

@@ -112,7 +112,7 @@ describe('testing ResultLabels component', () => {
         { id: 'new', position: 'image-top-start' },
         { id: 'outlet', position: 'image-top-start', text: 'Feed outlet' },
         { id: 'unknown', position: 'image-top-start' },
-      ] as unknown as ResultLabel<string>[],
+      ],
       props: { texts: { new: 'Nuevo', outlet: 'Outlet' } },
     })
 
@@ -129,6 +129,26 @@ describe('testing ResultLabels component', () => {
     expect(getTexts()).toEqual([])
   })
 
+  it('skips the labels with nothing to render, without taking a place of the max', () => {
+    const { getLabels, getTexts } = render({
+      labels: [
+        { id: 'unknown', position: 'image-top-start' },
+        { id: 'a', position: 'image-top-start', text: 'A' },
+        { id: 'b', position: 'image-top-start', text: 'B' },
+      ],
+      props: { max: 1 },
+    })
+
+    expect(getLabels()).toHaveLength(1)
+    expect(getTexts()).toEqual(['A'])
+  })
+
+  it('renders nothing when no label has anything to render', () => {
+    const { getRoot } = render({ labels: [{ id: 'unknown', position: 'image-top-start' }] })
+
+    expect(getRoot().exists()).toBe(false)
+  })
+
   it('renders the text over the image when a label has both', () => {
     const { getImages, getLabels, getTexts } = render({
       labels: [
@@ -143,9 +163,7 @@ describe('testing ResultLabels component', () => {
 
   it('allows to replace the content of each label with the label slot', () => {
     const { getLabels } = render({
-      labels: [
-        { id: 'new', position: 'image-top-start', metadata: { size: 30 } },
-      ] as unknown as ResultLabel<string>[],
+      labels: [{ id: 'new', position: 'image-top-start', metadata: { size: 30 } }],
       props: { texts: { new: 'New' } },
       slots: {
         label: `<template #label="{ label, text }">

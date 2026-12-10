@@ -47,10 +47,11 @@ export interface ResultLabelBase<
  * list, a `max` cut keeps the first ones, and a project can still reorder them visually with the
  * CSS `order`. The position is a generic, so each project declares its own positions.
  *
- * A label must have a `text`, an `image`, or both. A label with an `image` and no `text` also
+ * A label can have a `text`, an `image`, or both. A label with an `image` and no `text` also
  * needs an `alt`, so it is accessible. A `text` is already translated (e.g. a text of the
- * feed); without it, the project can show a translated text by the `id` (e.g. `new` → "New")
- * as the adapter has no i18n.
+ * feed). A label with neither only has an `id` (e.g. `new`): the project shows a translated
+ * text by that `id`, as the adapter has no i18n, or styles it in its own CSS. A label without
+ * `text`, `image` or a text by `id` is not rendered.
  *
  * @example
  * ```ts
@@ -88,5 +89,11 @@ export type ResultLabel<
         image: string
         /** The alternative text of the image. It is required when the label has no text. */
         alt: string
+      }
+    | {
+        /** An id-only label: its text is provided by the project from the `id`. */
+        text?: undefined
+        image?: undefined
+        alt?: undefined
       }
   )
