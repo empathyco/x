@@ -120,7 +120,10 @@ export default defineComponent({
     const injectedListItems = inject<Ref<ListItem[]>>(LIST_ITEMS_KEY as string)
 
     /**
-     * Checks if the related prompts are outdated taking into account the injected query.
+     * Checks if the related prompts are outdated taking into account the injected query. It is
+     * needed even when `requestOnlyWhenVisible` removes the related prompts of the previous query,
+     * as the related prompts of the new query may arrive before the injected (search) query is
+     * updated.
      *
      * @returns True if the related prompts are outdated, false if not.
      */

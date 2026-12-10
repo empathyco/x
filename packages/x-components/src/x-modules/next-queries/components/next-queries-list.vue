@@ -193,6 +193,12 @@ should render a `NextQueryPreview` with no `suggestion` for it (e.g.
 `:suggestion="item.nextQueries[0]"`): it renders nothing and, when it becomes visible, requests the
 next queries of the search query. Once they arrive, the groups of next queries are inserted instead.
 
+When the `requestOnlyWhenVisible` option of the next queries module config is enabled, the next
+queries are not reset when the user accepts a query: the ones in the state still belong to the
+next queries module `query` (the previous one), so they can keep being displayed in other places
+like the suggestions panel. This component compares that `query` with the search query, so it never
+inserts the next queries of a previous search query.
+
 ## See it in action
 
 <!-- prettier-ignore-start -->

@@ -1,3 +1,5 @@
+import type { AnyWire } from '../../wiring/wiring.types'
+import type { QueryPreviewInfo } from '../queries-preview/store/types'
 import {
   namespacedWireCommit,
   namespacedWireCommitWithoutPayload,
@@ -58,6 +60,31 @@ const resetRelatedPromptsState = wireCommitWithoutPayload('resetRelatedPromptsSt
 const resetRelatedPrompt = wireCommitWithoutPayload('resetSelectedPrompt')
 
 /**
+ * Makes a wire run only when `requestOnlyWhenVisible` is enabled and the accepted query is
+ * different from the query of the last related prompts request.
+ *
+ * @remarks
+ * When `requestOnlyWhenVisible` is enabled, the related prompts of a new query are not requested
+ * until the `RelatedPromptsTagList` is visible, so the ones in the state would belong to the
+ * previous query meanwhile. Comparing with `lastRequest` keeps the related prompts when the same
+ * query is accepted again, as they would not be requested again, and doesn't depend on the order
+ * of the wire that sets the query.
+ *
+ * @param wire - The wire to filter.
+ * @param getQuery - Retrieves the accepted query from the event payload.
+ * @returns The filtered wire.
+ */
+function whenAcceptedQueryIsOutdated<Payload>(
+  wire: AnyWire,
+  getQuery: (payload: Payload) => string,
+) {
+  return filter<Payload>(wire, ({ eventPayload, store }) => {
+    const { config, lastRequest } = store.state.x.relatedPrompts
+    return config.requestOnlyWhenVisible && getQuery(eventPayload).trim() !== lastRequest?.query
+  })
+}
+
+/**
  * Wiring configuration for the {@link RelatedPromptsXModule | related prompts module}.
  *
  * @internal
@@ -70,10 +97,26 @@ export const relatedPromptsWiring = createWiring({
     setExtraParams,
   },
   UserAcceptedAQuery: {
+    cancelFetchAndSaveRelatedPrompts: whenAcceptedQueryIsOutdated(
+      cancelFetchAndSaveRelatedPrompts,
+      (query: string) => query,
+    ),
+    resetRelatedPromptsState: whenAcceptedQueryIsOutdated(
+      resetRelatedPromptsState,
+      (query: string) => query,
+    ),
     setRelatedPromptsQuery,
     resetRelatedPrompt,
   },
   UserAcceptedAQueryPreview: {
+    cancelFetchAndSaveRelatedPrompts: whenAcceptedQueryIsOutdated(
+      cancelFetchAndSaveRelatedPrompts,
+      ({ query }: QueryPreviewInfo) => query,
+    ),
+    resetRelatedPromptsState: whenAcceptedQueryIsOutdated(
+      resetRelatedPromptsState,
+      ({ query }: QueryPreviewInfo) => query,
+    ),
     setRelatedPromptsQueryFromPreview,
     resetRelatedPrompt,
   },
