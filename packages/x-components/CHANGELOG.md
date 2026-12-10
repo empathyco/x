@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.10.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.9.0...%40empathyco%2Fx-components%4021.10.0) (2026-12-10)
+
+### Features
+
+* **components:** add data-label attributes, CSS custom properties and a texts function to the ResultLabels (ENG-2827) (#2248) ([fa91cd7](https://github.com/empathyco/x/commit/fa91cd7d55c21e34aaa91148e1bdcabbfd49d4e9))
+
+
 ## [21.9.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.8.1...%40empathyco%2Fx-components%4021.9.0) (2026-12-10)
 
 ### Features
