@@ -11,7 +11,11 @@ function render({
   slots,
 }: {
   labels?: ResultLabel<string>[]
-  props?: Partial<{ position: string; max: number; texts: Record<string, string> }>
+  props?: Partial<{
+    position: string
+    max: number
+    texts: Record<string, string> | ((label: ResultLabel<string>) => string | undefined)
+  }>
   slots?: Record<string, string>
 } = {}) {
   const result: Result = createResultStub('Jacket', { labels })
@@ -115,6 +119,29 @@ describe('testing ResultLabels component', () => {
     expect(getLabels()[0].classes()).toEqual(['x-result-label', 'x-result-label--free-shipping'])
   })
 
+  it('adds the data-ui and data-label attributes to style the labels', () => {
+    const { getRoot, getLabels, wrapper } = render({
+      labels: [
+        { id: 'sale', position: 'after-title', text: 'Sale', image: 'sale.svg' },
+        { id: 'new', position: 'after-title', text: 'New' },
+      ],
+      props: { position: 'after-title' },
+    })
+
+    expect(getRoot().attributes('data-ui')).toBe('result-labels')
+    expect(getRoot().attributes('data-label-position')).toBe('after-title')
+    expect(getLabels().map(label => label.attributes('data-ui'))).toEqual([
+      'result-label',
+      'result-label',
+    ])
+    expect(getLabels().map(label => label.attributes('data-label-id'))).toEqual(['sale', 'new'])
+    expect(wrapper.find('[data-ui="result-label-image"]').attributes('src')).toBe('sale.svg')
+    expect(wrapper.findAll('[data-ui="result-label-text"]').map(text => text.text())).toEqual([
+      'Sale',
+      'New',
+    ])
+  })
+
   it('keeps the first labels when there are more than the max', () => {
     const { getTexts } = render({
       labels: [
@@ -148,6 +175,22 @@ describe('testing ResultLabels component', () => {
     })
 
     expect(getTexts()).toEqual(['Nuevo', 'Feed outlet'])
+  })
+
+  it('renders the text of the texts function for the labels without a text', () => {
+    const { getTexts } = render({
+      labels: [
+        { id: 'ends-on', position: 'image-top-start', metadata: { date: '12 Dec' } },
+        { id: 'outlet', position: 'image-top-start', text: 'Feed outlet' },
+        { id: 'unknown', position: 'image-top-start' },
+      ],
+      props: {
+        texts: label =>
+          label.id === 'ends-on' ? `Ends on ${String(label.metadata?.date)}` : undefined,
+      },
+    })
+
+    expect(getTexts()).toEqual(['Ends on 12 Dec', 'Feed outlet'])
   })
 
   it('renders the image of a label with its alt when it has no text', () => {
