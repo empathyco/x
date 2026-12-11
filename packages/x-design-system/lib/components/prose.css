@@ -72,4 +72,27 @@
     --tw-prose-th-borders: var(--tw-prose-invert-th-borders);
     --tw-prose-td-borders: var(--tw-prose-invert-td-borders);
   }
+
+  /* Content wrapped in divs (for example, rendered in blocks): the plugin resets the first and last
+     child margins of the prose, but it only sees the wrapper, so it is applied one level down. */
+  &
+    :where(& > div:first-child > :first-child):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+    margin-top: 0;
+  }
+
+  &
+    :where(& > div:last-child > :last-child):not(
+      :where([class~='not-prose'], [class~='not-prose'] *)
+    ) {
+    margin-bottom: 0;
+  }
+
+  /* A wide table scrolls on its own instead of overflowing the container. */
+  & :where(table):not(:where([class~='not-prose'], [class~='not-prose'] *)) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
 }
