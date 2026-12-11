@@ -364,6 +364,16 @@ describe('aiChatMessages', () => {
     expect(markdowns.map(markdown => markdown.props('streaming'))).toEqual([false, true])
   })
 
+  it('does not mark a text as `streaming` or busy when a surface comes after it', () => {
+    const wrapper = mount(AiChatMessages, {
+      props: { messages: runWithSurface.slice(0, 3), streaming: true },
+    })
+
+    const markdowns = wrapper.findAllComponents(AiChatMarkdown)
+    expect(markdowns.map(markdown => markdown.props('streaming'))).toEqual([false])
+    expect(wrapper.find(ASSISTANT_MESSAGE).attributes('aria-busy')).toBeUndefined()
+  })
+
   it('passes the `a2ui` props to the surfaces', () => {
     const wrapper = mount(AiChatMessages, {
       props: {

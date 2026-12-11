@@ -76,7 +76,13 @@ To open it from the results, add `AiChatButton` (for example in the search box),
 The `forwardedProps` prop of `AiChat` and `AiChatDock` is sent to the agent with every message (AG-UI
 `forwardedProps`), for example the mode or the tagging session. `AiChatConfig` sets the handlers of
 the `CUSTOM` events of the agent (`customEventHandlers`) and the maximum number of follow-ups
-(`maxFollowups`, `0` disables them).
+(`maxFollowups`, `0` disables them). Pass it in the `xModules` option of the `XPlugin`:
+
+```ts
+app.use(new XPlugin(adapter), {
+  xModules: { aiChat: { config: { maxFollowups: 2 } } },
+})
+```
 
 ### A2UI catalog and containers
 

@@ -42,7 +42,7 @@
           :class="[ui?.message, ui?.assistantMessage]"
           data-test="ai-chat-assistant-message"
           aria-live="polite"
-          :aria-busy="isStreaming(runIndex, item.textIndex) ? 'true' : undefined"
+          :aria-busy="isStreaming(runIndex, item) ? 'true' : undefined"
           dir="auto"
         >
           <slot
@@ -50,12 +50,12 @@
             v-bind="{
               message: item.message,
               content: item.content,
-              streaming: isStreaming(runIndex, item.textIndex),
+              streaming: isStreaming(runIndex, item),
             }"
           >
             <AiChatMarkdown
               :content="item.content"
-              :streaming="isStreaming(runIndex, item.textIndex)"
+              :streaming="isStreaming(runIndex, item)"
               :ui="ui?.content ? { root: ui.content } : undefined"
             />
           </slot>
@@ -300,16 +300,17 @@ function isRunning(runIndex: number): boolean {
 }
 
 /**
- * Whether the given assistant message is the last one of the run in progress, so it has to be
- * rendered as not-yet-closed Markdown.
+ * Whether the given assistant message is still being written: the run is in progress and the message
+ * is its last item. Once a surface (or a newer message) comes after it, the text is closed, so it
+ * has to be rendered as complete Markdown and not as busy.
  *
  * @param runIndex - The index of the run in {@link renderedRuns}.
- * @param messageIndex - The index of the message among the assistant messages with text of the run.
- * @returns `true` when the message is the last one of the run in progress.
+ * @param item - The text item of the run to check.
+ * @returns `true` when the message is the last item of the run in progress.
  * @internal
  */
-function isStreaming(runIndex: number, messageIndex: number): boolean {
-  return isRunning(runIndex) && messageIndex === renderedRuns.value[runIndex].textCount - 1
+function isStreaming(runIndex: number, item: RenderedRunItem): boolean {
+  return isRunning(runIndex) && item === renderedRuns.value[runIndex].items.at(-1)
 }
 
 /**

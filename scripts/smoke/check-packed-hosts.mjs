@@ -589,8 +589,25 @@ export default defineConfig({
 })
 `
 
+/**
+ * Replaces `search` with `replacement` in a template, and throws if `search` is not there, so a
+ * template that drifts fails here and not later with an unrelated error.
+ *
+ * @param source - The template to patch.
+ * @param search - The text to replace. It has to be in the template.
+ * @param replacement - The text to put in its place.
+ * @returns The patched template.
+ */
+function replaceOnce(source, search, replacement) {
+  if (!source.includes(search)) {
+    throw new Error(`cannot patch the host template, it does not contain: ${search}`)
+  }
+  return source.replace(search, () => replacement)
+}
+
 /** The AI chat runs in JSDOM, which has no `Response` nor streams: they come from Node. */
-const runAiChatBundle = runBundle.replace(
+const runAiChatBundle = replaceOnce(
+  runBundle,
   "dom.window.eval(readFileSync('dist/host.js', 'utf8'))",
   `for (const name of ['Response', 'Headers', 'ReadableStream', 'TextEncoder', 'TextDecoder', 'structuredClone']) {
   dom.window[name] = globalThis[name]
@@ -699,7 +716,8 @@ async function checkAiChatHost() {
   writeFileSync(join(hostDir, 'chat.js'), aiChatChunk)
   writeFileSync(
     join(hostDir, 'vite.config.mjs'),
-    hostViteConfig.replace(
+    replaceOnce(
+      hostViteConfig,
       "fileName: () => 'host.js' },",
       "fileName: () => 'host.js' },\n    rollupOptions: { output: { inlineDynamicImports: true } },",
     ),
