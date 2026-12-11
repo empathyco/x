@@ -3,9 +3,8 @@ import type { TaggingRequest } from '@empathyco/x-types'
 import type { PropType } from 'vue'
 
 import type { ResultFeature } from '../types/index'
-import type { DisplayWireMetadata } from '../wiring/index'
+import type { WireMetadata } from '../wiring/index'
 import { computed, defineComponent, provide } from 'vue'
-import { use$x } from '../composables/index'
 
 export default defineComponent({
   name: 'DisplayClickProvider',
@@ -18,16 +17,6 @@ export default defineComponent({
       type: Boolean,
       default: false,
     },
-    toolingDisplayTagging: {
-      type: Object as PropType<TaggingRequest>,
-      required: false,
-      default: undefined,
-    },
-    toolingAdd2CartTagging: {
-      type: Object as PropType<TaggingRequest>,
-      required: false,
-      default: undefined,
-    },
     queryTagging: {
       type: Object as PropType<TaggingRequest>,
       required: false,
@@ -35,14 +24,9 @@ export default defineComponent({
     },
   },
   setup(props, { slots }) {
-    const x = use$x()
-
-    const displayClickMetadata = computed<Partial<DisplayWireMetadata>>(() => ({
-      displayOriginalQuery: x.query.search,
+    const displayClickMetadata = computed<Partial<WireMetadata>>(() => ({
       feature: props.resultFeature,
       queryTagging: props.queryTagging,
-      toolingTagging: props.toolingDisplayTagging,
-      toolingAdd2CartTagging: props.toolingAdd2CartTagging,
     }))
 
     const resultAddToCartExtraEventsMap: Partial<Record<ResultFeature, string>> = {
@@ -56,9 +40,6 @@ export default defineComponent({
     }
 
     provide('resultAddToCartExtraEvents', [resultAddToCartExtraEventsMap[props.resultFeature]])
-    provide('resultAddToCartExtraEventsMetadata', {
-      toolingAdd2CartTagging: props.toolingAdd2CartTagging,
-    })
 
     provide('resultClickExtraEvents', [
       resultClickExtraEventsMap[props.resultFeature],
@@ -109,8 +90,6 @@ const result = {
 <template>
   <DisplayClickProvider
     :resultFeature="'related_prompts'"
-    :toolingDisplayTagging="displayTagging"
-    :toolingAdd2CartTagging="add2CartTagging"
     :queryTagging="queryTagging"
     :ignoreResultClickEvent="true"
   >
@@ -123,12 +102,6 @@ import { DisplayClickProvider } from '@empathyco/x-components'
 import ResultCard from './ResultCard.vue'
 const result = {
   /* ...result data... */
-}
-const displayTagging = {
-  /* ...tagging data... */
-}
-const add2CartTagging = {
-  /* ...tagging data... */
 }
 const queryTagging = {
   /* ...tagging data... */

@@ -338,7 +338,6 @@ export default defineComponent({
         queryPreviewHash: queryPreviewHash.value,
         results: queryPreviewResults.value?.results,
         totalResults: queryPreviewResults.value?.totalResults,
-        displayTagging: queryPreviewResults.value?.displayTagging,
         queryTagging: queryPreviewResults.value?.queryTagging,
       }
 

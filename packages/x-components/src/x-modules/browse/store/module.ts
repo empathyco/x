@@ -100,9 +100,6 @@ export const browseXStoreModule: BrowseXStoreModule = {
     setBrowseTagging(state, browseTagging) {
       state.browseTagging = browseTagging
     },
-    setDisplayBrowseTagging(state, displayBrowseTagging) {
-      state.displayBrowseTagging = displayBrowseTagging
-    },
     updateResult(state, result) {
       const stateResult = state.results.find(stateResult => result.id === stateResult.id)
       if (stateResult) {
@@ -150,10 +147,6 @@ export function resettableBrowseState() {
     origin: null,
     isAppendResults: false,
     browseTagging: {
-      url: '',
-      params: {},
-    },
-    displayBrowseTagging: {
       url: '',
       params: {},
     },

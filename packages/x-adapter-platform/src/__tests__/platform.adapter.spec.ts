@@ -128,7 +128,7 @@ describe('platformAdapter tests', () => {
     })
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://search.internal.test.empathy.co/query/empathy/search?internal=true&query=chips&origin=popular_search%3Apredictive_layer&start=0&rows=0&sort=price+asc&filter=categoryIds%3Affc61e1e9__be257cb26&filter=gender%3Amen&filter=price%3A10.0-20.0&instance=empathy&env=test&lang=es&device=mobile&scope=mobile',
+      'https://search.internal.test.empathy.co/query/empathy/search?internal=true&displayEvents=false&query=chips&origin=popular_search%3Apredictive_layer&start=0&rows=0&sort=price+asc&filter=categoryIds%3Affc61e1e9__be257cb26&filter=gender%3Amen&filter=price%3A10.0-20.0&instance=empathy&env=test&lang=es&device=mobile&scope=mobile',
       {
         signal: expect.anything(),
       },
@@ -431,7 +431,7 @@ describe('platformAdapter tests', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.staging.empathy.co/search/v1/query/empathy/skusearch?internal=true&query=jeans&origin=search_box%3Anone&start=0&rows=24&instance=empathy&env=staging&lang=en&device=mobile&scope=mobile',
+      'https://api.staging.empathy.co/search/v1/query/empathy/skusearch?internal=true&displayEvents=false&query=jeans&origin=search_box%3Anone&start=0&rows=24&instance=empathy&env=staging&lang=en&device=mobile&scope=mobile',
       {
         signal: expect.anything(),
       },
@@ -505,22 +505,6 @@ describe('platformAdapter tests', () => {
               },
               url: 'https://api.staging.empathy.co/tagging/v1/track/empathy/click',
             },
-            displayClick: {
-              params: {
-                displayId: '12345',
-                filtered: 'false',
-                follow: false,
-                lang: 'en',
-                origin: 'search_box:none',
-                page: '1',
-                position: '1',
-                productId: '12345-U',
-                scope: 'desktop',
-                spellcheck: 'false',
-                title: 'Xoxo Women Maroon Pure Georgette Solid Ready-to-wear Saree',
-              },
-              url: 'https://api.staging.empathy.co/tagging/v1/track/empathy/displayClick',
-            },
           },
           type: 'Default',
         },
@@ -547,7 +531,7 @@ describe('platformAdapter tests', () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1)
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://search.internal.test.empathy.co/query/empathy/topclicked?internal=true&start=0&rows=24&origin=search_box%3Anone&instance=empathy&env=test&lang=en&device=desktop&scope=desktop',
+      'https://search.internal.test.empathy.co/query/empathy/topclicked?internal=true&displayEvents=false&start=0&rows=24&origin=search_box%3Anone&instance=empathy&env=test&lang=en&device=desktop&scope=desktop',
       {
         signal: expect.anything(),
       },

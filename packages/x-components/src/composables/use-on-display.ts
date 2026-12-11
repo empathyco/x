@@ -1,9 +1,6 @@
-import type { TaggingRequest } from '@empathyco/x-types'
 import type { Ref, WatchStopHandle } from 'vue'
-import type { WireMetadata } from '../wiring'
 import { useElementVisibility } from '@vueuse/core'
 import { onBeforeUnmount, onMounted, ref, toValue, watch } from 'vue'
-import { useXBus } from './use-x-bus'
 
 /**
  * Composable that triggers a callback whenever the provided element appears in the viewport.
@@ -132,39 +129,6 @@ function isScrollContainer(element: HTMLElement) {
 }
 
 /**
- * Composable that emits a `TrackableElementDisplayed` event whenever the provided element
- * appears in the viewport for the first time.
- *
- * @param options - The options to customize the behavior of the composable. The element that
- * will be watched and the tagging request to emit.
- * @returns If the element is currently visible in the viewport or not and the watcher stop handle.
- * @public
- */
-export function useEmitDisplayEvent({
-  element,
-  taggingRequest,
-  eventMetadata = {},
-}: UseEmitDisplayEventOptions): UseOnDisplayReturn {
-  const bus = useXBus()
-
-  const { isElementVisible, unwatchDisplay } = useOnDisplay({
-    element,
-    callback: () => {
-      void bus.emit(
-        'TrackableElementDisplayed',
-        { tagging: { display: taggingRequest } },
-        eventMetadata,
-      )
-    },
-  })
-
-  return {
-    isElementVisible,
-    unwatchDisplay,
-  }
-}
-
-/**
  * Options for the {@link useOnDisplay} composable.
  */
 interface UseOnDisplayOptions {
@@ -186,13 +150,4 @@ interface UseOnDisplayOptions {
 interface UseOnDisplayReturn {
   isElementVisible: Ref<boolean>
   unwatchDisplay: WatchStopHandle
-}
-
-/**
- * Options for the {@link useEmitDisplayEvent} composable.
- */
-interface UseEmitDisplayEventOptions {
-  element: UseOnDisplayOptions['element']
-  taggingRequest: TaggingRequest
-  eventMetadata?: Omit<WireMetadata, 'moduleName' | 'origin' | 'location'>
 }

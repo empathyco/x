@@ -48,9 +48,6 @@ export const aiXStoreModule: AiXStoreModule = {
     setQueries: (state, queries: AiSuggestionQuery[]) => {
       state.queries = queries
     },
-    setTagging: (state, tagging) => {
-      state.tagging = tagging
-    },
     /* END Streamed fields */
     setSuggestionsSearch: (state, suggestionsSearch: AiSuggestionSearch[]) => {
       state.suggestionsSearch = suggestionsSearch
@@ -110,7 +107,6 @@ export const aiXStoreModule: AiXStoreModule = {
 function resettableAiState() {
   return {
     queries: [],
-    tagging: undefined,
     suggestionsTagging: undefined,
     suggestionsSearch: [],
     suggestionsStatus: 'initial' as RequestStatus,

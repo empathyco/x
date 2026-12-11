@@ -39,8 +39,8 @@ describe('relatedPromptsResponseMapper tests', () => {
       type: 'CURATED',
       nextQueries: ['kitchen'],
     })
-    expect(relatedPrompts[0].relatedPromptNextQueries).toHaveLength(1)
-    expect(relatedPrompts[0].relatedPromptNextQueries![0].query).toBe('kitchen')
+    expect(relatedPrompts[0]).not.toHaveProperty('tagging')
+    expect(relatedPrompts[0]).not.toHaveProperty('relatedPromptNextQueries')
   })
 
   it('should map an empty response', () => {

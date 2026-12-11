@@ -52,28 +52,19 @@
           :on-select="() => onSelect(index)"
           :is-selected="selectedPromptIndex === index"
         >
-          <DisplayEmitter
-            :payload="relatedPrompt.tagging?.toolingDisplayTagging!"
-            :event-metadata="{
-              feature: 'related-prompts',
-              displayOriginalQuery: x.query.searchBox,
-              replaceable: false,
-            }"
+          <RelatedPrompt
+            :related-prompt="relatedPrompt"
+            :selected="selectedPromptIndex === index"
+            @click="onSelect(index)"
           >
-            <RelatedPrompt
-              :related-prompt="relatedPrompt"
-              :selected="selectedPromptIndex === index"
-              @click="onSelect(index)"
-            >
-              <template #related-prompt-extra-content>
-                <!--
+            <template #related-prompt-extra-content>
+              <!--
                  @slot related-prompt-extra-content - The slot to render related prompt extra information.
                  @prop {Object} relatedPrompt - The related prompt object.
                 -->
-                <slot name="related-prompt-extra-content" :related-prompt="relatedPrompt" />
-              </template>
-            </RelatedPrompt>
-          </DisplayEmitter>
+              <slot name="related-prompt-extra-content" :related-prompt="relatedPrompt" />
+            </template>
+          </RelatedPrompt>
         </slot>
       </li>
     </transition-group>
@@ -91,7 +82,6 @@ import type { PropType } from 'vue'
 import { deepEqual } from '@empathyco/x-utils'
 import { useElementVisibility } from '@vueuse/core'
 import { computed, defineComponent, onBeforeUnmount, ref, watch } from 'vue'
-import DisplayEmitter from '../../../components/display-emitter.vue'
 import SlidingPanel from '../../../components/sliding-panel.vue'
 import { use$x, useGetter, useState } from '../../../composables'
 import { relatedPromptsXModule } from '../x-module'
@@ -108,7 +98,7 @@ import RelatedPrompt from './related-prompt.vue'
 export default defineComponent({
   name: 'RelatedPromptsTagList',
   xModule: relatedPromptsXModule.name,
-  components: { DisplayEmitter, RelatedPrompt, SlidingPanel },
+  components: { RelatedPrompt, SlidingPanel },
   props: {
     /**
      * The CSS class for the left and right button of the sliding panel.

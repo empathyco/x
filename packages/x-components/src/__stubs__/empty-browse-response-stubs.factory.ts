@@ -16,10 +16,6 @@ export function getEmptyBrowseResponseStub(): BrowseResponse {
       params: {},
       url: '',
     },
-    displayBrowseTagging: {
-      params: {},
-      url: '',
-    },
     results: [],
     totalResults: 0,
   }

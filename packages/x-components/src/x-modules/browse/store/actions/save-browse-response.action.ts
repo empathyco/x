@@ -11,7 +11,7 @@ import type { BrowseXStoreModule } from '../types'
  */
 export const saveBrowseResponse: BrowseXStoreModule['actions']['saveBrowseResponse'] = (
   { commit, state, getters },
-  { results, facets, banners, promoteds, totalResults, browseTagging, displayBrowseTagging, stats },
+  { results, facets, banners, promoteds, totalResults, browseTagging, stats },
 ) => {
   if (totalResults === 0) {
     commit('setIsNoResults', true)
@@ -37,10 +37,6 @@ export const saveBrowseResponse: BrowseXStoreModule['actions']['saveBrowseRespon
 
   if (browseTagging) {
     commit('setBrowseTagging', browseTagging)
-  }
-
-  if (displayBrowseTagging) {
-    commit('setDisplayBrowseTagging', displayBrowseTagging)
   }
 
   commit('setTotalResults', totalResults)

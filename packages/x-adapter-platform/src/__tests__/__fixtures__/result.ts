@@ -16,7 +16,6 @@ export const platformResult: PlatformResult = {
     add2cart: 'https://add2carttagging/',
     checkout: 'https://checkouttagging/',
     click: 'https://clicktagging/',
-    displayClick: 'https://displayclicktagging/',
   },
 }
 
@@ -55,13 +54,6 @@ export const result: Result = {
         follow: false,
       },
       url: platformResult.tagging.click,
-    },
-    displayClick: {
-      params: {
-        displayId: 'no_query',
-        follow: false,
-      },
-      url: platformResult.tagging.displayClick,
     },
   },
   type: 'Default',

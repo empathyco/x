@@ -21,16 +21,4 @@ export interface AiQuestion {
     searchQueries: string[]
   }
   expanded?: boolean
-  tagging?: {
-    toolingDisplay: string
-    toolingDisplayClick: string
-    searchQueries: Record<
-      string,
-      {
-        toolingDisplay: string
-        toolingDisplayAdd2Cart: string
-        toolingDisplayClick: string
-      }
-    >
-  }
 }

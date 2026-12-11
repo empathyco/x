@@ -22,7 +22,6 @@ export interface PlatformSearchResponse {
     partials: PlatformPartialResult[]
     tagging: {
       query: string
-      display: string
     }
     stats: {
       price: {

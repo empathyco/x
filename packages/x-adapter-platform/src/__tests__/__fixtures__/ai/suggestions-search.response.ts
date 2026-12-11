@@ -20,8 +20,6 @@ export const platformAiSuggestionsSearchResponse: PlatformAiSuggestionsSearchRes
     add2cart: 'test3Add2CartTagging',
     click: 'test3ClickTagging',
     checkout: 'test3CheckoutTagging',
-    display: 'test3DisplayTagging',
-    displayClick: 'test3DisplayClickTagging',
   },
 }
 
@@ -43,7 +41,5 @@ export const aiSuggestionsSearchResponse: AiSuggestionsSearchResponse = {
     add2cart: { url: 'test3Add2CartTagging', params: { follow: false } },
     click: { url: 'test3ClickTagging', params: { follow: false } },
     checkout: { url: 'test3CheckoutTagging', params: { follow: false } },
-    display: { url: 'test3DisplayTagging', params: { follow: false } },
-    displayClick: { url: 'test3DisplayClickTagging', params: { follow: false } },
   },
 }

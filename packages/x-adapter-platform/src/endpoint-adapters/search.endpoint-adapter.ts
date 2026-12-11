@@ -18,6 +18,7 @@ export const searchEndpointAdapter = endpointAdapterFactory<SearchRequest, Searc
     id: 'search',
     parameters: {
       internal: true,
+      displayEvents: false,
     },
   },
 })

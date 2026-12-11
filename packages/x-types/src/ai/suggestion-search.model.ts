@@ -15,7 +15,5 @@ export interface AiSuggestionSearchTagging {
   query: TaggingRequest
   add2cart: TaggingRequest
   click: TaggingRequest
-  display: TaggingRequest
-  displayClick: TaggingRequest
   checkout: TaggingRequest
 }
