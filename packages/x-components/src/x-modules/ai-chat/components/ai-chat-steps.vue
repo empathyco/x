@@ -92,10 +92,11 @@ import {
  * query it was called with. A step shows a spinner while it runs, a check once it is done, and a
  * cross when it failed or the run ended before its result arrived.
  *
- * The summary starts with an icon, a chevron, that turns 90° when the steps are open. Replace only the icon with the `summary-icon` slot, which
- * receives the `steps`, whether the run is `running` and whether the steps are `open`, or the whole
- * content of the summary (icon and text) with the `summary` slot. Each step can be replaced with
- * the `step` slot. The native marker of the `summary` is hidden.
+ * The summary starts with an icon, a chevron, that turns 90° when the steps are open. Replace only
+ * the icon with the `summary-icon` slot, which receives the `steps`, whether the run is `running`
+ * and whether the steps are `open`, or the whole content of the summary (icon and text) with the
+ * `summary` slot. Each step can be replaced with the `step` slot. The native marker of the
+ * `summary` is hidden.
  *
  * The steps are open while the run is in progress, and folded once it ends. The user can open and
  * fold them at any time.
