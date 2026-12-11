@@ -4,7 +4,7 @@ description: 'Vue 3 + Vuex search UI components from @empathyco/x-components, th
 ---
 
 <!-- skills-check packages: @empathyco/x-components, @empathyco/x-adapter-platform, @empathyco/x-adapter, @empathyco/x-types, @empathyco/x-utils, @empathyco/x-archetype-utils -->
-<!-- skills-check ignore: DefaultResultsEnrichmentService, rootComponent, domElement, xModules, snippetConfig, durationInSeconds, scrollLock, aiChat, aiChatFollowups, promptClick, promptAdd2Cart, toolLabels -->
+<!-- skills-check ignore: DefaultResultsEnrichmentService, rootComponent, domElement, xModules, snippetConfig, durationInSeconds, scrollLock, aiChat, aiChatFollowups, promptClick, promptAdd2Cart, toolLabels, Row, Stack, MyRow -->
 
 # @empathyco/x-components
 
