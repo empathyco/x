@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from 'vue'
+import type { A2uiCatalog } from '../a2ui/catalog'
 
 /**
  * A value that Vue accepts as the `class` of an element: a string, an array or an object.
@@ -100,6 +101,19 @@ export interface AiChatMessagesUi {
 export interface AiChatPartProps<Ui> {
   /** The classes to add to the elements of the part. */
   ui?: Ui
+}
+
+/**
+ * The props of the `AiChatA2uiSurface` of the A2UI surfaces rendered by `AiChatMessages` and
+ * `AiChat`, set through their `a2ui` prop, for example `:a2ui="{ catalog: { Row } }"`.
+ *
+ * @public
+ */
+export interface AiChatA2uiPartProps extends AiChatPartProps<AiChatA2uiSurfaceUi> {
+  /** The components to add to the default A2UI catalog (or to replace its ones). */
+  catalog?: A2uiCatalog
+  /** Identifier of the catalog of the surfaces to render. The other surfaces are ignored. */
+  catalogId?: string
 }
 
 /**

@@ -100,6 +100,13 @@ export const rollupConfig: RollupOptions = {
       targets: [
         { src: ['build/tools'], dest: buildPath },
         { src: ['CHANGELOG.md', 'package.json', 'README.md', 'docs', 'skills'], dest: buildPath },
+        // The guides of the modules, published next to the skill that points to them, because
+        // `docs/` is left out of the tarball by the `.gitignore` rules.
+        {
+          src: 'src/x-modules/ai-chat/README.md',
+          dest: path.join(buildPath, 'skills', 'x-components'),
+          rename: 'ai-chat.md',
+        },
       ],
       hook: 'writeBundle',
     }),

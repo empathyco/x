@@ -1,10 +1,10 @@
 ---
 name: x-components
-description: 'Vue 3 + Vuex search UI components from @empathyco/x-components, the entry point of Interface X (Empathy): x-modules for results (ResultsList, BannersList, PromotedsList), facets and filters (Facets, SimpleFilter, NumberRangeFilter, SliderFilter, SelectedFiltersList), search box, suggestions, queries preview and AI carousels, plus base building blocks (BaseResultImage, BaseGrid, BaseModal) and X events. Use when starting or integrating an Empathy search experience, or adding, wiring or fixing search UI in a project that depends on @empathyco/x-components: filters or price ranges, facets, sorting, result grids or carousels, product images or prices not rendering, modals, X-Bus events. Also use to decide which @empathyco/x-* package owns a feature (UI component, API mapping, data model, styling).'
+description: 'Vue 3 + Vuex search UI components from @empathyco/x-components, the entry point of Interface X (Empathy): x-modules for results (ResultsList, BannersList, PromotedsList), facets and filters (Facets, SimpleFilter, NumberRangeFilter, SliderFilter, SelectedFiltersList), search box, suggestions, queries preview, AI carousels and the AI chat (AiChat, AiChatDock), plus base building blocks (BaseResultImage, BaseGrid, BaseModal) and X events. Use when starting or integrating an Empathy search experience, or adding, wiring or fixing search UI in a project that depends on @empathyco/x-components: filters or price ranges, facets, sorting, result grids or carousels, product images or prices not rendering, modals, X-Bus events. Also use to decide which @empathyco/x-* package owns a feature (UI component, API mapping, data model, styling).'
 ---
 
 <!-- skills-check packages: @empathyco/x-components, @empathyco/x-adapter-platform, @empathyco/x-adapter, @empathyco/x-types, @empathyco/x-utils, @empathyco/x-archetype-utils -->
-<!-- skills-check ignore: DefaultResultsEnrichmentService, rootComponent, domElement, xModules, snippetConfig, durationInSeconds, scrollLock -->
+<!-- skills-check ignore: DefaultResultsEnrichmentService, rootComponent, domElement, xModules, snippetConfig, durationInSeconds, scrollLock, aiChat, aiChatFollowups, promptClick, promptAdd2Cart, toolLabels, Row, Stack, MyRow -->
 
 # @empathyco/x-components
 
@@ -38,7 +38,8 @@ the project imports to its own `package.json` to get their skills.
   `/search`, `/facets`, `/search-box`, `/query-suggestions`, `/popular-searches`,
   `/history-queries`, `/next-queries`, `/related-tags`, `/related-prompts`, `/recommendations`,
   `/queries-preview`, `/semantic-queries`, `/identifier-results`, `/ai`, `/browse`, `/scroll`,
-  `/url`, `/tagging`, `/extra-params`, `/device`, `/empathize`, `/experience-controls`, `/vendor`.
+  `/url`, `/tagging`, `/extra-params`, `/device`, `/empathize`, `/experience-controls`, `/vendor`,
+  `/ai-chat`.
 - If a component is not in the root, look for it in a module before writing your own.
 
 ```ts
@@ -97,10 +98,40 @@ Never guess a name, prop or event. The installed package ships its generated ref
 - `AutoProgressBar` is a timed animation (`durationInSeconds`), used for redirection
   countdowns — not a request loading indicator. `Message` is a plain content wrapper.
 
+## AI chat (`/ai-chat`)
+
+Conversational UI for the Empathy AI agent (AG-UI stream, products as A2UI `Result` nodes). Full
+guide: `node_modules/@empathyco/x-components/skills/x-components/ai-chat.md`.
+
+- Components: `AiChat` (conversation + prompt), `AiChatButton`, `AiChatDock` (question over the
+  results) and `AiChatModal` (fullscreen frame; put `AiChat` in its default slot). Parts:
+  `AiChatMessages`, `AiChatPrompt`, `AiChatSteps`, `AiChatFootprint`, `AiChatFollowups`,
+  `AiChatMarkdown`, `AiChatA2uiSurface`.
+- The required setup is the `#result` slot of `AiChat` with the project's result card: it receives
+  `{ result }`. Without it, the products of the answers are not rendered. The default A2UI catalog
+  only has `Result`: if the agent wraps the products in a container (`Row`, `Stack`…), register it
+  with `:a2ui="{ catalog: { Row: MyRow } }"` (`MyRow` is the project's own component: a `<slot />`
+  that declares no props), otherwise a surface whose root is not in the catalog shows no
+  products.
+- The adapter needs the `aiChat` and `aiChatFollowups` endpoints; `platformAdapter` has both and
+  builds the agent URL from the snippet `instance` / `env`.
+- Customize with props for every text, slots for every part, and a typed `ui` prop per component
+  (classes added to the default `x-ai-chat-*` ones). In `AiChat`, the `ui` of each part goes in that
+  part's prop: `:prompt="{ ui: { input: '…' } }"`, `:steps="{ toolLabels }"`,
+  `:a2ui="{ catalog: { Row: MyRow } }"` (extra A2UI components).
+- Markdown: the safe default is `defaultAiChatMarkdownRenderer`; provide another one under
+  `AI_CHAT_MARKDOWN_RENDERER_KEY` (it must sanitize its own HTML). Style answers with
+  `:ui="{ content: 'xds:prose' }"`.
+- Tagging: product click and add to cart are tracked by the `tagging` module from the
+  `promptClick` / `promptAdd2Cart` of the result, on the standard result events emitted by
+  `BaseResultLink` and `BaseAddToCart` in the card.
+- Bundle: our own code is ≤ 25 kB gzip, plus the official AG-UI client (about 87 kB) and the
+  Markdown parser; load `/ai-chat` in a lazy chunk. Projects that do not import it pay nothing.
+
 ## Common mistakes
 
-- Importing module components from the root (`ResultsList`, `Facets`, `SearchInput` are not
-  there).
+- Importing module components from the root (`ResultsList`, `Facets`, `SearchInput`, `AiChat`
+  are not there).
 - `BaseModal` is controlled by its `open` prop and only emits `click:overlay` and
   `focusin:body`; it locks page scroll unless `scrollLock` is `false`.
 - `BaseTeleport` defaults to `position="onlychild"`, which hides the other children of the
