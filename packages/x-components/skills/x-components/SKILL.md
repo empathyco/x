@@ -101,7 +101,7 @@ Never guess a name, prop or event. The installed package ships its generated ref
 ## AI chat (`/ai-chat`)
 
 Conversational UI for the Empathy AI agent (AG-UI stream, products as A2UI `Result` nodes). Full
-guide: `node_modules/@empathyco/x-components/docs/ai-chat.md`.
+guide: `node_modules/@empathyco/x-components/skills/x-components/ai-chat.md`.
 
 - Components: `AiChat` (conversation + prompt), `AiChatButton`, `AiChatDock` (question over the
   results) and `AiChatModal` (fullscreen frame; put `AiChat` in its default slot). Parts:
