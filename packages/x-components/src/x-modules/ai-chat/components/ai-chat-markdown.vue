@@ -74,25 +74,3 @@ const blocks = useMarkdownBlocks({
   allowImages: () => props.allowImages,
 })
 </script>
-
-<style lang="css">
-/*
- * Structural rules only, without layer, colors or typography. Zero specificity (`:where`), so any
- * project class overrides them, and they win over the utilities and components layers.
- */
-
-/* The margins of the first and last element of the message belong to the chat spacing. */
-:where(.x-ai-chat-markdown-block:first-child > :first-child) {
-  margin-top: 0;
-}
-
-:where(.x-ai-chat-markdown-block:last-child > :last-child) {
-  margin-bottom: 0;
-}
-
-/* A wide table scrolls inside its container, not the whole list of messages. */
-:where(.x-ai-chat-markdown-table) {
-  max-width: 100%;
-  overflow-x: auto;
-}
-</style>
