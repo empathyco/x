@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.13.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.12.0...%40empathyco%2Fx-components%4021.13.0) (2026-12-11)
+
+### Features
+
+* **ai-chat:** render the products in AiChat, add the demo result card, the guide, the skill notes and the bundle budget (ENG-2781) (#2247) ([bc95d1e](https://github.com/empathyco/x/commit/bc95d1e1dbde365dc547bc7b2d30b51c1946c177))
+
+
 ## [21.12.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.11.0...%40empathyco%2Fx-components%4021.12.0) (2026-12-11)
 
 ### Features
