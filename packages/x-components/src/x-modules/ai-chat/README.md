@@ -36,8 +36,10 @@ are optional in `XComponentsAdapter`, so a custom adapter without them keeps com
 
 ## Minimal setup
 
-Place the chat and give it a `#result` slot with the result card of the project. Nothing else is
-required.
+Place the chat and give it a `#result` slot with the result card of the project. That is enough
+when the agent sends each product as the root of its surface. If it wraps the products in a
+container (`Row`, `Stack`…), the project must also register that component, see
+[the A2UI catalog](#a2ui-catalog-and-containers).
 
 ```vue
 <template>
@@ -75,6 +77,21 @@ The `forwardedProps` prop of `AiChat` and `AiChatDock` is sent to the agent with
 `forwardedProps`), for example the mode or the tagging session. `AiChatConfig` sets the handlers of
 the `CUSTOM` events of the agent (`customEventHandlers`) and the maximum number of follow-ups
 (`maxFollowups`, `0` disables them).
+
+### A2UI catalog and containers
+
+The default catalog only has `Result`. A component that is not in the catalog renders nothing, and
+neither do its children: if the root of a surface is a container that the project did not register,
+**none of its products are shown**. Add the containers that the agent sends through the `a2ui` prop
+of `AiChat` (the demo does it with `Row`):
+
+```vue
+<AiChat :a2ui="{ catalog: { Row } }">
+  <template #result="{ result }">
+    <MyResultCard :result="result" />
+  </template>
+</AiChat>
+```
 
 ## Bundle size
 

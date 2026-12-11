@@ -417,6 +417,12 @@ async function checkHost({
  * third-party package, which is reported too.
  */
 const MAX_AI_CHAT_OWN_GZIP_BYTES = 25 * 1024
+/**
+ * Floor of the own code measured in the AI chat chunk. Under it, the measure is not looking at the
+ * AI chat (for example, because it ended up in the initial graph) and the budget would pass for the
+ * wrong reason.
+ */
+const MIN_AI_CHAT_OWN_GZIP_BYTES = 5 * 1024
 
 /** The stream of the mock agent of the AI chat host: an answer and an A2UI surface with a Result. */
 const aiChatAgentStream = `
@@ -661,6 +667,13 @@ function measureAiChatChunk(hostDir) {
   const own = lazy.filter(chunk => vendorName(chunk) === null)
   const agUi = lazy.filter(chunk => agUiPackages.has(vendorName(chunk)))
   const others = lazy.filter(chunk => vendorName(chunk) && !agUiPackages.has(vendorName(chunk)))
+  if (!lazy.length || !agUi.length || sum(own) < MIN_AI_CHAT_OWN_GZIP_BYTES) {
+    throw new Error(
+      `the AI chat chunk was not measured (lazy chunks: ${lazy.length}, own code: ` +
+        `${formatKb(sum(own))}, AG-UI client: ${formatKb(sum(agUi))}). The AI chat must be loaded ` +
+        `only through a dynamic import for the budget to mean anything`,
+    )
+  }
   return {
     own: sum(own),
     agUi: sum(agUi),
