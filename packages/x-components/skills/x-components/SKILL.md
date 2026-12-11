@@ -110,14 +110,15 @@ guide: `node_modules/@empathyco/x-components/docs/ai-chat.md`.
 - The required setup is the `#result` slot of `AiChat` with the project's result card: it receives
   `{ result }`. Without it, the products of the answers are not rendered. The default A2UI catalog
   only has `Result`: if the agent wraps the products in a container (`Row`, `Stack`…), register it
-  with `:a2ui="{ catalog: { Row } }"`, otherwise a surface whose root is not in the catalog shows no
+  with `:a2ui="{ catalog: { Row: MyRow } }"` (`MyRow` is the project's own component: a `<slot />`
+  that declares no props), otherwise a surface whose root is not in the catalog shows no
   products.
 - The adapter needs the `aiChat` and `aiChatFollowups` endpoints; `platformAdapter` has both and
   builds the agent URL from the snippet `instance` / `env`.
 - Customize with props for every text, slots for every part, and a typed `ui` prop per component
   (classes added to the default `x-ai-chat-*` ones). In `AiChat`, the `ui` of each part goes in that
   part's prop: `:prompt="{ ui: { input: '…' } }"`, `:steps="{ toolLabels }"`,
-  `:a2ui="{ catalog: { Row } }"` (extra A2UI components).
+  `:a2ui="{ catalog: { Row: MyRow } }"` (extra A2UI components).
 - Markdown: the safe default is `defaultAiChatMarkdownRenderer`; provide another one under
   `AI_CHAT_MARKDOWN_RENDERER_KEY` (it must sanitize its own HTML). Style answers with
   `:ui="{ content: 'xds:prose' }"`.

@@ -76,10 +76,11 @@ To open it from the results, add `AiChatButton` (for example in the search box),
 The `forwardedProps` prop of `AiChat` and `AiChatDock` is sent to the agent with every message (AG-UI
 `forwardedProps`), for example the mode or the tagging session. `AiChatConfig` sets the handlers of
 the `CUSTOM` events of the agent (`customEventHandlers`) and the maximum number of follow-ups
-(`maxFollowups`, `0` disables them). Pass it in the `xModules` option of the `XPlugin`:
+(`maxFollowups`, `0` disables them). Pass it in the `xModules` option of the installer:
 
 ```ts
-app.use(new XPlugin(adapter), {
+const installer = new XInstaller({
+  adapter,
   xModules: { aiChat: { config: { maxFollowups: 2 } } },
 })
 ```
@@ -89,15 +90,19 @@ app.use(new XPlugin(adapter), {
 The default catalog only has `Result`. A component that is not in the catalog renders nothing, and
 neither do its children: if the root of a surface is a container that the project did not register,
 **none of its products are shown**. Add the containers that the agent sends through the `a2ui` prop
-of `AiChat` (the demo does it with `Row`):
+of `AiChat`, with your own component (the demo does it with `Row`). It has to render its default
+slot and declare no props, so the properties that come from the agent never reach the DOM, like
+`MyRow`:
 
 ```vue
-<AiChat :a2ui="{ catalog: { Row } }">
+<AiChat :a2ui="{ catalog: { Row: MyRow } }">
   <template #result="{ result }">
     <MyResultCard :result="result" />
   </template>
 </AiChat>
 ```
+
+`MyRow` is a component of the project, for example `<template><div class="row"><slot /></div></template>`.
 
 ## Bundle size
 
