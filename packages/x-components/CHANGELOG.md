@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [21.12.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.11.0...%40empathyco%2Fx-components%4021.12.0) (2026-12-11)
+
+### Features
+
+* add a summary icon slot to AiChatSteps and fix the layout of xds:prose (#2250) ([dd55628](https://github.com/empathyco/x/commit/dd5562878261f0152288ae36c92746969c2b6637))
+
+
 ## [21.11.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.10.0...%40empathyco%2Fx-components%4021.11.0) (2026-12-10)
 
 ### Features
