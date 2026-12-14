@@ -39,10 +39,17 @@ export default defineComponent({
       ai_carousel: 'UserClickedAnAiCarouselResult',
     }
 
-    provide('resultAddToCartExtraEvents', [resultAddToCartExtraEventsMap[props.resultFeature]])
+    // Only the features in the maps have their own extra event, the rest must not inject `undefined`.
+    const resultAddToCartExtraEvent = resultAddToCartExtraEventsMap[props.resultFeature]
+    const resultClickExtraEvent = resultClickExtraEventsMap[props.resultFeature]
+
+    provide(
+      'resultAddToCartExtraEvents',
+      resultAddToCartExtraEvent ? [resultAddToCartExtraEvent] : [],
+    )
 
     provide('resultClickExtraEvents', [
-      resultClickExtraEventsMap[props.resultFeature],
+      ...(resultClickExtraEvent ? [resultClickExtraEvent] : []),
       'UserClickedADisplayResult',
     ])
     provide('resultLinkMetadataPerEvent', {
