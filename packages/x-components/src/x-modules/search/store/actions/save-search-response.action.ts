@@ -21,7 +21,6 @@ export const saveSearchResponse: SearchXStoreModule['actions']['saveSearchRespon
     spellcheck,
     redirections,
     queryTagging,
-    displayTagging,
     stats,
   },
 ) => {
@@ -52,10 +51,6 @@ export const saveSearchResponse: SearchXStoreModule['actions']['saveSearchRespon
 
   if (queryTagging) {
     commit('setQueryTagging', queryTagging)
-  }
-
-  if (displayTagging) {
-    commit('setDisplayTagging', displayTagging)
   }
 
   commit('setTotalResults', totalResults)

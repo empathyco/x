@@ -46,8 +46,6 @@ export interface BrowseState extends StatusState {
   promoteds: Promoted[]
   /** The browse tagging used to track the browse events. */
   browseTagging: TaggingRequest
-  /** The display tagging used to track the browse events. */
-  displayBrowseTagging: TaggingRequest
   /** The list of the results, related to the `query` property of the state. */
   results: Result[]
   /**
@@ -165,12 +163,6 @@ export interface BrowseMutations extends StatusMutations, ConfigMutations<Browse
    * @param browseTagging - The new query tagging object to save to the state.
    */
   setBrowseTagging: (browseTagging: TaggingRequest) => void
-  /**
-   * Sets the display tagging of the module.
-   *
-   * @param displayBrowseTagging - The new display tagging object to save to the state.
-   */
-  setDisplayBrowseTagging: (displayBrowseTagging: TaggingRequest) => void
   /**
    * Sets the results of the module.
    *

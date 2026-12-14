@@ -21,24 +21,6 @@ export function getTaggingInfoFromUrl(taggingUrl: string): TaggingRequest {
 }
 
 /**
- * Generates the displayClick tagging info.
- *
- * @param displayTaggingUrl - The url containing the displayClick tagging info.
- * @returns The object with the tagging info.
- *
- * @public
- */
-export function getDisplayTaggingInfoFromUrl(displayTaggingUrl: string): TaggingRequest {
-  const displayTagging = getTaggingInfoFromUrl(displayTaggingUrl)
-  const displayTaggingParams = displayTagging.params
-
-  displayTaggingParams.displayId = displayTaggingParams.q ?? 'no_query'
-  delete displayTaggingParams.q
-
-  return displayTagging
-}
-
-/**
  * Returns the base url path and an object with the query parameters.
  *
  * @param url - The url string to manipulate.

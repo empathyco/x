@@ -21,8 +21,6 @@ export const aiSuggestionsSearchSchema = createTransformSchema<
       query: getTaggingInfoFromUrl(tagging?.query ?? ''),
       add2cart: getTaggingInfoFromUrl(tagging?.add2cart ?? ''),
       click: getTaggingInfoFromUrl(tagging?.click ?? ''),
-      display: getTaggingInfoFromUrl(tagging?.display ?? ''),
-      displayClick: getTaggingInfoFromUrl(tagging?.displayClick ?? ''),
       checkout: getTaggingInfoFromUrl(tagging?.checkout ?? ''),
     },
   }),

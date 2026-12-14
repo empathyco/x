@@ -21,6 +21,7 @@ export const recommendationsEndpointAdapter = endpointAdapterFactory<
     id: 'recommendations',
     parameters: {
       internal: true,
+      displayEvents: false,
     },
   },
 })

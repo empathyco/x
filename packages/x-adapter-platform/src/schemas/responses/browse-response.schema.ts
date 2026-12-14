@@ -1,7 +1,7 @@
 import type { BrowseResponse } from '@empathyco/x-types'
 import type { PlatformBrowseResponseSource } from '../source.types'
 import { createTransformSchema } from '@empathyco/x-adapter'
-import { getDisplayTaggingInfoFromUrl, getTaggingInfoFromUrl } from '../../mappers/url.utils'
+import { getTaggingInfoFromUrl } from '../../mappers/url.utils'
 import { bannerSchema } from '../models/banner.schema'
 import { browseResultSchema } from '../models/browse-result.schema'
 import { facetSchema } from '../models/facet.schema'
@@ -19,7 +19,7 @@ export const browseResponseSchema = createTransformSchema<
   BrowseResponse
 >({
   transform: ({ catalog, banner, promoted }, context): BrowseResponse => ({
-    ...defined<Omit<BrowseResponse, 'browseTagging' | 'displayBrowseTagging'>>({
+    ...defined<Omit<BrowseResponse, 'browseTagging'>>({
       results: parseEach(browseResultSchema, catalog?.content, context),
       facets: parseEach(facetSchema, catalog?.facets, context),
       totalResults: catalog?.numFound,
@@ -28,8 +28,5 @@ export const browseResponseSchema = createTransformSchema<
       stats: catalog?.stats ? statsSchema.parse(catalog.stats, context) : undefined,
     }),
     browseTagging: getTaggingInfoFromUrl(catalog?.tagging?.browseCategory as string),
-    displayBrowseTagging: getDisplayTaggingInfoFromUrl(
-      catalog?.tagging?.displayBrowseCategory as string,
-    ),
   }),
 })

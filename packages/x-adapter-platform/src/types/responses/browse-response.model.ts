@@ -14,7 +14,6 @@ export interface PlatformBrowseResponse {
     numFound: number
     tagging: {
       browseCategory: string
-      displayBrowseCategory: string
     }
     stats: {
       price: {

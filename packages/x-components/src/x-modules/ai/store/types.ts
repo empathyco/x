@@ -4,7 +4,6 @@ import type {
   AiSuggestionSearchTagging,
   AiSuggestionsRequest,
   AiSuggestionsSearchRequest,
-  AiSuggestionTagging,
   Filter,
   RelatedTag,
   Result,
@@ -31,7 +30,6 @@ export interface AiState extends QueryState {
   excludeOptions: {
     resultIds: Result['id'][]
   }
-  tagging: AiSuggestionTagging | undefined
   /** Status for the suggestions response */
   suggestionsStatus: RequestStatus
   /** Status for the suggestions search response */
@@ -87,13 +85,6 @@ export interface AiMutations extends ConfigMutations<AiState>, QueryMutations {
    * @param queries - The new queries.
    */
   setQueries: (queries: AiSuggestionQuery[]) => void
-
-  /**
-   * Sets the tagging from the streamed response.
-   *
-   * @param tagging - The new tagging.
-   */
-  setTagging: (tagging: AiSuggestionTagging) => void
 
   /**
    * Sets the status for the suggestions response.

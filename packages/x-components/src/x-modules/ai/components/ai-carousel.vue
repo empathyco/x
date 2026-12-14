@@ -1,44 +1,34 @@
 <template>
   <CollapseHeight>
     <div v-if="suggestionsSearch.length" class="x-ai-carousel">
-      <DisplayEmitter
-        :payload="tagging?.toolingDisplay ?? emptyTaggingRequest"
-        :event-metadata="{
-          feature: 'ai_carousel',
-          displayOriginalQuery: query || 'ai-carousel-without-query',
-          replaceable: false,
-        }"
-        data-test="ai-carousel-display-emitter"
+      <span
+        class="x-ai-carousel-title"
+        :class="{ 'x-ai-carousel-title--expanded': titleExpanded }"
+        data-test="ai-carousel-title"
+        @click="toggleTitleExpansion"
       >
-        <span
-          class="x-ai-carousel-title"
-          :class="{ 'x-ai-carousel-title--expanded': titleExpanded }"
-          data-test="ai-carousel-title"
-          @click="toggleTitleExpansion"
-        >
-          <AIStarIcon class="x-ai-carousel-title-icon" />
-          <ChangeHeight>
-            <span
-              ref="titleRef"
-              class="x-ai-carousel-title-text"
-              :class="{ 'x-ai-carousel-title-text--expanded': titleExpanded }"
-            >
-              {{ title }}
-            </span>
-          </ChangeHeight>
-          <button
-            v-if="isTitleOverflowing"
-            class="x-ai-carousel-title-button"
-            data-test="ai-carousel-title-button"
-            :aria-label="titleExpanded ? ariaLabels?.collapse : ariaLabels?.expand"
+        <AIStarIcon class="x-ai-carousel-title-icon" />
+        <ChangeHeight>
+          <span
+            ref="titleRef"
+            class="x-ai-carousel-title-text"
+            :class="{ 'x-ai-carousel-title-text--expanded': titleExpanded }"
           >
-            <ChevronDownIcon
-              class="x-ai-carousel-title-button-icon"
-              :class="{ 'x-ai-carousel-title-button-icon--expanded': titleExpanded }"
-            />
-          </button>
-        </span>
-      </DisplayEmitter>
+            {{ title }}
+          </span>
+        </ChangeHeight>
+        <button
+          v-if="isTitleOverflowing"
+          class="x-ai-carousel-title-button"
+          data-test="ai-carousel-title-button"
+          :aria-label="titleExpanded ? ariaLabels?.collapse : ariaLabels?.expand"
+        >
+          <ChevronDownIcon
+            class="x-ai-carousel-title-button-icon"
+            :class="{ 'x-ai-carousel-title-button-icon--expanded': titleExpanded }"
+          />
+        </button>
+      </span>
 
       <AiGroupedCarousel
         v-if="group"
@@ -61,64 +51,51 @@
       </AiGroupedCarousel>
 
       <div v-else class="x-ai-carousel-suggestions" data-test="ai-carousel-suggestions-container">
-        <DisplayEmitter
+        <div
           v-for="{ query: suggestionQuery, results: queriesResults } in suggestionsSearch"
           :key="suggestionQuery"
-          :payload="tagging?.searchQueries[suggestionQuery].toolingDisplay ?? emptyTaggingRequest"
-          :event-metadata="{
-            feature: 'ai_carousel',
-            displayOriginalQuery: query || 'ai-carousel-without-query',
-            replaceable: false,
-          }"
-          data-test="ai-carousel-query-display-emitter"
+          class="x-ai-carousel-suggestion"
+          data-test="ai-carousel-suggestion"
         >
-          <div class="x-ai-carousel-suggestion" data-test="ai-carousel-suggestion">
-            <BaseEventButton
-              class="x-ai-carousel-suggestion-query-btn"
-              :events="{ UserAcceptedAQuery: suggestionQuery }"
-            >
-              {{ suggestionQuery }}
-              <ArrowRightIcon class="x-ai-carousel-suggestion-query-btn-icon" />
-            </BaseEventButton>
+          <BaseEventButton
+            class="x-ai-carousel-suggestion-query-btn"
+            :events="{ UserAcceptedAQuery: suggestionQuery }"
+          >
+            {{ suggestionQuery }}
+            <ArrowRightIcon class="x-ai-carousel-suggestion-query-btn-icon" />
+          </BaseEventButton>
 
-            <DisplayClickProvider
-              :tooling-display-tagging="tagging?.searchQueries[suggestionQuery].toolingDisplayClick"
-              :tooling-add2-cart-tagging="
-                tagging?.searchQueries[suggestionQuery].toolingDisplayAdd2Cart
-              "
-              result-feature="ai_carousel"
-            >
-              <slot name="sliding-panel" :results="queriesResults">
-                <SlidingPanel
-                  :class="slidingPanelClasses"
-                  :scroll-container-class="slidingPanelContainerClasses"
-                  :button-class="slidingPanelButtonsClasses"
-                  :reset-on-content-change="false"
-                >
-                  <template #sliding-panel-addons="{ arrivedState }">
-                    <slot name="sliding-panels-addons" :arrived-state="arrivedState" />
-                  </template>
-                  <template #sliding-panel-left-button>
-                    <slot name="sliding-panels-left-button" />
-                  </template>
-                  <template #sliding-panel-right-button>
-                    <slot name="sliding-panels-right-button" />
-                  </template>
-                  <ul class="x-ai-carousel-suggestion-results">
-                    <li
-                      v-for="result in queriesResults"
-                      :key="result.id"
-                      data-test="ai-carousel-suggestion-result"
-                    >
-                      <!-- @slot (required) result card -->
-                      <slot name="result" :result="result" />
-                    </li>
-                  </ul>
-                </SlidingPanel>
-              </slot>
-            </DisplayClickProvider>
-          </div>
-        </DisplayEmitter>
+          <DisplayClickProvider result-feature="ai_carousel">
+            <slot name="sliding-panel" :results="queriesResults">
+              <SlidingPanel
+                :class="slidingPanelClasses"
+                :scroll-container-class="slidingPanelContainerClasses"
+                :button-class="slidingPanelButtonsClasses"
+                :reset-on-content-change="false"
+              >
+                <template #sliding-panel-addons="{ arrivedState }">
+                  <slot name="sliding-panels-addons" :arrived-state="arrivedState" />
+                </template>
+                <template #sliding-panel-left-button>
+                  <slot name="sliding-panels-left-button" />
+                </template>
+                <template #sliding-panel-right-button>
+                  <slot name="sliding-panels-right-button" />
+                </template>
+                <ul class="x-ai-carousel-suggestion-results">
+                  <li
+                    v-for="result in queriesResults"
+                    :key="result.id"
+                    data-test="ai-carousel-suggestion-result"
+                  >
+                    <!-- @slot (required) result card -->
+                    <slot name="result" :result="result" />
+                  </li>
+                </ul>
+              </SlidingPanel>
+            </slot>
+          </DisplayClickProvider>
+        </div>
         <slot name="suggestions-extra-content" />
       </div>
 
@@ -129,7 +106,6 @@
 </template>
 
 <script lang="ts">
-import type { TaggingRequest } from '@empathyco/x-types'
 import { useResizeObserver } from '@vueuse/core'
 import { computed, defineComponent, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
@@ -140,7 +116,6 @@ import {
   ChevronDownIcon,
   CollapseHeight,
   DisplayClickProvider,
-  DisplayEmitter,
   SlidingPanel,
 } from '../../../components'
 import { use$x, useAccessibilityLabels, useState } from '../../../composables'
@@ -158,7 +133,6 @@ export default defineComponent({
     ChevronDownIcon,
     CollapseHeight,
     DisplayClickProvider,
-    DisplayEmitter,
     SlidingPanel,
   },
   props: {
@@ -178,8 +152,7 @@ export default defineComponent({
   },
   setup(props) {
     const $x = use$x()
-    const { query, suggestionsSearch, queries, tagging } = useState('ai')
-    const emptyTaggingRequest: TaggingRequest = { url: '', params: {} }
+    const { suggestionsSearch, queries } = useState('ai')
 
     const ariaLabels = useAccessibilityLabels('aiCarousel')
 
@@ -237,12 +210,9 @@ export default defineComponent({
 
     return {
       ariaLabels,
-      emptyTaggingRequest,
       isTitleOverflowing,
       queries,
-      query,
       suggestionsSearch,
-      tagging,
       title,
       titleExpanded,
       titleRef,

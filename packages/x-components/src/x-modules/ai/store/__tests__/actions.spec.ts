@@ -95,7 +95,7 @@ describe('testing ai module actions', () => {
       expect(store.state.suggestionsStatus).toBe('success')
     })
 
-    it('should parse and store tagging data from streamed response', async () => {
+    it('should ignore the tagging data from the streamed response', async () => {
       resetAiStateWith(store, { query: 'ai test' })
 
       const taggingData = {
@@ -124,10 +124,9 @@ describe('testing ai module actions', () => {
       await store.dispatch('fetchAndSaveAiSuggestions', store.getters.suggestionsRequest)
       await flushPromises()
 
-      expect(store.state.tagging).toBeDefined()
-      expect(store.state.tagging?.toolingDisplay).toBeDefined()
-      expect(store.state.tagging?.toolingDisplayClick).toBeDefined()
-      expect(store.state.tagging?.searchQueries).toBeDefined()
+      expect(store.state).not.toHaveProperty('tagging')
+      expect(store.state.queries).toEqual([])
+      expect(store.state.suggestionsStatus).toBe('success')
     })
 
     it('should handle SSE event lines correctly', async () => {

@@ -21,6 +21,7 @@ export const identifierResultsEndpointAdapter = endpointAdapterFactory<
     id: 'identifier-results',
     parameters: {
       internal: true,
+      displayEvents: false,
     },
   },
 })

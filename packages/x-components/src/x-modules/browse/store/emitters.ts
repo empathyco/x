@@ -27,7 +27,6 @@ export const browseEmitters = createStoreEmitters(browseXStoreModule, {
         facets: state.facets,
         promoteds: state.promoteds,
         browseTagging: state.browseTagging,
-        displayBrowseTagging: state.displayBrowseTagging,
         results: state.results,
         totalResults: state.totalResults,
       }

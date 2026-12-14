@@ -1,16 +1,13 @@
 import type {
   AiSuggestionSearchTagging,
   RelatedPrompt,
-  Result,
   SemanticQuery,
   Taggable,
   Tagging,
   TaggingRequest,
 } from '@empathyco/x-types'
-import type { FeatureLocation } from '../../types/index'
-import type { DisplayWireMetadata, Wire } from '../../wiring/wiring.types'
+import type { Wire } from '../../wiring/wiring.types'
 import { DefaultSessionService } from '@empathyco/x-utils'
-import { createOrigin } from '../../utils/index'
 import { namespacedWireCommit, namespacedWireDispatch } from '../../wiring/namespaced-wires.factory'
 import { namespacedDebounce } from '../../wiring/namespaced-wires.operators'
 import { wireService, wireServiceWithoutPayload } from '../../wiring/wires.factory'
@@ -220,42 +217,6 @@ export const trackPromotedClickedWire = createTrackWire('click')
 export const trackAddToCartWire = createTrackWire('add2cart')
 
 /**
- * Performs a track of a display result being clicked.
- *
- * @public
- */
-export const trackDisplayClickedWire = createTrackDisplayWire('displayClick')
-
-/**
- * Performs a track of a display result being clicked.
- *
- * @public
- */
-export const trackToolingDisplayClickedWire = createTrackToolingDisplayWire()
-
-/**
- * Performs a track of a display result being clicked.
- *
- * @public
- */
-export const trackToolingAdd2CartWire = createTrackToolingAdd2CartWire()
-
-/**
- * Performs a track of a clicked related prompt.
- *
- * @public
- */
-export const trackRelatedPromptToolingDisplayClickWire =
-  createTrackRelatedPromptToolingDisplayClickWire()
-
-/**
- * Performs a track of a display element appearing.
- *
- * @public
- */
-export const trackElementDisplayedWire = createTrackDisplayWire('display')
-
-/**
  * Factory helper to create a wire for the track of a taggable element.
  *
  * @param property - Key of the tagging object to track.
@@ -327,124 +288,6 @@ export const trackNoResultsQueryWithSemanticsWire = trackNoResultsQueryWithFallb
  */
 export const trackNoResultsQueryWithSemanticsWireDebounced =
   trackNoResultsQueryWithFallbackWireDebounced
-
-/**
- * Factory helper to create a wire for the track of the display click.
- *
- * @param property - Key of the tagging object to track.
- * @returns A new wire for the display click of the taggable element.
- *
- * @public
- */
-export function createTrackDisplayWire(property: keyof Tagging): Wire<Taggable> {
-  return filter(
-    wireDispatch('track', ({ eventPayload: { tagging }, metadata }) => {
-      const taggingInfo: TaggingRequest = tagging[property]
-      const location = metadata.location as FeatureLocation
-
-      taggingInfo.params.location = location
-      taggingInfo.params.displayFamily = createOrigin({
-        feature: metadata.feature,
-        location,
-      })!
-      taggingInfo.params.q = (metadata as DisplayWireMetadata).displayOriginalQuery
-
-      return taggingInfo
-    }),
-    // eslint-disable-next-line ts/no-unsafe-member-access
-    ({ eventPayload: { tagging } }) => !!tagging?.[property]?.url,
-  )
-}
-
-/**
- * Update the tooling tagging params with the result information.
- *
- * @param taggingRequest - The tooling tagging request to be updated.
- * @param result - The clicked result.
- * @returns The tagging request updated.
- *
- * @internal
- */
-function updateToolingTaggingWithResult(
-  taggingRequest: TaggingRequest,
-  result: Result,
-): TaggingRequest {
-  taggingRequest.params.productId = result.id
-  taggingRequest.params.title = result.name!
-  taggingRequest.params.url = result.url!
-
-  return taggingRequest
-}
-
-/**
- * Factory helper to create a wire for the track of the tooling display click.
- *
- * @returns A new wire for the tooling display click of the taggable element.
- *
- * @public
- */
-export function createTrackToolingDisplayWire(): Wire<Taggable> {
-  return filter(
-    wireDispatch('track', ({ eventPayload, metadata }) => {
-      const taggingInfo: TaggingRequest = metadata.toolingTagging as TaggingRequest
-      const resultInfo = eventPayload as Result
-
-      updateToolingTaggingWithResult(taggingInfo, resultInfo)
-
-      return taggingInfo
-    }),
-    ({ metadata }) => !!metadata?.toolingTagging,
-  )
-}
-
-/**
- * Factory helper to create a wire for the track of the tooling display add to cart.
- *
- * @returns A new wire for the tooling display add to cart of the taggable element.
- *
- * @public
- */
-export function createTrackToolingAdd2CartWire(): Wire<Taggable> {
-  return filter(
-    wireDispatch('track', ({ eventPayload, metadata }) => {
-      const taggingInfo: TaggingRequest = metadata.toolingAdd2CartTagging as TaggingRequest
-      const resultInfo = eventPayload as Result
-
-      updateToolingTaggingWithResult(taggingInfo, resultInfo)
-
-      return taggingInfo
-    }),
-    ({ metadata }) => !!metadata?.toolingAdd2CartTagging,
-  )
-}
-
-/**
- * Factory helper to create a wire for the track of the tooling display click in a related prompt.
- *
- * @returns A new wire for the tooling display click of the taggable element.
- *
- * @public
- */
-export function createTrackRelatedPromptToolingDisplayClickWire() {
-  return filter(
-    wireDispatch('track', ({ metadata }) => {
-      const relatedPrompt = metadata.relatedPrompt as RelatedPrompt
-      const taggingInfo = relatedPrompt.tagging!.toolingDisplayClickTagging as TaggingRequest
-
-      taggingInfo.params.productId = 'EXPAND'
-      taggingInfo.params.title = relatedPrompt.suggestionText
-      taggingInfo.params.url = 'none'
-
-      return taggingInfo
-    }),
-    ({ metadata }) => {
-      const relatedPrompt = metadata.relatedPrompt as RelatedPrompt | undefined
-      const isUnselected = metadata?.selectedPrompt === -1
-      const taggingInfo = relatedPrompt?.tagging?.toolingDisplayClickTagging
-      return isUnselected && !!taggingInfo
-    },
-  )
-}
 
 /**
  * Factory helper to create a wire to set the queryTagging.
@@ -587,9 +430,6 @@ export const taggingWiring = createWiring({
   BrowseTaggingReceived: {
     trackBrowseWire,
   },
-  TrackableElementDisplayed: {
-    trackElementDisplayedWire,
-  },
   TaggingConfigProvided: {
     setTaggingConfig,
   },
@@ -614,7 +454,6 @@ export const taggingWiring = createWiring({
     trackPromotedClickedWire,
   },
   UserClickedADisplayResult: {
-    trackDisplayClickedWire,
     setQueryTaggingFromQueryPreview,
   },
   SemanticQueriesResponseChanged: {
@@ -626,25 +465,14 @@ export const taggingWiring = createWiring({
   ModuleRegistered: {
     setNoResultsTaggingEnabledWire,
   },
-  UserClickedARelatedPromptResult: {
-    trackToolingDisplayClickedWire,
-  },
-  UserClickedARelatedPromptAdd2Cart: {
-    trackToolingAdd2CartWire,
-  },
-  UserSelectedARelatedPrompt: {
-    trackRelatedPromptToolingDisplayClickWire,
-  },
   AiSuggestionsSearchTaggingChanged: {
     trackAiCarouselQueryTaggingInfoDebouncedWire,
   },
   UserClickedAnAiCarouselResult: {
-    trackToolingDisplayClickedWire,
     trackAiCarouselResultClickedWire,
     storeClickedResultWire,
   },
   UserClickedAnAiCarouselAdd2Cart: {
-    trackToolingAdd2CartWire,
     trackAiCarouselAddToCartWire,
     trackAiCarouselResultClickedWire,
     storeAddToCartWire,

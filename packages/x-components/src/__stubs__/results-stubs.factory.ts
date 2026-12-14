@@ -66,7 +66,6 @@ function getResultTagging(productId: string): Tagging {
     click: getTaggingByAction('click', { productId }),
     add2cart: getTaggingByAction('add2cart', { productId }),
     checkout: getTaggingByAction('checkout', { productId }),
-    displayClick: getTaggingByAction('displayClick', { productId }),
   }
 }
 

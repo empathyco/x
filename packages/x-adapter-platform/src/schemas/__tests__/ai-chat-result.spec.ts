@@ -14,7 +14,6 @@ const standardTagging = {
   add2cart: 'https://example.com/track/standard-add2cart?q=query-1',
   checkout: 'https://example.com/track/checkout?q=query-1',
   click: 'https://example.com/track/standard-click?q=query-1',
-  displayClick: 'https://example.com/track/display-click?q=query-1',
 }
 const promptTagging = {
   promptClick: 'https://example.com/track/click?q=query-1',

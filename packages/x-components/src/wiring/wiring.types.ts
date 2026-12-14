@@ -62,16 +62,6 @@ export interface WireMetadata {
 }
 
 /**
- * Wire metadata specific for display wires.
- *
- * @public
- */
-export interface DisplayWireMetadata extends WireMetadata {
-  /** The query that originated the display elements appearing. */
-  displayOriginalQuery: string
-}
-
-/**
  * The wire payload includes the payload of the event, and a {@link WireMetadata} object to add
  * more information to the event.
  *

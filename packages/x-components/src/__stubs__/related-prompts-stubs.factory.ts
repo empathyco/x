@@ -1,5 +1,4 @@
-import type { RelatedPrompt, RelatedPromptNextQuery } from '@empathyco/x-types'
-import { getTaggingResponseStub } from './tagging-response-stubs.factory'
+import type { RelatedPrompt } from '@empathyco/x-types'
 
 /**
  * Creates a {@link @empathyco/x-types#RelatedPrompt | related prompts} stub.
@@ -26,32 +25,10 @@ export function getRelatedPromptsStub(amount = 12): RelatedPrompt[] {
 export function createRelatedPromptStub(suggestionText: string): RelatedPrompt {
   return {
     suggestionText,
-    relatedPromptNextQueries: createNextQueriesTaggingArrayStub(10),
     modelName: 'RelatedPrompt',
     type: 'SYNTHETIC',
     nextQueries: createNextQueriesArrayStub(10),
-    toolingDisplayTagging: getTaggingResponseStub(),
   }
-}
-
-/**
- * Creates an array of next queries tagging.
- *
- * @param amount - Number of next queries to create.
- *
- * @returns Array of next queries.
- */
-function createNextQueriesTaggingArrayStub(amount: number): RelatedPromptNextQuery[] {
-  return Array.from(
-    { length: amount },
-    (_, index) =>
-      ({
-        query: `Next query ${index + 1}`,
-        toolingDisplayTagging: getTaggingResponseStub(),
-        toolingDisplayAdd2CartTagging: getTaggingResponseStub(),
-        toolingDisplayClickTagging: getTaggingResponseStub(),
-      }) as RelatedPromptNextQuery,
-  )
 }
 
 /**

@@ -39,16 +39,5 @@ export function createAiQuestionStub(text: string): AiQuestion {
       searchQueries: [`search for ${text}`],
     },
     expanded: false,
-    tagging: {
-      toolingDisplay: 'display-tag',
-      toolingDisplayClick: 'display-click-tag',
-      searchQueries: {
-        [`search for ${text}`]: {
-          toolingDisplay: 'display-tag',
-          toolingDisplayAdd2Cart: 'add2cart-tag',
-          toolingDisplayClick: 'click-tag',
-        },
-      },
-    },
   }
 }

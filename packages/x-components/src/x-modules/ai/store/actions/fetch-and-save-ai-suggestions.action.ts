@@ -1,25 +1,11 @@
-import type { AiSuggestionQuery, AiSuggestionTagging } from '@empathyco/x-types'
+import type { AiSuggestionQuery } from '@empathyco/x-types'
 import type { AiActionContext, AiXStoreModule } from '../types'
-import { getTaggingInfoFromUrl } from '@empathyco/x-adapter-platform'
 import { XPlugin } from '../../../../plugins'
 import { isAbortError } from '../utils'
 
-interface TaggingData {
-  tagging: {
-    toolingDisplay: string
-    toolingDisplayClick: string
-    searchQueries: Record<
-      string,
-      {
-        toolingDisplay: string
-        toolingDisplayClick: string
-        toolingDisplayAdd2Cart: string
-      }
-    >
-  }[]
+interface AnswerData {
+  queries?: AiSuggestionQuery[]
 }
-
-type AnswerData = { queries: AiSuggestionQuery[] } | TaggingData
 
 /**
  * Default implementation for the {@link AiActions.fetchAndSaveAiSuggestions}.
@@ -65,28 +51,6 @@ function handleError(error: unknown, commit: AiActionContext['commit']) {
   console.error(error)
 }
 
-function mapTaggingData(taggingData: TaggingData): AiSuggestionTagging {
-  const { toolingDisplay, toolingDisplayClick, searchQueries } = taggingData.tagging[0]
-  // TODO: Using the getTaggingInfoFromUrl util here is a temporary solution.
-  // It creates a dependency with the x-adapter-platform project that should be avoided.
-  return {
-    toolingDisplay: getTaggingInfoFromUrl(toolingDisplay),
-    toolingDisplayClick: getTaggingInfoFromUrl(toolingDisplayClick),
-    searchQueries: Object.fromEntries(
-      Object.entries(searchQueries).map(
-        ([query, { toolingDisplay, toolingDisplayClick, toolingDisplayAdd2Cart }]) => [
-          query,
-          {
-            toolingDisplay: getTaggingInfoFromUrl(toolingDisplay),
-            toolingDisplayClick: getTaggingInfoFromUrl(toolingDisplayClick),
-            toolingDisplayAdd2Cart: getTaggingInfoFromUrl(toolingDisplayAdd2Cart),
-          },
-        ],
-      ),
-    ),
-  }
-}
-
 function readAnswer(
   reader: ReadableStreamDefaultReader<Uint8Array>,
   commit: AiActionContext['commit'],
@@ -111,11 +75,8 @@ function readAnswer(
           const raw = line.startsWith('data:') ? line.slice(5).trim() : line.trim()
           const data = JSON.parse(raw) as AnswerData
 
-          if ('queries' in data) {
+          if (data.queries) {
             commit('setQueries', data.queries)
-          }
-          if ('tagging' in data) {
-            commit('setTagging', mapTaggingData(data))
           }
         }
       }

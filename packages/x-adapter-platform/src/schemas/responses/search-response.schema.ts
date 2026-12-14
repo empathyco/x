@@ -1,7 +1,7 @@
 import type { SearchResponse } from '@empathyco/x-types'
 import type { PlatformSearchResponseSource } from '../source.types'
 import { createTransformSchema } from '@empathyco/x-adapter'
-import { getDisplayTaggingInfoFromUrl, getTaggingInfoFromUrl } from '../../mappers/url.utils'
+import { getTaggingInfoFromUrl } from '../../mappers/url.utils'
 import { bannerSchema } from '../models/banner.schema'
 import { facetSchema } from '../models/facet.schema'
 import { partialResultsSchema } from '../models/partial-results.schema'
@@ -21,7 +21,7 @@ export const searchResponseSchema = createTransformSchema<
   SearchResponse
 >({
   transform: ({ catalog, banner, promoted, direct }, context): SearchResponse => ({
-    ...defined<Omit<SearchResponse, 'queryTagging' | 'displayTagging'>>({
+    ...defined<Omit<SearchResponse, 'queryTagging'>>({
       results: parseEach(resultSchema, catalog?.content, context),
       facets: parseEach(facetSchema, catalog?.facets, context),
       totalResults: catalog?.numFound,
@@ -33,6 +33,5 @@ export const searchResponseSchema = createTransformSchema<
       stats: catalog?.stats ? statsSchema.parse(catalog.stats, context) : undefined,
     }),
     queryTagging: getTaggingInfoFromUrl(catalog?.tagging?.query as string),
-    displayTagging: getDisplayTaggingInfoFromUrl(catalog?.tagging?.display as string),
   }),
 })

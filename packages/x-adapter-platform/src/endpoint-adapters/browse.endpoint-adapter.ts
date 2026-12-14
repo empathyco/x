@@ -18,6 +18,7 @@ export const browseEndpointAdapter = endpointAdapterFactory<BrowseRequest, Brows
     id: 'browse',
     parameters: {
       internal: true,
+      displayEvents: false,
     },
   },
 })

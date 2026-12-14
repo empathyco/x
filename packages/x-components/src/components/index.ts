@@ -16,7 +16,6 @@ export * from './currency'
 // Utils
 export * from './decorators/injection.consts'
 export { default as DisplayClickProvider } from './display-click-provider.vue'
-export { default as DisplayEmitter } from './display-emitter.vue'
 export * from './filters'
 export { default as GlobalXBus } from './global-x-bus.vue'
 export { default as Highlight } from './highlight.vue'

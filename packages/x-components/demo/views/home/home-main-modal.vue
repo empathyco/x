@@ -211,54 +211,43 @@
                     <h1 class="xds:mb-16 xds:title1">Brand Recommendations</h1>
                     <LocationProvider location="no_results">
                       <QueryPreviewList
-                        v-slot="{
-                          queryPreviewInfo,
-                          queryPreviewHash,
-                          totalResults,
-                          displayTagging,
-                          queryTagging,
-                        }"
+                        v-slot="{ queryPreviewInfo, queryPreviewHash, totalResults, queryTagging }"
                         :load-when-visible="true"
                         :debounce-time-ms="250"
                         :queries-preview-info="queriesPreviewInfo"
                         data-wysiwyg="query-preview-list"
                         :persist-in-cache="true"
                       >
-                        <DisplayEmitter
-                          :payload="displayTagging"
-                          :event-metadata="{ feature: 'customer', replaceable: false }"
-                        >
-                          <div class="xds:mb-16 xds:flex xds:flex-col xds:gap-8">
-                            <QueryPreviewButton
-                              class="xds:button-xl xds:w-fit xds:button-ghost"
-                              :query-preview-info="queryPreviewInfo"
-                              :metadata="{ feature: 'customer' }"
-                            >
-                              {{ `${queryPreviewInfo.query} (${totalResults})` }}
-                            </QueryPreviewButton>
-                            <DisplayResultProvider :query-tagging="queryTagging">
-                              <VendorResultsList :query-preview-hash="queryPreviewHash">
-                                <VendorBannersList :query-preview-hash="queryPreviewHash">
-                                  <BaseVariableColumnGrid
-                                    style="--x-size-min-width-grid-item: 150px"
-                                    class="xds:gap-12"
-                                    :columns="x.device === 'mobile' ? 2 : 4"
-                                  >
-                                    <template #result="{ item: result }">
-                                      <Result :result="result" />
-                                    </template>
-                                    <template #vendor-result="{ item: result }">
-                                      <Result :result="result" />
-                                    </template>
-                                    <template #vendor-banner="{ item: banner }">
-                                      <Banner :banner="banner" />
-                                    </template>
-                                  </BaseVariableColumnGrid>
-                                </VendorBannersList>
-                              </VendorResultsList>
-                            </DisplayResultProvider>
-                          </div>
-                        </DisplayEmitter>
+                        <div class="xds:mb-16 xds:flex xds:flex-col xds:gap-8">
+                          <QueryPreviewButton
+                            class="xds:button-xl xds:w-fit xds:button-ghost"
+                            :query-preview-info="queryPreviewInfo"
+                            :metadata="{ feature: 'customer' }"
+                          >
+                            {{ `${queryPreviewInfo.query} (${totalResults})` }}
+                          </QueryPreviewButton>
+                          <DisplayResultProvider :query-tagging="queryTagging">
+                            <VendorResultsList :query-preview-hash="queryPreviewHash">
+                              <VendorBannersList :query-preview-hash="queryPreviewHash">
+                                <BaseVariableColumnGrid
+                                  style="--x-size-min-width-grid-item: 150px"
+                                  class="xds:gap-12"
+                                  :columns="x.device === 'mobile' ? 2 : 4"
+                                >
+                                  <template #result="{ item: result }">
+                                    <Result :result="result" />
+                                  </template>
+                                  <template #vendor-result="{ item: result }">
+                                    <Result :result="result" />
+                                  </template>
+                                  <template #vendor-banner="{ item: banner }">
+                                    <Banner :banner="banner" />
+                                  </template>
+                                </BaseVariableColumnGrid>
+                              </VendorBannersList>
+                            </VendorResultsList>
+                          </DisplayResultProvider>
+                        </div>
                       </QueryPreviewList>
                     </LocationProvider>
                   </template>
@@ -384,22 +373,13 @@
                                           <template
                                             #default="{ relatedPrompt, isSelected, onSelect }"
                                           >
-                                            <DisplayEmitter
-                                              :payload="relatedPrompt.toolingDisplayTagging"
-                                              :event-metadata="{
-                                                feature: 'related-prompts',
-                                                displayOriginalQuery: x.query.searchBox,
-                                                replaceable: false,
-                                              }"
-                                            >
-                                              <RelatedPrompt
-                                                :related-prompt="relatedPrompt"
-                                                :selected="isSelected"
-                                                data-wysiwyg="related-prompt"
-                                                :data-wysiwyg-id="relatedPrompt.suggestionText"
-                                                @click="onSelect"
-                                              />
-                                            </DisplayEmitter>
+                                            <RelatedPrompt
+                                              :related-prompt="relatedPrompt"
+                                              :selected="isSelected"
+                                              data-wysiwyg="related-prompt"
+                                              :data-wysiwyg-id="relatedPrompt.suggestionText"
+                                              @click="onSelect"
+                                            />
                                           </template>
                                         </RelatedPromptsTagList>
 
@@ -419,38 +399,20 @@
                                                 ({{ totalResults }})
                                                 <ArrowRightIcon class="xds:icon-lg" />
                                               </QueryPreviewButton>
-                                              <DisplayEmitter
-                                                :payload="
-                                                  getToolingDisplayTagging(queryPreviewInfo)
-                                                "
-                                                :event-metadata="{
-                                                  feature: 'related-prompts',
-                                                  displayOriginalQuery: x.query.searchBox,
-                                                }"
-                                              >
-                                                <SlidingPanel :reset-on-content-change="false">
-                                                  <DisplayClickProvider
-                                                    result-feature="related_prompts"
-                                                    :tooling-display-tagging="
-                                                      getToolingDisplayClickTagging(
-                                                        queryPreviewInfo,
-                                                      )
-                                                    "
-                                                    :tooling-add2-cart-tagging="
-                                                      getToolingAdd2CartTagging(queryPreviewInfo)
-                                                    "
-                                                  >
-                                                    <div class="xds:flex xds:gap-8">
-                                                      <Result
-                                                        v-for="result in results"
-                                                        :key="result.id"
-                                                        :result="result"
-                                                        style="max-width: 180px"
-                                                      />
-                                                    </div>
-                                                  </DisplayClickProvider>
-                                                </SlidingPanel>
-                                              </DisplayEmitter>
+                                              <SlidingPanel :reset-on-content-change="false">
+                                                <DisplayClickProvider
+                                                  result-feature="related_prompts"
+                                                >
+                                                  <div class="xds:flex xds:gap-8">
+                                                    <Result
+                                                      v-for="result in results"
+                                                      :key="result.id"
+                                                      :result="result"
+                                                      style="max-width: 180px"
+                                                    />
+                                                  </div>
+                                                </DisplayClickProvider>
+                                              </SlidingPanel>
                                             </div>
                                           </QueryPreviewList>
                                         </LocationProvider>
@@ -562,7 +524,6 @@
 </template>
 
 <script setup lang="ts">
-import type { TaggingRequest } from '@empathyco/x-types'
 import type { QueryPreviewInfo } from '@x/x-modules/queries-preview'
 import type { PropType } from 'vue'
 import type { HomeControls } from './types'
@@ -581,7 +542,6 @@ import {
   CloseMainModal,
   CrossIcon,
   DisplayClickProvider,
-  DisplayEmitter,
   Grid2ColIcon,
   Grid4ColIcon,
   LocationProvider,
@@ -704,23 +664,11 @@ const queriesPreviewInfo: QueryPreviewInfo[] = [
 ]
 
 const relatedPromptsQueriesPreviewInfo = computed(() => {
-  const queries = relatedPrompts.value?.[selectedPrompt.value].relatedPromptNextQueries ?? []
-  return queries.map(({ query }) => ({ query }))
+  const queries = relatedPrompts.value?.[selectedPrompt.value].nextQueries ?? []
+  return queries.map(query => ({ query }))
 })
 
 const showFallbackNoResults = computed(() => x.noResults && x.status.search === 'success')
-
-const fallbackTaggingRequest = {} as TaggingRequest
-const findNextQuery = (queryPreviewInfo: QueryPreviewInfo) =>
-  relatedPrompts.value[selectedPrompt.value].relatedPromptNextQueries?.find(
-    nextQuery => nextQuery.query === queryPreviewInfo.query,
-  )
-const getToolingDisplayTagging = (queryPreviewInfo: QueryPreviewInfo) =>
-  findNextQuery(queryPreviewInfo)?.toolingDisplayTagging ?? fallbackTaggingRequest
-const getToolingAdd2CartTagging = (queryPreviewInfo: QueryPreviewInfo) =>
-  findNextQuery(queryPreviewInfo)?.toolingDisplayAdd2CartTagging ?? fallbackTaggingRequest
-const getToolingDisplayClickTagging = (queryPreviewInfo: QueryPreviewInfo) =>
-  findNextQuery(queryPreviewInfo)?.toolingDisplayClickTagging ?? fallbackTaggingRequest
 </script>
 
 <style lang="css">
