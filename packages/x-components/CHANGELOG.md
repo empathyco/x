@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.0.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.13.0...%40empathyco%2Fx-components%4022.0.0) (2026-12-14)
+
+### ⚠ BREAKING CHANGES
+
+* the display and tooling tagging is removed.
+  - x-types: `SearchResponse.displayTagging`, `BrowseResponse.displayBrowseTagging`,
+    `AiSuggestionSearchTagging.display/displayClick`, `AiSuggestionTagging`,
+    `AiQuestion.tagging`, `RelatedPrompt.toolingDisplayTagging/tagging/relatedPromptNextQueries`
+    and `RelatedPromptNextQuery` are removed.
+  - x-adapter-platform: `getDisplayTaggingInfoFromUrl`, `nextQueriesRelatedPromptsSchema`
+    and the display/tooling fields of the platform models are removed.
+  - x-components: the `DisplayEmitter` component, the `useEmitDisplayEvent` composable,
+    the `TrackableElementDisplayed` event, the `DisplayWireMetadata` type, the display
+    and tooling tagging wires, the `displayTagging`/`displayBrowseTagging`/AI `tagging`/
+    `toolingTaggingInfo` state and the `toolingDisplayTagging`/`toolingAdd2CartTagging`
+    props of `DisplayClickProvider` are removed.
+
+### Features
+
+* decommission tooling tagging (ENG-2950) (#2251) ([f0890ef](https://github.com/empathyco/x/commit/f0890efb58e6d2cc10dd5f0a71d58f66879111dd))
+
+
 ## [21.13.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.12.0...%40empathyco%2Fx-components%4021.13.0) (2026-12-11)
 
 ### Features

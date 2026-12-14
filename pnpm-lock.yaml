@@ -256,7 +256,7 @@ importers:
         specifier: 19.0.1
         version: link:../x-adapter
       '@empathyco/x-types':
-        specifier: 11.22.1
+        specifier: 12.0.0
         version: link:../x-types
       '@empathyco/x-utils':
         specifier: 1.21.1
@@ -314,10 +314,10 @@ importers:
         specifier: 19.0.1
         version: link:../x-adapter
       '@empathyco/x-adapter-platform':
-        specifier: 13.0.4
+        specifier: 14.0.0
         version: link:../x-adapter-platform
       '@empathyco/x-types':
-        specifier: 11.22.1
+        specifier: 12.0.0
         version: link:../x-types
       '@empathyco/x-utils':
         specifier: 1.21.1
