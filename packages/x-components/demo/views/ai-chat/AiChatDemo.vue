@@ -51,8 +51,13 @@
       :ui="{ content: 'xds:prose' }"
       :steps="{ toolLabels }"
       :footprint="{ routeLabels }"
+      :a2ui="{ catalog: { Row: AiChatDemoRow } }"
       data-test="ai-chat-demo"
-    />
+    >
+      <template #result="{ result }">
+        <AiChatDemoResult :result="result" />
+      </template>
+    </AiChat>
   </main>
 </template>
 
@@ -64,6 +69,8 @@ import { useState } from '@x/composables'
 import { XPlugin } from '@x/plugins'
 import { AiChat } from '@x/x-modules/ai-chat'
 import { computed, inject, reactive, ref, watch } from 'vue'
+import AiChatDemoResult from './AiChatDemoResult.vue'
+import AiChatDemoRow from './AiChatDemoRow.vue'
 
 /**
  * Demo page of the `AiChat` component (ENG-2775), wired to the real `aiChat` agent, with no
@@ -74,6 +81,9 @@ import { computed, inject, reactive, ref, watch } from 'vue'
  * developer override them (and add more `pivots`) to try another instance without touching the
  * rest of the demo: only the AI chat module's own `instance` extra param is set (see
  * `getAiChatServiceUrl`), not the global snippet config.
+ *
+ * The products of the answers are rendered with the `#result` slot (`AiChatDemoResult`), and the
+ * A2UI catalog gets an extra `Row` component (`AiChatDemoRow`) through the `a2ui` prop.
  *
  * `forwardedProps` carries `mode` and the tagging session at the root, and every search extra
  * param (`instance`, `lang`, and whatever is added in the form) in `pivots`.

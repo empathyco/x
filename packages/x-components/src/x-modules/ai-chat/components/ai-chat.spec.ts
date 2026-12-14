@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { getDataTestSelector, getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
 import { XPlugin } from '../../../plugins'
+import { inlineResultsOperations } from '../a2ui/__tests__/fixtures'
 import { createSseResponse, getAgentStream, toSse } from '../agui/__tests__/fixtures'
 import { aiChatXModule } from '../x-module'
 import AiChat from './ai-chat.vue'
@@ -156,6 +157,48 @@ describe('aiChat', () => {
     )
     expect(wrapper.find(FOOTPRINT).text()).toBe('some seconds')
     expect(wrapper.find(FOOTPRINT).classes()).toContain('footprint-a')
+  })
+
+  it('renders the products of an A2UI surface of the answer with the `result` slot', async () => {
+    const aiChat = vi.fn(
+      async (_request: unknown, options: { properties?: { signal?: AbortSignal } }) =>
+        createSseResponse(
+          toSse([
+            { type: 'RUN_STARTED', threadId: 'thread-1', runId: 'run-1' },
+            {
+              type: 'ACTIVITY_SNAPSHOT',
+              messageId: 'surface-1',
+              activityType: 'a2ui-surface',
+              content: { operations: inlineResultsOperations },
+            },
+            { type: 'RUN_FINISHED', threadId: 'thread-1', runId: 'run-1' },
+          ]),
+          { signal: options?.properties?.signal },
+        ),
+    )
+    const { wrapper } = render(
+      { a2ui: { catalog: { Stack: { template: '<div><slot /></div>' } } } },
+      aiChat,
+      defaultAiChatFollowups(),
+      {
+        slots: {
+          result: `<template #result="{ result }">
+                     <span data-test="result-card">{{ result.id }}</span>
+                   </template>`,
+        },
+      },
+    )
+
+    await sendMessage(wrapper, 'running shoes')
+    await waitFor(
+      () => wrapper.findAll(getDataTestSelector('result-card')).length === 2,
+      'the result cards',
+    )
+
+    expect(wrapper.findAll(getDataTestSelector('result-card')).map(card => card.text())).toEqual([
+      'sku-1',
+      'sku-2',
+    ])
   })
 
   it('adds the `content` classes of `ui` to the Markdown of the answers', async () => {

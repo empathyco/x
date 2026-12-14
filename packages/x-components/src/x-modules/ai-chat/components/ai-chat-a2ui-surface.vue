@@ -15,7 +15,8 @@
 </template>
 
 <script setup lang="ts">
-import type { PropType } from 'vue'
+import type { Result } from '@empathyco/x-types'
+import type { PropType, VNode } from 'vue'
 import type { A2uiCatalog } from '../a2ui/catalog'
 import type { AiChatA2uiSurfaceUi } from './ui.types'
 import { computed } from 'vue'
@@ -58,6 +59,15 @@ const props = defineProps({
   /** The classes to add to the elements of the component. */
   ui: Object as PropType<AiChatA2uiSurfaceUi>,
 })
+
+defineSlots<{
+  /**
+   * The card of each product of the agent (a `Result` node): use the result card of the project.
+   *
+   * @param props - The `result`, mapped with the AI chat result schema of the adapter.
+   */
+  result?: (props: { result: Result }) => VNode[]
+}>()
 
 const mergedCatalog = computed<A2uiCatalog>(() => ({
   ...aiChatA2uiCatalog,

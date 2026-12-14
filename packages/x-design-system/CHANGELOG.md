@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.25.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-design-system%401.24.0...%40empathyco%2Fx-design-system%401.25.0) (2026-12-11)
+
+### Features
+
+* add a summary icon slot to AiChatSteps and fix the layout of xds:prose (#2250) ([dd55628](https://github.com/empathyco/x/commit/dd5562878261f0152288ae36c92746969c2b6637))
+
+
 ## [1.24.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-design-system%401.23.2...%40empathyco%2Fx-design-system%401.24.0) (2026-12-10)
 
 ### Features

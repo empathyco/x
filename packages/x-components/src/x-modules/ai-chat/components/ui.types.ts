@@ -1,4 +1,5 @@
 import type { HTMLAttributes } from 'vue'
+import type { A2uiCatalog } from '../a2ui/catalog'
 
 /**
  * A value that Vue accepts as the `class` of an element: a string, an array or an object.
@@ -103,6 +104,19 @@ export interface AiChatPartProps<Ui> {
 }
 
 /**
+ * The props of the `AiChatA2uiSurface` of the A2UI surfaces rendered by `AiChatMessages` and
+ * `AiChat`, set through their `a2ui` prop, for example `:a2ui="{ catalog: { Row } }"`.
+ *
+ * @public
+ */
+export interface AiChatA2uiPartProps extends AiChatPartProps<AiChatA2uiSurfaceUi> {
+  /** The components to add to the default A2UI catalog (or to replace its ones). */
+  catalog?: A2uiCatalog
+  /** Identifier of the catalog of the surfaces to render. The other surfaces are ignored. */
+  catalogId?: string
+}
+
+/**
  * The elements of the `AiChat` component that can be styled with its `ui` prop. The `ui` of its
  * `messages`, `followups` and `prompt` parts is set through the `messages`, `followups` and `prompt`
  * props instead.
@@ -136,6 +150,8 @@ export interface AiChatStepsUi {
   root?: AiChatUiClass
   /** The `summary` of the steps, that opens and folds them. */
   summary?: AiChatUiClass
+  /** The container of the icon of the summary, `x-ai-chat-steps-summary-icon`. */
+  summaryIcon?: AiChatUiClass
   /** The list of steps. */
   list?: AiChatUiClass
   /** The element of each step. */

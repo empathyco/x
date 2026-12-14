@@ -6,6 +6,7 @@ import AiChatSteps from './ai-chat-steps.vue'
 
 const ROOT = getDataTestSelector('ai-chat-steps')
 const SUMMARY = getDataTestSelector('ai-chat-steps-summary')
+const SUMMARY_ICON = getDataTestSelector('ai-chat-steps-summary-icon')
 const STEP = getDataTestSelector('ai-chat-step')
 const STEP_LABEL = getDataTestSelector('ai-chat-step-label')
 const STEP_QUERY = getDataTestSelector('ai-chat-step-query')
@@ -155,6 +156,56 @@ describe('aiChatSteps', () => {
     ])
     expect(wrapper.find(STEP_LABEL).classes()).toEqual(['x-ai-chat-step-label', 'label-a'])
     expect(wrapper.find(STEP_QUERY).classes()).toEqual(['x-ai-chat-step-query', 'query-a'])
+  })
+
+  describe('summary icon', () => {
+    it('renders a decorative chevron by default, before the text', () => {
+      const wrapper = render({ running: true })
+      const icon = wrapper.find(SUMMARY_ICON)
+
+      expect(icon.classes()).toEqual(['x-ai-chat-steps-summary-icon'])
+      expect(icon.attributes('aria-hidden')).toBe('true')
+      expect(icon.find('svg').exists()).toBe(true)
+      expect(wrapper.find(SUMMARY).element.firstElementChild).toBe(icon.element)
+      expect(wrapper.find(SUMMARY).text()).toBe('Thinking…')
+    })
+
+    it('adds the classes of `ui.summaryIcon`', () => {
+      const wrapper = render({ ui: { summaryIcon: ['icon-a', { 'icon-b': true }] } })
+
+      expect(wrapper.find(SUMMARY_ICON).classes()).toEqual([
+        'x-ai-chat-steps-summary-icon',
+        'icon-a',
+        'icon-b',
+      ])
+    })
+
+    it('replaces only the icon through the `summary-icon` slot', async () => {
+      const wrapper = mount(AiChatSteps, {
+        props: { steps, running: true },
+        slots: {
+          'summary-icon':
+            '<i data-test="custom-icon">{{ params.steps.length }}|{{ params.running }}|{{ params.open }}</i>',
+        },
+      })
+
+      expect(wrapper.find(SUMMARY_ICON).find('svg').exists()).toBe(false)
+      expect(wrapper.find(getDataTestSelector('custom-icon')).text()).toBe('2|true|true')
+      expect(wrapper.find(SUMMARY).text()).toContain('Thinking…')
+
+      await wrapper.setProps({ running: false })
+      expect(wrapper.find(getDataTestSelector('custom-icon')).text()).toBe('2|false|false')
+    })
+
+    it('is replaced with the text by the `summary` slot', () => {
+      const wrapper = mount(AiChatSteps, {
+        props: { steps },
+        slots: { summary: '<span data-test="custom-summary">a</span>' },
+      })
+
+      expect(wrapper.find(SUMMARY_ICON).exists()).toBe(false)
+      expect(wrapper.find(SUMMARY).text()).toBe('a')
+    })
   })
 
   it('replaces the summary and each step through their slots', () => {

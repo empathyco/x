@@ -19,6 +19,7 @@
         :footprints="footprints"
         :steps="steps"
         :footprint="footprint"
+        :a2ui="a2ui"
         :follow-threshold="followThreshold"
         :ui="messagesUi"
         data-test="ai-chat-messages"
@@ -28,6 +29,9 @@
         </template>
         <template v-if="$slots['assistant-message']" #assistant-message="slotProps">
           <slot name="assistant-message" v-bind="slotProps" />
+        </template>
+        <template v-if="$slots.result" #result="slotProps">
+          <slot name="result" v-bind="slotProps" />
         </template>
         <template v-if="$slots.steps" #steps="slotProps">
           <slot name="steps" v-bind="slotProps" />
@@ -112,6 +116,7 @@ import type { AiChatFollowup } from '@empathyco/x-types'
 import type { PropType } from 'vue'
 import type { AiChatMessageInput } from '../store/types'
 import type {
+  AiChatA2uiPartProps,
   AiChatFollowupsUi,
   AiChatFootprintPartProps,
   AiChatMessagesUi,
@@ -136,6 +141,11 @@ import { isVisibleChatMessage } from './message-text'
  * It reads the conversation from the AI chat module store and sends the events of the prompt to
  * it, through the `UserSentAChatMessage` and `UserClickedStopAiChat` X Events. The answer of the
  * agent configured through the `aiChat` adapter is streamed into the conversation as it arrives.
+ *
+ * The products of the answers are A2UI `Result` nodes, rendered with the `result` slot, which
+ * receives the `result` (mapped with the AI chat result schema of the adapter). Use the result card
+ * of the project there, so the products look and behave as in the search results. The `a2ui` prop
+ * sets the props of the surfaces: extra components of the catalog, its id and its `ui`.
  *
  * Below each question, the steps the agent took to answer it are shown before the answer, and
  * the footprint of the run (route, duration and tokens) after it, once the run ends. Their texts
@@ -200,6 +210,11 @@ export default defineComponent({
      * `:footprint="{ routeLabels: { agent: 'Agent' } }"`.
      */
     footprint: Object as PropType<AiChatFootprintPartProps>,
+    /**
+     * The props of the A2UI surfaces of the answers (`AiChatA2uiSurface`), for example
+     * `:a2ui="{ catalog: { Row }, ui: { result: '…' } }"`.
+     */
+    a2ui: Object as PropType<AiChatA2uiPartProps>,
     /**
      * Extra properties forwarded to the agent (AG-UI `forwardedProps`) with every message, for
      * example the UI mode or the tagging session. Read when the message is sent, so a host can
