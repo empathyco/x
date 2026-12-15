@@ -148,7 +148,6 @@ export default defineComponent({
       selectedPrompt: selectedPromptIndex,
       status,
       lastRequest,
-      config,
     } = useState('relatedPrompts')
     const { request } = useGetter('relatedPrompts')
     /**
@@ -191,17 +190,10 @@ export default defineComponent({
       x.emit('RelatedPromptsVisibilityChanged', isVisible)
     })
 
-    let isUnmounting = false
-
-    /**
-     * With `requestOnlyWhenVisible`, the component is set as not visible when a new query is
-     * accepted or the related tags change, so the related prompts are not requested before knowing
-     * if the component is going to be displayed with the new search results. Once the search
-     * response is rendered, it confirms it is still visible, unless it has been unmounted.
-     */
+    // Confirms it is still visible once the search response is rendered, if it was not removed.
     x.on('SearchResponseChanged', false).subscribe(() => {
       void nextTick(() => {
-        if (config.value.requestOnlyWhenVisible && !isUnmounting && isElementVisible.value) {
+        if (slidingPanelRef.value && isElementVisible.value) {
           x.emit('RelatedPromptsVisibilityChanged', true)
         }
       })
@@ -380,7 +372,6 @@ export default defineComponent({
     })
 
     onBeforeUnmount(() => {
-      isUnmounting = true
       x.emit('RelatedPromptsVisibilityChanged', false)
       x.emit('RelatedPromptsUnmounted')
     })
@@ -461,11 +452,6 @@ prompts request, the related prompts of the previous query are removed from the 
 pending request is cancelled. This way, the `relatedPrompts` of the state never belong to a previous
 query while the new ones are not requested yet. If the same query is accepted again, the related
 prompts are kept, as they are not requested again.
-
-When the search module is registered, the related prompts of a new query or related tags are not
-requested until the search response is rendered and this component is still visible. Projects
-usually display it depending on the search results (e.g. only when there are few results), so the
-related prompts are not requested for a search that ends up not displaying them.
 
 Regardless of that option, while the related prompts of the current request have not been fetched
 yet, the component renders no related prompts and has the `x-related-prompts-tag-list--placeholder`

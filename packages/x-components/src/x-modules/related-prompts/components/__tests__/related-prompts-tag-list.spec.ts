@@ -30,7 +30,6 @@ const queryStub = reactive({ search: 'query' })
 const statusStub = ref('success')
 const requestStub = ref<{ query: string } | null>({ query: 'query' })
 const lastRequestStub = ref<{ query: string } | null>({ query: 'query' })
-const configStub = ref({ requestOnlyWhenVisible: true })
 /** The callbacks subscribed to each event with `x.on`. */
 const xSubscribers: Record<string, (payload?: unknown) => void> = {}
 const propsStub = {
@@ -49,7 +48,6 @@ const xUseStateMock = vi.fn((module: string, paths: string[]) => {
     relatedPrompts: stateRelatedPromptsStub,
     status: statusStub,
     lastRequest: lastRequestStub,
-    config: configStub,
   }
 })
 const xEmitMock = vi.fn((event: string, payload: number) => {
@@ -133,7 +131,6 @@ describe('relatedPromptsTagList component', () => {
     statusStub.value = 'success'
     requestStub.value = { query: 'query' }
     lastRequestStub.value = { query: 'query' }
-    configStub.value = { requestOnlyWhenVisible: true }
     vi.mocked(useElementVisibility).mockReturnValue(isElementVisible as any)
   })
 
@@ -437,19 +434,6 @@ describe('relatedPromptsTagList component', () => {
 
     it('does not confirm it is visible if it is not in the viewport', async () => {
       render()
-      xEmitMock.mockClear()
-
-      xSubscribers.SearchResponseChanged()
-      await nextTick()
-
-      expect(xEmitMock).not.toHaveBeenCalled()
-    })
-
-    it('does not confirm it is visible if `requestOnlyWhenVisible` is disabled', async () => {
-      configStub.value = { requestOnlyWhenVisible: false }
-      render()
-      isElementVisible.value = true
-      await nextTick()
       xEmitMock.mockClear()
 
       xSubscribers.SearchResponseChanged()

@@ -43,10 +43,13 @@ const setRelatedPromptsRelatedTags = wireCommit('setRelatedPromptsRelatedTags')
 /** Sets whether the `RelatedPromptsTagList` component is visible in the viewport or not. */
 const setRelatedPromptsIsVisible = wireCommit('setIsVisible')
 /**
- * Sets the `RelatedPromptsTagList` component as not visible, so the related prompts of a new query
- * or related tags are not requested until it is visible after the search response.
+ * Sets the `RelatedPromptsTagList` as not visible when the search module is registered, so the
+ * related prompts are not requested until it confirms it is visible after the search response.
  */
-const resetRelatedPromptsIsVisible = wireCommit('setIsVisible', false)
+const resetRelatedPromptsIsVisible = filter(
+  wireCommit('setIsVisible', false),
+  ({ store }) => !!store.state.x.search,
+)
 /** Fetches and saves the related prompts response. */
 const fetchAndSaveRelatedPrompts = wireDispatch('fetchAndSaveRelatedPrompts')
 /** Fetches the same request and saves the related prompts response. */
@@ -90,30 +93,6 @@ function whenAcceptedQueryIsOutdated<Payload>(
 }
 
 /**
- * Makes a wire run only when `requestOnlyWhenVisible` is enabled and the search module is
- * registered.
- *
- * @remarks
- * Projects usually render the `RelatedPromptsTagList` depending on the search response (e.g. only
- * when there are few results). When a new query is accepted or the related tags change, the
- * component may still be visible with the results of the previous search, so the related prompts
- * would be requested before knowing if they are going to be displayed. Setting it as not visible
- * waits for the component to confirm it is still visible once the search response is rendered.
- * Without the search module there is no search response to wait for, so the related prompts are
- * requested as soon as the component is visible.
- *
- * @param wire - The wire to filter.
- * @returns The filtered wire.
- */
-function whenVisibilityDependsOnSearch<Payload>(wire: AnyWire) {
-  return filter<Payload>(
-    wire,
-    ({ store }) =>
-      store.state.x.relatedPrompts.config.requestOnlyWhenVisible && !!store.state.x.search,
-  )
-}
-
-/**
  * Wiring configuration for the {@link RelatedPromptsXModule | related prompts module}.
  *
  * @internal
@@ -135,7 +114,7 @@ export const relatedPromptsWiring = createWiring({
       (query: string) => query,
     ),
     resetRelatedPromptsIsVisible: whenAcceptedQueryIsOutdated(
-      whenVisibilityDependsOnSearch(resetRelatedPromptsIsVisible),
+      resetRelatedPromptsIsVisible,
       (query: string) => query,
     ),
     setRelatedPromptsQuery,
@@ -151,7 +130,7 @@ export const relatedPromptsWiring = createWiring({
       ({ query }: QueryPreviewInfo) => query,
     ),
     resetRelatedPromptsIsVisible: whenAcceptedQueryIsOutdated(
-      whenVisibilityDependsOnSearch(resetRelatedPromptsIsVisible),
+      resetRelatedPromptsIsVisible,
       ({ query }: QueryPreviewInfo) => query,
     ),
     setRelatedPromptsQueryFromPreview,
@@ -187,7 +166,7 @@ export const relatedPromptsWiring = createWiring({
     ),
   },
   SelectedRelatedTagsChanged: {
-    resetRelatedPromptsIsVisible: whenVisibilityDependsOnSearch(resetRelatedPromptsIsVisible),
+    resetRelatedPromptsIsVisible,
     setRelatedPromptsRelatedTags,
   },
   ReloadRelatedPromptsRequested: {
