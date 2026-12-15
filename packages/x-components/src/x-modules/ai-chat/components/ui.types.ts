@@ -222,6 +222,8 @@ export interface AiChatFootprintPartProps extends AiChatPartProps<AiChatFootprin
 export interface AiChatButtonUi {
   /** The root element, the button that opens the dock. */
   root?: AiChatUiClass
+  /** The default icon (`AISphereIcon`), shown when the default slot is not replaced. */
+  icon?: AiChatUiClass
 }
 
 /**

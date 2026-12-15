@@ -60,6 +60,7 @@ describe('aiChatButton', () => {
     })
 
     expect(wrapper.text()).toBe('Ask AI')
+    expect(wrapper.find('svg.x-ai-sphere-icon').exists()).toBe(true)
     expect(wrapper.classes()).toEqual(['x-ai-chat-button', 'root-a'])
     expect(wrapper.find(BUTTON).attributes('aria-expanded')).toBe('false')
 
@@ -78,6 +79,7 @@ describe('aiChatButton', () => {
     })
 
     expect(wrapper.find(getDataTestSelector('icon')).exists()).toBe(true)
+    expect(wrapper.find('svg.x-ai-sphere-icon').exists()).toBe(false)
     expect(wrapper.attributes('aria-label')).toBe('AI Mode')
   })
 
