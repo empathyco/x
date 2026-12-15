@@ -40,6 +40,7 @@ export const searchXStoreModule: SearchXStoreModule = {
     status: 'initial',
     isNoResults: false,
     fromNoResultsWithFilters: false,
+    noResultsFilters: [],
   }),
   getters: {
     request,
@@ -108,6 +109,9 @@ export const searchXStoreModule: SearchXStoreModule = {
     },
     setFromNoResultsWithFilters(state, fromNoResultsWithFilters) {
       state.fromNoResultsWithFilters = fromNoResultsWithFilters
+    },
+    setNoResultsFilters(state, noResultsFilters) {
+      state.noResultsFilters = noResultsFilters
     },
     setStatus,
     setParams(state, params) {
