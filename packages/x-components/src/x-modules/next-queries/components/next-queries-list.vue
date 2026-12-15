@@ -57,7 +57,7 @@ export default defineComponent({
     },
   },
   setup(props, { slots }) {
-    const { query, status } = useState('nextQueries')
+    const { query, status, relatedTags } = useState('nextQueries')
 
     /** The state next queries. */
     const nextQueries = useGetter('nextQueries').nextQueries
@@ -91,11 +91,16 @@ export default defineComponent({
      * The group reserved where the first group would be while there are no up-to-date next
      * queries. The component rendered for it (usually a `NextQueryPreview` with no suggestion)
      * requests the next queries of the search query when it becomes visible. Its id includes the
-     * search query, so it is mounted again, and its visibility detected again, for each query.
+     * search query and the selected related tags, so it is mounted again, and its visibility
+     * detected again, for each query and each change of the related tags.
      */
     const placeholderGroup = computed<NextQueriesGroup>(() => ({
       modelName: 'NextQueriesGroup',
-      id: `next-queries-group-placeholder-${injectedQuery?.value ?? ''}`,
+      id: [
+        'next-queries-group-placeholder',
+        injectedQuery?.value ?? '',
+        ...relatedTags.value.map(relatedTag => relatedTag.tag),
+      ].join('-'),
       nextQueries: [],
     }))
 

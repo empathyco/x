@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { Store } from 'vuex'
 import { getNextQueriesStub } from '../../../__stubs__/next-queries-stubs.factory'
+import { createRelatedTagStub } from '../../../__stubs__/related-tags-stubs.factory'
 import { getMockedAdapter, installNewXPlugin } from '../../../__tests__/utils'
 import { XPlugin } from '../../../plugins/x-plugin'
 import { nextQueriesXModule } from '../x-module'
@@ -81,6 +82,27 @@ describe('testing next queries wiring', () => {
         expect.objectContaining({ query: 'bread' }),
       )
     })
+
+    it('requests the next queries with the new related tags only when the placeholder is visible', async () => {
+      const { adapter, getState, emit } = render()
+
+      await emit('NextQueriesPlaceholderVisible', 'milk')
+      await emit('UserAcceptedAQuery', 'bread')
+      await emit('SelectedRelatedTagsChanged', [createRelatedTagStub('bread whole', 'whole')])
+
+      // The module query belonged to the previous search, so it is reset instead of requesting the
+      // next queries of 'milk whole'.
+      expect(getState().query).toBe('')
+      expect(getState().nextQueries).toHaveLength(0)
+      expect(adapter.nextQueries).toHaveBeenCalledTimes(1)
+
+      await emit('NextQueriesPlaceholderVisible', 'bread')
+
+      expect(adapter.nextQueries).toHaveBeenCalledTimes(2)
+      expect(adapter.nextQueries).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'bread whole' }),
+      )
+    })
   })
 
   describe('when `requestOnlyWhenVisible` is disabled', () => {
@@ -92,6 +114,18 @@ describe('testing next queries wiring', () => {
       expect(getState().query).toBe('milk')
       expect(getState().nextQueries).toHaveLength(3)
       expect(adapter.nextQueries).toHaveBeenCalledWith(expect.objectContaining({ query: 'milk' }))
+    })
+
+    it('requests the next queries with the related tags as soon as they change', async () => {
+      const { adapter, getState, emit } = render({ requestOnlyWhenVisible: false })
+
+      await emit('UserAcceptedAQuery', 'milk')
+      await emit('SelectedRelatedTagsChanged', [createRelatedTagStub('milk whole', 'whole')])
+
+      expect(getState().query).toBe('milk')
+      expect(adapter.nextQueries).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'milk whole' }),
+      )
     })
   })
 })

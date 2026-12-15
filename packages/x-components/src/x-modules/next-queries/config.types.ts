@@ -49,7 +49,9 @@ export interface NextQueriesConfig {
    * Meanwhile, the module `query` and its `nextQueries` are not changed, so they still belong to
    * each other, although the `query` may differ from the search query. To know whether the next
    * queries belong to the search query, compare it with the module `query`, as the
-   * `NextQueriesList` does.
+   * `NextQueriesList` does. When the selected related tags change, the module `query` and its
+   * `nextQueries` are reset, as the `query` may belong to a previous search, and they are
+   * requested again with the new related tags when the placeholder group is visible.
    */
   requestOnlyWhenVisible: boolean
 }

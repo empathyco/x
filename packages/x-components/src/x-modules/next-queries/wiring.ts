@@ -172,6 +172,15 @@ const unlessRequestOnlyWhenVisible = <Payload>(wire: Wire<Payload>) =>
   filter(wire, ({ store }) => !store.state.x.nextQueries.config.requestOnlyWhenVisible)
 
 /**
+ * Makes a wire run only when `requestOnlyWhenVisible` is enabled.
+ *
+ * @param wire - The wire to filter.
+ * @returns The filtered wire.
+ */
+const whenRequestOnlyWhenVisible = <Payload>(wire: Wire<Payload>) =>
+  filter(wire, ({ store }) => store.state.x.nextQueries.config.requestOnlyWhenVisible)
+
+/**
  * Sets the next queries state `searchedQueries` with the list of history queries.
  *
  * @public
@@ -206,6 +215,11 @@ export const nextQueriesWiring = createWiring({
   },
   SelectedRelatedTagsChanged: {
     setNextQueriesRelatedTags,
+    // With `requestOnlyWhenVisible`, the module query may belong to a previous search, so it is
+    // reset to not request its next queries with the new related tags. They are requested with the
+    // search query when the placeholder group, mounted again with the new related tags, is visible.
+    resetNextQueriesWire: whenRequestOnlyWhenVisible(resetNextQueriesWire),
+    resetNextQueriesQuery: whenRequestOnlyWhenVisible(resetNextQueriesQuery),
   },
   SessionHistoryQueriesChanged: {
     setSearchedQueries,
