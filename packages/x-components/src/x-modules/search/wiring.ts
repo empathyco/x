@@ -1,9 +1,11 @@
+import type { Filter } from '@empathyco/x-types'
 import type { UrlParams } from '../../types'
 import type { WirePayload } from '../../wiring'
 import type { InternalSearchRequest } from './types'
-import { createRawFilters } from '../../utils'
+import { areFiltersDifferent, createRawFilters } from '../../utils'
 import {
   createWiring,
+  filter,
   filterTruthyPayload,
   namespacedWireCommit,
   namespacedWireCommitWithoutPayload,
@@ -105,6 +107,26 @@ export const clearSearchQuery = wireCommit('setQuery', '')
 export const setSelectedFilters = wireCommit('setSelectedFilters')
 
 /**
+ * Sets the search state `selectedFilters` with the filters selected for the request, only when they
+ * are different from the ones of the search. The search can already have them (from the URL, a
+ * query preview or a history query) before the facets module selects them, for example when the
+ * facets module is registered later: committing them again would repeat the search. The filters
+ * dropped by a request without results (`fromNoResultsWithFilters`) are not set again either.
+ *
+ * @public
+ */
+export const setSelectedFiltersIfDifferent = filter<Filter[]>(
+  setSelectedFilters,
+  ({ eventPayload, store }) => {
+    const { selectedFilters, fromNoResultsWithFilters, noResultsFilters } = store.state.x.search
+    if (fromNoResultsWithFilters && !areFiltersDifferent(eventPayload, noResultsFilters)) {
+      return false
+    }
+    return areFiltersDifferent(Object.values(selectedFilters).flat(), eventPayload)
+  },
+)
+
+/**
  * Sets the search state `sort`.
  *
  * @public
@@ -132,6 +154,17 @@ export const setCatalogSection = wireCommit('setCatalogSection')
  * @public
  */
 export const resetCatalogSection = wireCommit('setCatalogSection', '')
+
+/**
+ * Sets the search state `selectedFilters` with the filters loaded from the URL, so the first
+ * search already has them, without waiting for the facets module to select them.
+ *
+ * @public
+ */
+export const setSearchSelectedFiltersFromUrl = wireCommit(
+  'setSelectedFilters',
+  ({ eventPayload: { filter: filterIds } }: WirePayload<UrlParams>) => createRawFilters(filterIds),
+)
 
 /**
  * Sets the search state `catalogSection` with the one loaded from the URL. The `catalogSection`
@@ -270,6 +303,7 @@ export const searchWiring = createWiring({
     setUrlParams,
     saveOriginWire,
     setCatalogSectionFromUrl,
+    setSearchSelectedFiltersFromUrl,
   },
   UserAcceptedAQuery: {
     setSearchQuery,
@@ -308,7 +342,7 @@ export const searchWiring = createWiring({
     setRelatedTags,
   },
   SelectedFiltersForRequestChanged: {
-    setSelectedFilters,
+    setSelectedFilters: setSelectedFiltersIfDifferent,
   },
   ResultsChanged: {
     resetAppending,

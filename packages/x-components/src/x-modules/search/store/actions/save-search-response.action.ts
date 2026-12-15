@@ -27,6 +27,7 @@ export const saveSearchResponse: SearchXStoreModule['actions']['saveSearchRespon
   if (totalResults === 0) {
     commit('setIsNoResults', true)
     if (getters.request && Object.keys(getters.request.filters!).length > 0) {
+      commit('setNoResultsFilters', Object.values(getters.request.filters!).flat())
       commit('setSelectedFilters', [])
       commit('setFromNoResultsWithFilters', true)
     }
