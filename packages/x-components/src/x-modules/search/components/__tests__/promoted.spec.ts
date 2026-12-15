@@ -10,6 +10,7 @@ function renderPromoted({
   template = `<Promoted v-bind="$attrs"/>`,
   promoted = createPromotedStub('default-promoted'),
   titleClass,
+  target,
 }: RenderPromotedOptions = {}) {
   const wrapper = mount(
     {
@@ -22,6 +23,7 @@ function renderPromoted({
       props: {
         promoted,
         titleClass,
+        target,
       },
       global: {
         plugins: [installNewXPlugin()],
@@ -71,6 +73,20 @@ describe('testing Promoted component', () => {
 
     expect(title.classes('custom-class')).toBe(true)
   })
+
+  it('opens the promoted URL in a new tab when target is _blank', () => {
+    const { wrapper } = renderPromoted({ target: '_blank' })
+
+    expect(wrapper.attributes('target')).toBe('_blank')
+    expect(wrapper.attributes('rel')).toBe('noopener')
+  })
+
+  it('does not set target nor rel by default', () => {
+    const { wrapper } = renderPromoted()
+
+    expect(wrapper.attributes('target')).toBeUndefined()
+    expect(wrapper.attributes('rel')).toBeUndefined()
+  })
 })
 
 interface RenderPromotedOptions {
@@ -80,4 +96,6 @@ interface RenderPromotedOptions {
   template?: string
   /** Class to customize the title element. */
   titleClass?: string
+  /** Where to open the promoted URL. */
+  target?: '_self' | '_blank' | '_parent' | '_top'
 }

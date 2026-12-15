@@ -3,6 +3,8 @@
     :is="banner.url ? 'a' : 'figure'"
     v-if="!imageFailed"
     :href="banner.url"
+    :target="banner.url ? target : undefined"
+    :rel="banner.url && target === '_blank' ? 'noopener' : undefined"
     class="x-banner"
     data-test="banner"
     v-on="banner.url ? anchorEvents() : {}"
@@ -38,6 +40,7 @@ import { searchXModule } from '../x-module'
  *
  * Additionally, this component exposes the following props to modify the classes of the
  * elements: `titleClass`.
+ * It also exposes the `target` prop to choose where the banner URL is opened.
  *
  * @public
  */
@@ -55,6 +58,13 @@ export default defineComponent({
       required: true,
     },
     titleClass: String,
+    /**
+     * Where to open the banner URL (e.g. `_blank` to open it in a new tab). By default it is
+     * opened in the same tab.
+     *
+     * @public
+     */
+    target: String as PropType<'_self' | '_blank' | '_parent' | '_top'>,
     /**
      * Event to emit when the banner is clicked.
      *
@@ -153,6 +163,16 @@ const banner = ref({
   position: 1,
 })
 </script>
+```
+
+### Opening the link in a new tab
+
+The `target` prop sets the `target` attribute of the banner link. When it is `_blank`, `rel="noopener"` is added too.
+
+```vue
+<template>
+  <Banner :banner="banner" target="_blank" />
+</template>
 ```
 
 ### Customizing the items with classes

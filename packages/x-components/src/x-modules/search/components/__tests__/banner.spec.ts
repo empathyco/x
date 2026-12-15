@@ -12,6 +12,7 @@ function renderBanner({
   banner = createBannerStub('default-banner'),
   titleClass,
   clickEvent,
+  target,
 }: RenderBannerOptions = {}) {
   const wrapper = mount(
     {
@@ -25,6 +26,7 @@ function renderBanner({
         banner,
         titleClass,
         clickEvent,
+        target,
       },
       global: {
         plugins: [installNewXPlugin()],
@@ -128,6 +130,25 @@ describe('testing Banner component', () => {
 
     expect(title.classes('custom-class')).toBe(true)
   })
+
+  it('opens the banner URL in a new tab when target is _blank', () => {
+    const { wrapper } = renderBanner({
+      banner: createBannerStub('banner', { url: 'https://empathy.co' }),
+      target: '_blank',
+    })
+
+    expect(wrapper.attributes('target')).toBe('_blank')
+    expect(wrapper.attributes('rel')).toBe('noopener')
+  })
+
+  it('does not set target nor rel by default', () => {
+    const { wrapper } = renderBanner({
+      banner: createBannerStub('banner', { url: 'https://empathy.co' }),
+    })
+
+    expect(wrapper.attributes('target')).toBeUndefined()
+    expect(wrapper.attributes('rel')).toBeUndefined()
+  })
 })
 
 interface RenderBannerOptions {
@@ -137,6 +158,8 @@ interface RenderBannerOptions {
   template?: string
   /** Class to customize the title element. */
   titleClass?: string
+  /** Where to open the banner URL. */
+  target?: '_self' | '_blank' | '_parent' | '_top'
   /** Event to emit when the banner is clicked. */
   clickEvent?: string
 }
