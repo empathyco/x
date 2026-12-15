@@ -114,10 +114,11 @@ export default defineComponent({
      * @returns The query hash.
      */
     const queryPreviewHash = computed(() =>
-      getHashFromQueryPreviewInfo(props.queryPreviewInfo, {
-        ...params.value,
-        ...props.queryPreviewInfo.extraParams,
-      }),
+      getHashFromQueryPreviewInfo(
+        props.queryPreviewInfo,
+        { ...params.value, ...props.queryPreviewInfo.extraParams },
+        config.value.defaultFilters,
+      ),
     )
 
     provide('queryPreviewHash', queryPreviewHash)

@@ -5,7 +5,11 @@
       :key="index"
       :class="{ 'padding-block-1': loadWhenVisible }"
       :data-query-preview-hash="
-        getHashFromQueryPreviewInfo(queryPreview, { ...params, ...queryPreview.extraParams })
+        getHashFromQueryPreviewInfo(
+          queryPreview,
+          { ...params, ...queryPreview.extraParams },
+          config.defaultFilters,
+        )
       "
       data-test="query-preview-item"
     >
@@ -118,7 +122,7 @@ export default defineComponent({
     },
   },
   setup(props) {
-    const { params } = useState('queriesPreview')
+    const { params, config } = useState('queriesPreview')
 
     /**
      * Contains the status of the preview requests, indexed by query.
@@ -133,7 +137,11 @@ export default defineComponent({
      */
     const queries = computed((): string[] =>
       props.queriesPreviewInfo.map(item =>
-        getHashFromQueryPreviewInfo(item, { ...params.value, ...item.extraParams }),
+        getHashFromQueryPreviewInfo(
+          item,
+          { ...params.value, ...item.extraParams },
+          config.value.defaultFilters,
+        ),
       ),
     )
 
@@ -145,10 +153,11 @@ export default defineComponent({
      */
     const renderedQueryPreviews = computed((): QueryPreviewInfo[] => {
       return props.queriesPreviewInfo.filter(item => {
-        const queryPreviewHash = getHashFromQueryPreviewInfo(item, {
-          ...params.value,
-          ...item.extraParams,
-        })
+        const queryPreviewHash = getHashFromQueryPreviewInfo(
+          item,
+          { ...params.value, ...item.extraParams },
+          config.value.defaultFilters,
+        )
         return (
           queriesStatus.value[queryPreviewHash] === 'success' ||
           queriesStatus.value[queryPreviewHash] === 'loading'
@@ -218,6 +227,7 @@ export default defineComponent({
       flagAsFailed,
       flagAsLoaded,
       getHashFromQueryPreviewInfo,
+      config,
     }
   },
 })
