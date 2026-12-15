@@ -485,6 +485,35 @@ describe('aiChat wiring', () => {
     await waitFor(() => getModuleState().searchTotalResults === 7, 'the total results to be set')
     expect(getModuleState().origin).toBe('search_box:none')
   })
+
+  it('resets the query and the total results when there is no search request', async () => {
+    installAiChat()
+    void XPlugin.bus.emit(
+      'SearchResponseChanged',
+      { totalResults: 7, request: { query: 'query-1' }, status: 'success' } as never,
+      { moduleName: 'search' },
+    )
+    await waitFor(() => getModuleState().query === 'query-1', 'the query to be set')
+    void XPlugin.bus.emit('SearchRequestUpdated', null)
+    await waitFor(() => getModuleState().query === '', 'the query to be reset')
+    expect(getModuleState().searchTotalResults).toBe(0)
+  })
+
+  it('keeps the query and the total results when the search request has a query', async () => {
+    installAiChat()
+    void XPlugin.bus.emit(
+      'SearchResponseChanged',
+      { totalResults: 7, request: { query: 'query-1' }, status: 'success' } as never,
+      { moduleName: 'search' },
+    )
+    await waitFor(() => getModuleState().query === 'query-1', 'the query to be set')
+    void XPlugin.bus.emit('SearchRequestUpdated', { query: 'query-1' } as never)
+    // Sentinel event: once it is applied, the request update has been processed too.
+    void XPlugin.bus.emit('ExtraParamsChanged', { instance: 'instance-2' })
+    await waitFor(() => getModuleState().params.instance === 'instance-2', 'the sentinel to apply')
+    expect(getModuleState().query).toBe('query-1')
+    expect(getModuleState().searchTotalResults).toBe(7)
+  })
 })
 
 describe('aiChat follow-ups', () => {

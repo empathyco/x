@@ -1,7 +1,8 @@
-import type { InternalSearchResponse } from '../search/index'
+import type { InternalSearchRequest, InternalSearchResponse } from '../search/index'
 import {
   createWiring,
   filter,
+  filterTruthyPayload,
   namespacedWireCommit,
   namespacedWireDispatch,
   namespacedWireDispatchWithoutPayload,
@@ -34,6 +35,14 @@ const setQueryWire = wireCommit(
 
 /** Resets the AI chat state `query`. */
 const resetQueryWire = wireCommit('setQuery', '')
+
+/** Resets the AI chat state `query` when there is no search request, as the query is empty. */
+const resetQueryIfNoRequestWire = filterTruthyPayload<InternalSearchRequest | null>(resetQueryWire)
+
+/** Resets the AI chat state `searchTotalResults` when there is no search request. */
+const resetSearchTotalResultsIfNoRequestWire = filterTruthyPayload<InternalSearchRequest | null>(
+  resetSearchTotalResultsWire,
+)
 
 /** Opens the dock. */
 const openDockWire = wireCommit('setIsDockOpen', true)
@@ -77,23 +86,16 @@ const cancelFollowupsOnThreadChangeWire = wireDispatchWithoutPayload('cancelFoll
 /**
  * Wiring configuration for the {@link AiChatXModule | AI chat module}.
  *
+ * The order of the keys matters when the module is registered lazily: each event replays its last
+ * value in this order, and the bus does not keep the order between different events. The resets of
+ * the user events go first, the search response overrides them, and the search request, whose last
+ * value is the current one, resets the query only if there is no search now.
+ *
  * @internal
  */
 export const aiChatWiring = createWiring({
   ExtraParamsChanged: {
     setExtraParamsWire,
-  },
-  SearchResponseChanged: {
-    setQueryWire,
-    setSearchTotalResultsWire,
-    saveAiChatOriginWire,
-  },
-  AiChatRunStatusChanged: {
-    cancelFollowupsWire,
-    fetchAndSaveFollowupsWire,
-  },
-  AiChatThreadChanged: {
-    cancelFollowupsOnThreadChangeWire,
   },
   UserClearedQuery: {
     resetQueryWire,
@@ -102,6 +104,22 @@ export const aiChatWiring = createWiring({
   UserBrowsedToCategory: {
     resetQueryWire,
     resetSearchTotalResultsWire,
+  },
+  SearchResponseChanged: {
+    setQueryWire,
+    setSearchTotalResultsWire,
+    saveAiChatOriginWire,
+  },
+  SearchRequestUpdated: {
+    resetQueryIfNoRequestWire,
+    resetSearchTotalResultsIfNoRequestWire,
+  },
+  AiChatRunStatusChanged: {
+    cancelFollowupsWire,
+    fetchAndSaveFollowupsWire,
+  },
+  AiChatThreadChanged: {
+    cancelFollowupsOnThreadChangeWire,
   },
   UserSentAChatMessage: {
     sendChatMessageWire,
