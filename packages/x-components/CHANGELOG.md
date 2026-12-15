@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.1.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.0.0...%40empathyco%2Fx-components%4022.1.0) (2026-12-15)
+
+### Features
+
+* **components:** add target prop to Promoted and Banner to open links in a new tab (#2252) ([56fca45](https://github.com/empathyco/x/commit/56fca4552a536aab16a8e73eb3c217477a97196f))
+
+
 ## [22.0.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4021.13.0...%40empathyco%2Fx-components%4022.0.0) (2026-12-14)
 
 ### ⚠ BREAKING CHANGES
