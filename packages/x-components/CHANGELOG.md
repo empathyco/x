@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.1.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.0...%40empathyco%2Fx-components%4022.1.1) (2026-12-15)
+
+### Bug Fixes
+
+* **ai-chat:** keep the last search query when the module is registered lazily (ENG-2996) (#2253) ([4dfb914](https://github.com/empathyco/x/commit/4dfb91476550551aaf93858fcb0ad756573fcea1))
+
+
 ## [22.1.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.0.0...%40empathyco%2Fx-components%4022.1.0) (2026-12-15)
 
 ### Features
