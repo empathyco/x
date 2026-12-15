@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.1.2](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.1...%40empathyco%2Fx-components%4022.1.2) (2026-12-15)
+
+### Bug Fixes
+
+* **next-queries:** request the next queries with the selected related tags only when visible (ENG-2598) (#2254) ([bcd5482](https://github.com/empathyco/x/commit/bcd5482ffd68e9abccf5397f75393ab686102a05))
+
+
 ## [22.1.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.0...%40empathyco%2Fx-components%4022.1.1) (2026-12-15)
 
 ### Bug Fixes
