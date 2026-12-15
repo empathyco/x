@@ -1,6 +1,7 @@
 import type { Dictionary } from '@empathyco/x-utils'
 import type { QueryPreviewInfo, QueryPreviewItem } from '../store/index'
 import { md5 } from 'js-md5'
+import { addDefaultFilters, createRawFilters } from '../../../utils/filters'
 
 /**
  * Creates a query hash to store a QueryPreview, so the same query
@@ -23,13 +24,21 @@ export const getHashFromQueryPreviewItem = (queryPreview: QueryPreviewItem): str
  *
  * @param queryPreviewInfo - The {@link QueryPreviewInfo | QueryPreviewInfo} of a QueryPreview.
  * @param extraParams - The extra params used in the request.
+ * @param defaultFilters - The `defaultFilters` of the queries preview config, added to the request
+ * of the facets without filters, so they are part of the hash too.
  * @returns A unique id that will be used as a key to check the QueryPreview in the state.
  */
 export const getHashFromQueryPreviewInfo = (
   queryPreviewInfo: QueryPreviewInfo,
   extraParams: Dictionary<unknown>,
+  defaultFilters?: Record<string, string>,
 ): string => {
-  const queryPreviewFilters = queryPreviewInfo.filters ? queryPreviewInfo.filters.join('-') : ''
+  const queryPreviewFilters = addDefaultFilters(
+    createRawFilters(queryPreviewInfo.filters ?? []),
+    defaultFilters,
+  )
+    .map(filter => filter.id)
+    .join('-')
   const queriesPreviewExtraParams = getJoinedParams(extraParams)
 
   return md5(queryPreviewInfo.query.concat(queryPreviewFilters).concat(queriesPreviewExtraParams))

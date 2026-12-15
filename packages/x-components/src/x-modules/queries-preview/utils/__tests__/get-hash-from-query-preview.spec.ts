@@ -134,3 +134,34 @@ interface RenderQueryPreviewUtils {
   >
   wrapper: VueWrapper
 }
+
+describe('testing the query preview hash with default filters', () => {
+  it('includes the default filters of the facets without filters, as the hash of its request', () => {
+    const queryPreviewInfo: QueryPreviewInfo = { query: 'shoes', filters: ['fit:regular'] }
+    const defaultFilters = { fit: 'fit:big', gender: 'gender:women' }
+    const hash = getHashFromQueryPreviewInfo(queryPreviewInfo, extraParams, defaultFilters)
+
+    expect(hash).toBe(
+      getHashFromQueryPreviewInfo(
+        { query: 'shoes', filters: ['fit:regular', 'gender:women'] },
+        extraParams,
+      ),
+    )
+    expect(hash).toBe(
+      getHashFromQueryPreviewItem({
+        request: {
+          query: 'shoes',
+          filters: {
+            fit: [{ id: 'fit:regular', modelName: 'RawFilter', selected: true }],
+            gender: [{ id: 'gender:women', modelName: 'RawFilter', selected: true }],
+          },
+          extraParams,
+        },
+        results: [],
+        status: 'success',
+        totalResults: 0,
+        instances: 1,
+      }),
+    )
+  })
+})
