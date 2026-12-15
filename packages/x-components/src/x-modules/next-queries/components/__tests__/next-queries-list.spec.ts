@@ -7,7 +7,7 @@ import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import { defineComponent, inject, nextTick, provide, ref } from 'vue'
 import { Store } from 'vuex'
-import { createNextQueryStub } from '../../../../__stubs__'
+import { createNextQueryStub, createRelatedTagStub } from '../../../../__stubs__'
 import { getDataTestSelector, installNewXPlugin } from '../../../../__tests__/utils'
 import {
   getXComponentXModuleName,
@@ -98,6 +98,13 @@ async function render({
     getSearchItemWrappers,
     getNextQueryGroupWrappers: () => nextQueriesListWrapper.findAll('.next-queries-group'),
     getItemsRenderedText: () => getSearchItemWrappers().map(wrapper => wrapper.text()),
+    setRelatedTags: async (...tags: string[]) => {
+      store.commit(
+        'x/nextQueries/setRelatedTags',
+        tags.map(tag => createRelatedTagStub(`${searchQuery} ${tag}`, tag)),
+      )
+      await nextTick()
+    },
     setStatusState: async () => {
       store.commit('x/nextQueries/setStatus', status)
       await nextTick()
@@ -386,6 +393,16 @@ describe('testing NextQueriesList component', () => {
 
       expect(getGroupsSizes(sut)).toEqual([0])
       expect(sut.getItemsRenderedText()).not.toContain('gloves')
+    })
+
+    it('mounts the empty group again when the related tags change', async () => {
+      const sut = await render({ extraItems, offset: 2, searchQuery: 'jacket' })
+      const placeholder = sut.getNextQueryGroupWrappers()[0].element
+
+      await sut.setRelatedTags('leather')
+
+      expect(getGroupsSizes(sut)).toEqual([0])
+      expect(sut.getNextQueryGroupWrappers()[0].element).not.toBe(placeholder)
     })
 
     it('inserts the next queries once they are up to date', async () => {
