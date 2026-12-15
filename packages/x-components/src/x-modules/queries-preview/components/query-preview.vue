@@ -34,7 +34,7 @@ import { deepEqual } from '@empathyco/x-utils'
 import { computed, defineComponent, h, inject, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { LIST_ITEMS_KEY } from '../../../components'
 import { useOnDisplay, useState, useXBus } from '../../../composables'
-import { createOrigin, createRawFilters, debounceFunction } from '../../../utils'
+import { addDefaultFilters, createOrigin, createRawFilters, debounceFunction } from '../../../utils'
 import { getHashFromQueryPreviewInfo } from '../utils/get-hash-from-query-preview'
 import { queriesPreviewXModule } from '../x-module'
 
@@ -170,18 +170,23 @@ export default defineComponent({
         feature: props.queryFeature,
         location,
       })
-      const filters = props.queryPreviewInfo.filters?.reduce(
-        (filtersList, filterId) => {
-          const facetId = filterId.split(':')[0]
-          const rawFilter = createRawFilters([filterId])[0]
-          filtersList[facetId] = filtersList[facetId]
-            ? filtersList[facetId].concat(rawFilter)
-            : [rawFilter]
-
-          return filtersList
-        },
-        {} as Record<string, Filter[]>,
+      const rawFilters = addDefaultFilters(
+        createRawFilters(props.queryPreviewInfo.filters ?? []),
+        config.value.defaultFilters,
       )
+      const filters = rawFilters.length
+        ? rawFilters.reduce(
+            (filtersList, rawFilter) => {
+              const facetId = String(rawFilter.id).split(':')[0]
+              filtersList[facetId] = filtersList[facetId]
+                ? filtersList[facetId].concat(rawFilter)
+                : [rawFilter]
+
+              return filtersList
+            },
+            {} as Record<string, Filter[]>,
+          )
+        : undefined
 
       return {
         query: props.queryPreviewInfo.query,

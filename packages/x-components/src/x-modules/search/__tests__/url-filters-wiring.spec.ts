@@ -17,15 +17,15 @@ window.performance.getEntriesByType = vi.fn().mockReturnValue([])
 enableAutoUnmount(afterEach)
 
 /**
- * Flushes Vue ticks and pending promises so the store watchers -> bus events -> fetch pipeline
- * settles.
+ * Lets the store watchers, bus events and adapter mocks (resolved in a timeout) settle.
  *
- * @param times - Number of tick/promise flush rounds to run.
+ * @param times - Number of rounds to run.
  *
  * @internal
  */
-async function settlePipeline(times = 8): Promise<void> {
+async function settlePipeline(times = 10): Promise<void> {
   for (let i = 0; i < times; i++) {
+    await new Promise(resolve => setTimeout(resolve, 5))
     await nextTick()
     await flushPromises()
   }
@@ -54,11 +54,15 @@ function getRequestsFilterIds(search: Mock): string[][] {
  *
  * @param options - The rendering options.
  * @param options.resultsWithFilters - Whether the searches with filters have results.
+ * @param options.defaultFilters - The search `defaultFilters` config.
  * @returns The search adapter mock, the bus and a function to register the facets module.
  *
  * @internal
  */
-async function render({ resultsWithFilters = true }: { resultsWithFilters?: boolean } = {}) {
+async function render({
+  resultsWithFilters = true,
+  defaultFilters,
+}: { resultsWithFilters?: boolean; defaultFilters?: Record<string, string> } = {}) {
   vi.resetModules()
   const { installNewXPlugin } = await import('../../../__tests__/utils')
   const { XPlugin } = await import('../../../plugins')
@@ -85,7 +89,13 @@ async function render({ resultsWithFilters = true }: { resultsWithFilters?: bool
     { components: { UrlHandler }, template: '<UrlHandler />' },
     {
       global: {
-        plugins: [installNewXPlugin({ adapter, initialXModules: [searchXModule] })],
+        plugins: [
+          installNewXPlugin({
+            adapter,
+            initialXModules: [searchXModule],
+            ...(defaultFilters && { xModules: { search: { config: { defaultFilters } } } }),
+          }),
+        ],
         provide: { snippetConfig: snippetConfigStub },
       },
     },
@@ -161,5 +171,70 @@ describe('testing the filters of the URL in the search module', () => {
       ['brand:lego', 'color:red'],
       [],
     ])
+  })
+
+  describe('with default filters', () => {
+    const defaultFilters = { gender: 'gender:women' }
+
+    it('sends the default filter of a facet without filters in the URL in the first search', async () => {
+      const { search, registerFacetsModule } = await render({ defaultFilters })
+      await settlePipeline()
+      registerFacetsModule()
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['brand:lego', 'gender:women']])
+    })
+
+    it('does not send the default filter when the URL has a filter of its facet', async () => {
+      window.history.replaceState({}, '', '/?query=lego&filter=gender:men')
+      const { search } = await render({ defaultFilters })
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['gender:men']])
+    })
+
+    it('sends the default filter when a query preview without filters is accepted', async () => {
+      window.history.replaceState({}, '', '/')
+      const { search, emit } = await render({ defaultFilters })
+      await settlePipeline()
+
+      await emit('UserAcceptedAQueryPreview', { query: 'lego', extraParams: {} })
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['gender:women']])
+    })
+
+    it('does not search again when the facets module selects the default filter', async () => {
+      const { search, emit, registerFacetsModule } = await render({ defaultFilters })
+      await settlePipeline()
+      registerFacetsModule()
+      await settlePipeline()
+
+      await emit('UserClickedAFilter', createSimpleFilter('gender', 'women'))
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['brand:lego', 'gender:women']])
+    })
+
+    it('sends the default filter again when the filters of its facet are cleared', async () => {
+      window.history.replaceState({}, '', '/?query=lego&filter=gender:men')
+      const { search, emit, registerFacetsModule } = await render({ defaultFilters })
+      await settlePipeline()
+      registerFacetsModule()
+      await settlePipeline()
+
+      // Deselects the URL filter of the facet.
+      await emit('UserClickedAFilter', createSimpleFilter('gender', 'men', true))
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['gender:men'], ['gender:women']])
+    })
+
+    it('does not send the default filter again in the search of a no results situation', async () => {
+      const { search } = await render({ defaultFilters, resultsWithFilters: false })
+      await settlePipeline()
+
+      expect(getRequestsFilterIds(search)).toStrictEqual([['brand:lego', 'gender:women'], []])
+    })
   })
 })
