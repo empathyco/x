@@ -1,8 +1,9 @@
-import type { Filter } from '@empathyco/x-types'
+import type { Filter, HistoryQuery } from '@empathyco/x-types'
 import type { UrlParams } from '../../types'
 import type { WirePayload } from '../../wiring'
+import type { QueryPreviewInfo } from '../queries-preview/store/types'
 import type { InternalSearchRequest } from './types'
-import { areFiltersDifferent, createRawFilters } from '../../utils'
+import { addDefaultFilters, areFiltersDifferent, createRawFilters } from '../../utils'
 import {
   createWiring,
   filter,
@@ -116,13 +117,17 @@ export const setSelectedFilters = wireCommit('setSelectedFilters')
  * @public
  */
 export const setSelectedFiltersIfDifferent = filter<Filter[]>(
-  setSelectedFilters,
+  wireCommit('setSelectedFilters', ({ eventPayload, state }) =>
+    addDefaultFilters(eventPayload as Filter[], state.config.defaultFilters),
+  ),
   ({ eventPayload, store }) => {
-    const { selectedFilters, fromNoResultsWithFilters, noResultsFilters } = store.state.x.search
-    if (fromNoResultsWithFilters && !areFiltersDifferent(eventPayload, noResultsFilters)) {
+    const { selectedFilters, fromNoResultsWithFilters, noResultsFilters, config } =
+      store.state.x.search
+    const filters = addDefaultFilters(eventPayload, config.defaultFilters)
+    if (fromNoResultsWithFilters && !areFiltersDifferent(filters, noResultsFilters)) {
       return false
     }
-    return areFiltersDifferent(Object.values(selectedFilters).flat(), eventPayload)
+    return areFiltersDifferent(Object.values(selectedFilters).flat(), filters)
   },
 )
 
@@ -156,14 +161,19 @@ export const setCatalogSection = wireCommit('setCatalogSection')
 export const resetCatalogSection = wireCommit('setCatalogSection', '')
 
 /**
- * Sets the search state `selectedFilters` with the filters loaded from the URL, so the first
- * search already has them, without waiting for the facets module to select them.
+ * Sets the search state `selectedFilters` with the filters loaded from the URL, and the
+ * `defaultFilters` of the facets without filters, so the first search already has them, without
+ * waiting for the facets module to select them.
  *
  * @public
  */
 export const setSearchSelectedFiltersFromUrl = wireCommit(
   'setSelectedFilters',
-  ({ eventPayload: { filter: filterIds } }: WirePayload<UrlParams>) => createRawFilters(filterIds),
+  ({ eventPayload, state }) =>
+    addDefaultFilters(
+      createRawFilters((eventPayload as UrlParams).filter),
+      state.config.defaultFilters,
+    ),
 )
 
 /**
@@ -280,7 +290,10 @@ export const setSearchExtraParamsFromPreview = wireCommit(
  */
 export const setSearchSelectedFiltersFromPreview = wireCommit(
   'setSelectedFilters',
-  ({ eventPayload: { filters } }) => (filters ? createRawFilters(filters) : []),
+  ({ eventPayload, state }) => {
+    const { filters } = eventPayload as QueryPreviewInfo
+    return addDefaultFilters(filters ? createRawFilters(filters) : [], state.config.defaultFilters)
+  },
 )
 
 /**
@@ -290,7 +303,11 @@ export const setSearchSelectedFiltersFromPreview = wireCommit(
  */
 export const setSearchSelectedFiltersFromHistoryQuery = wireCommit(
   'setSelectedFilters',
-  ({ eventPayload: { selectedFilters } }) => selectedFilters ?? [],
+  ({ eventPayload, state }) =>
+    addDefaultFilters(
+      (eventPayload as HistoryQuery).selectedFilters ?? [],
+      state.config.defaultFilters,
+    ),
 )
 
 /**
