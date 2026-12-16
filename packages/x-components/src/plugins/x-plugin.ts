@@ -17,6 +17,7 @@ import { createStore } from 'vuex'
 import { bridgePiniaModule, linkReplaceState } from '../store/pinia/vuex-bridge'
 import { cleanGettersProxyCache } from '../store/utils/getters-proxy.utils'
 import { RootXStoreModule } from '../store/x.module'
+import { isDevelopment } from '../utils/is-development'
 import { clearStoreRoutes, getStoreBackend, setPiniaStoreRoute } from '../wiring/store-router'
 import { bus } from './x-bus'
 import { registerPiniaStoreEmitters, registerStoreEmitters } from './x-emitters'
@@ -72,7 +73,8 @@ export class XPlugin {
    * if there is any, or a private one that is created when the first module uses Pinia.
    * This property is only available after installing the plugin.
    *
-   * @returns The Pinia instance, or `undefined` if the host has none and no module uses Pinia.
+   * @returns The Pinia instance, or `undefined` if the host has none and no module with a Pinia
+   * store has been registered in it yet (the private one is only created for the first one).
    * @throws If this property is accessed before calling `Vue.use(xPlugin)`.
    * @internal
    */
@@ -179,6 +181,13 @@ export class XPlugin {
   protected ownsPinia = false
 
   /**
+   * Removes the watcher of the Pinia that the host installs after the private one was created.
+   *
+   * @internal
+   */
+  protected stopWatchingHostPinia?: () => void
+
+  /**
    * Pinia stores of the {@link XModule | XModules} that use Pinia as their store backend.
    *
    * @internal
@@ -270,7 +279,10 @@ export class XPlugin {
    *
    * @param app - The Vue application instance.
    * @param options - The options to install this plugin with.
-   * @throws If the XPlugin has already been installed, or the options are not valid.
+   * @throws If the XPlugin has already been installed, or the options are not valid, or a module
+   * with a Pinia store finds its `x/<module>` id already used in the Pinia. After the last error
+   * the installation is not usable (the modules registered before it stay registered): discard the
+   * plugin and the app.
    *
    * @internal
    */
@@ -375,6 +387,22 @@ export class XPlugin {
   protected registerStoreModule(xModule: AnyXModule): void {
     const { name, storeModule, piniaStore } = xModule
     if (piniaStore && this.canUsePinia(xModule)) {
+      // The host may have installed its Pinia after this plugin, so it is looked up again before
+      // a private one is created.
+      this.pinia ??= this.app.config.globalProperties.$pinia
+      const ownerPinia = piniaStore.backend.resolvePinia(this.pinia)
+      if (ownerPinia?.state.value[piniaStore.id] !== undefined) {
+        throw new Error(
+          `[XPlugin] The "${piniaStore.id}" store of the "${name}" module already exists in the ` +
+            'Pinia instance. Either another installation of X is still alive on the same Pinia ' +
+            '(two live installations of X on the same Pinia are not supported; in tests, reset ' +
+            'the previous one with `XPlugin.resetInstance()` before installing X again; an ' +
+            'active testing Pinia kept between tests captures the X stores even if X was given ' +
+            'another Pinia, so reset X between those tests too), or the id `x/<module>` belongs ' +
+            'to something else (a store of the host or a state hydrated from the server): remove ' +
+            'it. This installation of X is not usable: discard its plugin and app.',
+        )
+      }
       this.registerPiniaStoreModule(xModule)
     } else {
       ;(storeModule as Module<any, any>).namespaced = true
@@ -414,6 +442,55 @@ export class XPlugin {
   }
 
   /**
+   * Warns when the host installs its Pinia in the app after X has created its stores in the private
+   * instance. It is an integration error: the stores of X stay in the private instance, and are not
+   * moved to the Pinia of the host, and the stores of the host that are used outside of a component
+   * may be created in the private one, because Pinia makes the last used instance the active one.
+   * The Pinia of the host must be installed before X (for example in the `onCreateApp` hook of the
+   * `XInstaller`). Pinia sets `$pinia` in the app when it is installed, so a setter detects it at
+   * that moment. It is only installed, and only warns, in development. The property is not
+   * enumerable, but `'$pinia' in globalProperties` is `true` until the host installs its Pinia, so
+   * a library that detects Pinia that way gets a false positive in development.
+   *
+   * @internal
+   */
+  protected watchLateHostPinia(): void {
+    const properties = this.app.config.globalProperties
+    // It is not installed in production, where it would not warn, so `$pinia` is not defined
+    // without a Pinia.
+    if (!isDevelopment() || Object.getOwnPropertyDescriptor(properties, '$pinia')) {
+      return
+    }
+    const descriptor: PropertyDescriptor = { configurable: true, enumerable: false }
+    const watcher: PropertyDescriptor = {
+      ...descriptor,
+      get: () => undefined,
+      set: (value: unknown) => {
+        Object.defineProperty(properties, '$pinia', {
+          ...descriptor,
+          enumerable: true,
+          writable: true,
+          value,
+        })
+        console.warn(
+          '[XPlugin] The Pinia of the host was installed after X had already created its stores ' +
+            'in a private Pinia instance. Install Pinia before X (for example in the ' +
+            '`onCreateApp` hook of the `XInstaller`) so the X stores live in the Pinia of the ' +
+            'host. The X stores keep working in the private instance, but the stores of the host ' +
+            'that are used outside of a component may be created in the private Pinia of X, not ' +
+            'in the one of the host.',
+        )
+      },
+    }
+    Object.defineProperty(properties, '$pinia', watcher)
+    this.stopWatchingHostPinia = () => {
+      if (Object.getOwnPropertyDescriptor(properties, '$pinia')?.set === watcher.set) {
+        Reflect.deleteProperty(properties, '$pinia')
+      }
+    }
+  }
+
+  /**
    * Registers the Pinia store of an {@link XModule}, and exposes it through Vuex under the 'x'
    * module.
    *
@@ -432,6 +509,7 @@ export class XPlugin {
       this.pinia = piniaStore.backend.createPinia()
       this.disposePinia = piniaStore.backend.disposePinia
       this.ownsPinia = true
+      this.watchLateHostPinia()
     }
     const piniaStoreInstance = piniaStore.backend.useXStore(piniaStore, this.pinia, {
       stateOverride: this.options.__PRIVATE__xModules?.[name]?.storeModule?.state,
@@ -525,9 +603,32 @@ export class XPlugin {
 
   /**
    * Stores the Pinia instance of the host, the one passed in the options or the one already
-   * installed in the app. If there is none, a private instance is created when the first module
-   * with a Pinia store is registered. It is never installed in the app, so it does not interfere
-   * with the Pinia of the host.
+   * installed in the app. X uses a single Pinia instance, the one of the host, so the X stores are
+   * created in the same Pinia as the stores of the host. The lookup is repeated, as late as
+   * possible, when each module that uses its Pinia store is registered (see
+   * `registerStoreModule`), so a Pinia installed after X but before that is also found. A private
+   * instance, never installed in the app, is only created as a fallback when the first module with
+   * a Pinia store is registered and the host has none.
+   *
+   * Install the Pinia of the host before X (for example in the `onCreateApp` hook of the
+   * `XInstaller`). If the host installs it after X created the private one, it is an integration
+   * error: X warns in development and does not move its stores, which keep working in the private
+   * instance (the stores of the host used outside of a component may then be created in it). A
+   * testing Pinia installed by the host (`createTestingPinia`) is reused like any other, so its
+   * plugins apply to the X stores (with a testing Pinia that stubs the actions, as `stubActions`
+   * does by default, the wires and the commits do not change the state). In tests (`NODE_ENV` is
+   * `test`), a testing Pinia that is the active one, even if it is not the Pinia of the plugin,
+   * captures the stores of X: Pinia ignores the instance it is given and creates them in it. The
+   * plugin removes their state from the Pinia that owns them.
+   *
+   * Two live installations of X on the same Pinia are not supported: the second one throws when it
+   * registers a module whose `x/<module>` store already exists, and that installation is not
+   * usable afterwards: discard its plugin and app. It also throws for a state hydrated from the
+   * server that already has `x/<module>`, as in a server-side rendered host that serializes
+   * `pinia.state.value`: do not serialize the stores of X.
+   *
+   * Changes made by wires do not notify `store.subscribe`; Vuex strict mode is not supported for
+   * the modules that have a Pinia store.
    *
    * @internal
    */
@@ -543,6 +644,8 @@ export class XPlugin {
    * @internal
    */
   protected disposePiniaResources(): void {
+    this.stopWatchingHostPinia?.()
+    this.stopWatchingHostPinia = undefined
     this.piniaEmittersScopes.forEach(scope => {
       scope.stop()
     })
@@ -561,9 +664,11 @@ export class XPlugin {
     this.disposePiniaStoreFns = []
     this.piniaStores.forEach(piniaStore => {
       piniaStore.$dispose()
-      if (this.pinia) {
-        Reflect.deleteProperty(this.pinia.state.value, piniaStore.$id)
-      }
+      // The state is removed from the Pinia that owns the store, which is not always the one of the
+      // plugin (see `resolvePinia`).
+      // `_p` is an internal field of Pinia (the Pinia that owns the store), present in 3.x and 4.x.
+      const { _p: ownerPinia } = piniaStore as unknown as { _p: Pinia }
+      Reflect.deleteProperty(ownerPinia.state.value, piniaStore.$id)
     })
     this.piniaStores.clear()
     clearStoreRoutes(this.store)

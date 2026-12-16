@@ -48,8 +48,14 @@ export interface XPluginOptions {
   store?: Store<any>
   /**
    * Pinia instance of the host application. If it is not passed and the app already has Pinia
-   * installed, that one is reused. Otherwise, the plugin creates a private instance that is not
-   * installed in the app. The plugin never calls `app.use` on a Pinia instance.
+   * installed, that one is reused. Otherwise, the plugin creates a private instance as a fallback,
+   * which is not installed in the app. The plugin never calls `app.use` on a Pinia
+   * instance. X uses one Pinia per app, the one of the host: install it in the app before X (for
+   * example in the `onCreateApp` hook of the `XInstaller`). If the host installs it after X created
+   * the private one, X warns in development, its stores stay in the private instance, and the
+   * stores of the host that are used outside of a component may be created in it. Two live
+   * installations of X on the same Pinia are not supported: the second one throws when it registers
+   * a module whose `x/<module>` store already exists (also a state hydrated from the server).
    *
    * @internal
    */
