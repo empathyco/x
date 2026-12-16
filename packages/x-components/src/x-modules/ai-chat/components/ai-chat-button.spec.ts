@@ -55,12 +55,16 @@ describe('aiChatButton', () => {
 
   it('opens the dock', async () => {
     const wrapper = mount(AiChatButton, {
-      props: { label: 'Ask AI', ui: { root: 'root-a' } },
+      props: { label: 'Ask AI', ui: { root: 'root-a', icon: 'icon-a' } },
       global: { plugins: [installAiChat()] },
     })
 
     expect(wrapper.text()).toBe('Ask AI')
-    expect(wrapper.find('svg.x-ai-sphere-icon').exists()).toBe(true)
+    expect(wrapper.find('svg.x-ai-sphere-icon').classes()).toEqual([
+      'x-ai-sphere-icon',
+      'x-ai-chat-button__icon',
+      'icon-a',
+    ])
     expect(wrapper.classes()).toEqual(['x-ai-chat-button', 'root-a'])
     expect(wrapper.find(BUTTON).attributes('aria-expanded')).toBe('false')
 
