@@ -42,6 +42,14 @@ const setRelatedPrompt = wireCommit('setSelectedPrompt')
 const setRelatedPromptsRelatedTags = wireCommit('setRelatedPromptsRelatedTags')
 /** Sets whether the `RelatedPromptsTagList` component is visible in the viewport or not. */
 const setRelatedPromptsIsVisible = wireCommit('setIsVisible')
+/**
+ * Sets the `RelatedPromptsTagList` as not visible when the search module is registered, so the
+ * related prompts are not requested until it confirms it is visible after the search response.
+ */
+const resetRelatedPromptsIsVisible = filter(
+  wireCommit('setIsVisible', false),
+  ({ store }) => !!store.state.x.search,
+)
 /** Fetches and saves the related prompts response. */
 const fetchAndSaveRelatedPrompts = wireDispatch('fetchAndSaveRelatedPrompts')
 /** Fetches the same request and saves the related prompts response. */
@@ -105,6 +113,10 @@ export const relatedPromptsWiring = createWiring({
       resetRelatedPromptsState,
       (query: string) => query,
     ),
+    resetRelatedPromptsIsVisible: whenAcceptedQueryIsOutdated(
+      resetRelatedPromptsIsVisible,
+      (query: string) => query,
+    ),
     setRelatedPromptsQuery,
     resetRelatedPrompt,
   },
@@ -115,6 +127,10 @@ export const relatedPromptsWiring = createWiring({
     ),
     resetRelatedPromptsState: whenAcceptedQueryIsOutdated(
       resetRelatedPromptsState,
+      ({ query }: QueryPreviewInfo) => query,
+    ),
+    resetRelatedPromptsIsVisible: whenAcceptedQueryIsOutdated(
+      resetRelatedPromptsIsVisible,
       ({ query }: QueryPreviewInfo) => query,
     ),
     setRelatedPromptsQueryFromPreview,
@@ -150,6 +166,7 @@ export const relatedPromptsWiring = createWiring({
     ),
   },
   SelectedRelatedTagsChanged: {
+    resetRelatedPromptsIsVisible,
     setRelatedPromptsRelatedTags,
   },
   ReloadRelatedPromptsRequested: {

@@ -81,7 +81,7 @@
 import type { PropType } from 'vue'
 import { deepEqual } from '@empathyco/x-utils'
 import { useElementVisibility } from '@vueuse/core'
-import { computed, defineComponent, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, defineComponent, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import SlidingPanel from '../../../components/sliding-panel.vue'
 import { use$x, useGetter, useState } from '../../../composables'
 import { relatedPromptsXModule } from '../x-module'
@@ -188,6 +188,15 @@ export default defineComponent({
 
     watch(isElementVisible, isVisible => {
       x.emit('RelatedPromptsVisibilityChanged', isVisible)
+    })
+
+    // Confirms it is still visible once the search response is rendered, if it was not removed.
+    x.on('SearchResponseChanged', false).subscribe(() => {
+      void nextTick(() => {
+        if (slidingPanelRef.value && isElementVisible.value) {
+          x.emit('RelatedPromptsVisibilityChanged', true)
+        }
+      })
     })
 
     const sortedListItems = computed<HTMLElement[]>(() =>

@@ -148,6 +148,20 @@ describe('testing related prompts wiring', () => {
     })
   })
 
+  describe('when `requestOnlyWhenVisible` is enabled and the search module is not registered', () => {
+    it('requests the related prompts of a new query as soon as it is accepted if visible', async () => {
+      const { adapter, getState, emit, setVisible } = render()
+
+      await setVisible(true)
+      await emit('UserAcceptedAQuery', 'milk')
+
+      expect(getState().isVisible).toBe(true)
+      expect(adapter.relatedPrompts).toHaveBeenCalledWith(
+        expect.objectContaining({ query: 'milk' }),
+      )
+    })
+  })
+
   describe('when `requestOnlyWhenVisible` is disabled', () => {
     it('keeps the related prompts of the previous query while the new ones are loading', async () => {
       const { adapter, getState, emit, delayNextResponse } = render({

@@ -30,6 +30,8 @@ const queryStub = reactive({ search: 'query' })
 const statusStub = ref('success')
 const requestStub = ref<{ query: string } | null>({ query: 'query' })
 const lastRequestStub = ref<{ query: string } | null>({ query: 'query' })
+/** The callbacks subscribed to each event with `x.on`. */
+const xSubscribers: Record<string, (payload?: unknown) => void> = {}
 const propsStub = {
   buttonClass: 'button-class',
   tagClass: 'related-prompt-class',
@@ -56,10 +58,13 @@ vi.mock('../../../../composables', () => ({
   use$x: vi.fn(() => ({
     emit: (event: string, payload: number) => xEmitMock(event, payload),
     on: vi.fn((event: string, withMetadata: false) => {
-      void event
       void withMetadata
 
-      return { subscribe: vi.fn() }
+      return {
+        subscribe: vi.fn((callback: (payload?: unknown) => void) => {
+          xSubscribers[event] = callback
+        }),
+      }
     }),
     query: queryStub,
   })),
@@ -397,6 +402,44 @@ describe('relatedPromptsTagList component', () => {
       const sut = render()
 
       expect(sut.listItems).toHaveLength(relatedPromptsStub.length)
+    })
+  })
+
+  describe('when the search response changes', () => {
+    it('confirms it is visible once the search response is rendered', async () => {
+      render()
+      isElementVisible.value = true
+      await nextTick()
+      xEmitMock.mockClear()
+
+      xSubscribers.SearchResponseChanged()
+      expect(xEmitMock).not.toHaveBeenCalled()
+      await nextTick()
+
+      expect(xEmitMock).toHaveBeenCalledWith('RelatedPromptsVisibilityChanged', true)
+    })
+
+    it('does not confirm it is visible if it is unmounted when the search response is rendered', async () => {
+      const sut = render()
+      isElementVisible.value = true
+      await nextTick()
+
+      xSubscribers.SearchResponseChanged()
+      sut.wrapper.unmount()
+      xEmitMock.mockClear()
+      await nextTick()
+
+      expect(xEmitMock).not.toHaveBeenCalledWith('RelatedPromptsVisibilityChanged', true)
+    })
+
+    it('does not confirm it is visible if it is not in the viewport', async () => {
+      render()
+      xEmitMock.mockClear()
+
+      xSubscribers.SearchResponseChanged()
+      await nextTick()
+
+      expect(xEmitMock).not.toHaveBeenCalled()
     })
   })
 
