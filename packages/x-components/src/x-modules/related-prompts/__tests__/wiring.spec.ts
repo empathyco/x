@@ -132,6 +132,27 @@ describe('testing related prompts wiring', () => {
       },
     )
 
+    it('requests again the related prompts of a query accepted back after a not requested one', async () => {
+      const { adapter, getState, emit, setVisible } = render()
+
+      await setVisible(true)
+      await emit('UserAcceptedAQuery', 'milk')
+      await setVisible(false)
+      await emit('UserAcceptedAQuery', 'bread')
+      await emit('UserAcceptedAQuery', 'milk')
+
+      expect(adapter.relatedPrompts).toHaveBeenCalledTimes(1)
+      expect(getState().lastRequest).toBeNull()
+
+      await setVisible(true)
+
+      expect(adapter.relatedPrompts).toHaveBeenCalledTimes(2)
+      expect(adapter.relatedPrompts).toHaveBeenLastCalledWith(
+        expect.objectContaining({ query: 'milk' }),
+      )
+      expect(getState().relatedPrompts).toHaveLength(3)
+    })
+
     it('does not save the related prompts of a pending request of the previous query', async () => {
       const { getState, emit, setVisible, delayNextResponse } = render()
       const resolveResponse = delayNextResponse()
