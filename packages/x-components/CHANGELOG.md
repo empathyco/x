@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.2.3](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.2.2...%40empathyco%2Fx-components%4022.2.3) (2026-12-16)
+
+### Bug Fixes
+
+* **queries-preview:** keep loading previews after an empty one with loadWhenVisible (ENG-3020) (#2260) ([1bb65c6](https://github.com/empathyco/x/commit/1bb65c65d16947b50c89ff15f6762bda377fcd44))
+
+
 ## [22.2.2](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.2.1...%40empathyco%2Fx-components%4022.2.2) (2026-12-16)
 
 ### Bug Fixes
