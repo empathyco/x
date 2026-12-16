@@ -8,7 +8,10 @@
     data-test="ai-chat-button"
     @click="openDock"
   >
-    <slot v-bind="{ isDockOpen, isChatOpen }">{{ label }}</slot>
+    <slot v-bind="{ isDockOpen, isChatOpen }">
+      <AISphereIcon class="x-ai-chat-button__icon" :class="ui?.icon" />
+      {{ label }}
+    </slot>
   </button>
 </template>
 
@@ -16,6 +19,7 @@
 import type { PropType } from 'vue'
 import type { AiChatButtonUi } from './ui.types'
 import { defineComponent } from 'vue'
+import AISphereIcon from '../../../components/icons/ai-sphere-icon.vue'
 import { use$x } from '../../../composables/use-$x'
 import { useState } from '../../../composables/use-state'
 import { aiChatXModule } from '../x-module'
@@ -24,13 +28,15 @@ import { aiChatXModule } from '../x-module'
  * Renders a button that opens the dock (`AiChatDock`), through the `UserOpenedAiChatDock` X
  * Event. Place it, for example, next to the search box.
  *
- * Its content can be replaced through the default slot, that receives whether the dock
- * (`isDockOpen`) and the fullscreen chat (`isChatOpen`) are open.
+ * By default it shows the `AISphereIcon` followed by the label. The content can be replaced
+ * through the default slot, that receives whether the dock (`isDockOpen`) and the fullscreen chat
+ * (`isChatOpen`) are open, and the icon can be styled through `ui.icon`.
  *
  * @public
  */
 export default defineComponent({
   name: 'AiChatButton',
+  components: { AISphereIcon },
   xModule: aiChatXModule.name,
   props: {
     /** Text of the button. */
@@ -61,3 +67,13 @@ export default defineComponent({
   },
 })
 </script>
+
+<style scoped>
+/* Zero specificity (`:where`), so that any host class overrides the size of the icon. */
+:where(.x-ai-chat-button__icon) {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+  margin-inline-end: 0.35em;
+}
+</style>
