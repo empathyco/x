@@ -54,6 +54,7 @@ export const relatedPromptsXStoreModule: RelatedPromptsXStoreModule = {
       state.selectedQuery = -1
       state.selectedPrompt = -1
       state.relatedPrompts = []
+      state.lastRequest = null
     },
     resetSelectedPrompt(state) {
       state.selectedPrompt = -1
