@@ -1,8 +1,8 @@
 <template>
   <component :is="animation" class="x-query-preview-list" tag="ul">
     <li
-      v-for="(queryPreview, index) in renderedQueryPreviews"
-      :key="index"
+      v-for="queryPreview in renderedQueryPreviews"
+      :key="getHashFromQueryPreviewInfo(queryPreview, { ...params, ...queryPreview.extraParams })"
       :class="{ 'padding-block-1': loadWhenVisible }"
       :data-query-preview-hash="
         getHashFromQueryPreviewInfo(queryPreview, { ...params, ...queryPreview.extraParams })
