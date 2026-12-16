@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.2.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.2.0...%40empathyco%2Fx-components%4022.2.1) (2026-12-16)
+
+### Bug Fixes
+
+* **related-prompts:** request the related prompts after the search response when requestOnlyWhenVisible (ENG-2598) (#2255) ([9c080ed](https://github.com/empathyco/x/commit/9c080ed09b365b1d8e4c00c96bd4612471d1c40a))
+
+
 ## [22.2.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.2...%40empathyco%2Fx-components%4022.2.0) (2026-12-16)
 
 ### Features
