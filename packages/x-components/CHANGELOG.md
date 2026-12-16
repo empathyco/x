@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.2.2](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.2.1...%40empathyco%2Fx-components%4022.2.2) (2026-12-16)
+
+### Bug Fixes
+
+* **related-prompts:** reset the last request when resetting the related prompts state (ENG-2598) (#2259) ([ecdf923](https://github.com/empathyco/x/commit/ecdf9233c07df1502a5a4047b7cc7c6e73207734))
+
+
 ## [22.2.1](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.2.0...%40empathyco%2Fx-components%4022.2.1) (2026-12-16)
 
 ### Bug Fixes
