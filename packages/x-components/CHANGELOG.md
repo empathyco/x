@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [22.2.0](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.2...%40empathyco%2Fx-components%4022.2.0) (2026-12-16)
+
+### Features
+
+* **icons:** add AISphereIcon and use it in the default AiChatButton (#2257) ([4191e57](https://github.com/empathyco/x/commit/4191e5791597cf1d570914eece6a22e1cedd2d14))
+
+
 ## [22.1.2](https://github.com/empathyco/x/compare/%40empathyco%2Fx-components%4022.1.1...%40empathyco%2Fx-components%4022.1.2) (2026-12-15)
 
 ### Bug Fixes
