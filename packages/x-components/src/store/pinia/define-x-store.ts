@@ -12,7 +12,9 @@ import type { Dictionary } from '@empathyco/x-utils'
 import type { Pinia } from 'pinia'
 import type { XModuleName } from '../../x-modules/x-modules.types'
 import { deepMerge } from '@empathyco/x-utils'
-import { createPinia, defineStore, disposePinia } from 'pinia'
+import { createPinia, defineStore, disposePinia, getActivePinia } from 'pinia'
+import { hasInjectionContext } from 'vue'
+import { isTestEnvironment } from '../../utils/is-development'
 
 /**
  * Names of the Pinia actions that are exposed through Vuex. It can be an array of names, which are
@@ -136,6 +138,7 @@ export interface XStoreBackend {
   createPinia: () => Pinia
   disposePinia: (pinia: Pinia) => void
   useXStore: typeof useXStore
+  resolvePinia: typeof resolveXStorePinia
 }
 
 /**
@@ -192,7 +195,7 @@ export function defineXStore<
     name,
     id: `x/${name}`,
     getterNames: Object.keys(definition.getters ?? {}),
-    backend: { createPinia, disposePinia, useXStore },
+    backend: { createPinia, disposePinia, useXStore, resolvePinia: resolveXStorePinia },
     state: definition.state,
     getters: definition.getters,
     actions: definition.actions,
@@ -237,6 +240,28 @@ export function useXStore(
     actions: definition.actions,
   })
   return useStore(pinia) as unknown as AnyPiniaStore
+}
+
+/**
+ * Gets the Pinia instance where {@link useXStore} creates the store for the given one. It is the
+ * same one, except in tests (`NODE_ENV` is `test`) with an active testing Pinia (the one of
+ * `createTestingPinia`, with the `_testing` flag): Pinia ignores the instance it receives and uses
+ * the active one, so the stores of X end up in the testing Pinia. The active Pinia is only read
+ * when it is safe: not in an injection context (it would inject the one of the app), and not
+ * without `window` (Pinia logs an error when it is called without `window` outside of an
+ * injection context). So the capture is not detected there, which is an approximation of what
+ * Pinia does.
+ *
+ * @param pinia - The Pinia instance passed to {@link useXStore}, if there is one yet.
+ * @returns The Pinia instance that owns the store, or `undefined` if there is none.
+ * @internal
+ */
+function resolveXStorePinia(pinia?: Pinia): Pinia | undefined {
+  if (!isTestEnvironment() || typeof window === 'undefined' || hasInjectionContext()) {
+    return pinia
+  }
+  const activePinia = getActivePinia() as (Pinia & { _testing?: boolean }) | undefined
+  return activePinia?._testing ? activePinia : pinia
 }
 
 /**
