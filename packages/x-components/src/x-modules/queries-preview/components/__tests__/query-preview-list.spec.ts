@@ -3,7 +3,7 @@ import type { QueryFeature } from '../../../../types'
 import type { QueryPreviewInfo } from '../../store/types'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { nextTick, ref } from 'vue'
 import { createResultStub, getEmptySearchResponseStub, getResultsStub } from '../../../../__stubs__'
 import { XComponentsAdapterDummy } from '../../../../__tests__/adapter.dummy'
 import { installNewXPlugin } from '../../../../__tests__/utils'
@@ -11,6 +11,15 @@ import { getHashFromQueryPreviewInfo } from '../../utils/get-hash-from-query-pre
 import { queriesPreviewXModule } from '../../x-module'
 import QueryPreviewList from '../query-preview-list.vue'
 import QueryPreview from '../query-preview.vue'
+
+const displayObservers: { element: { value: HTMLElement | null }; callback: () => void }[] = []
+
+vi.mock('../../../../composables/use-on-display', () => ({
+  useOnDisplay: vi.fn(({ element, callback }) => {
+    displayObservers.push({ element, callback })
+    return { isElementVisible: ref(false), unwatchDisplay: vi.fn() }
+  }),
+}))
 
 const extraParams = { instance: 'empathy', lang: 'en' }
 
@@ -25,6 +34,7 @@ function renderQueryPreviewList({
   persistInCache = true,
   queryFeature = 'search_box',
   maxItemsToRender = 4,
+  loadWhenVisible = false,
 }) {
   const adapter: XComponentsAdapter = {
     ...XComponentsAdapterDummy,
@@ -53,6 +63,7 @@ function renderQueryPreviewList({
         persistInCache,
         queryFeature,
         maxItemsToRender,
+        loadWhenVisible,
       },
     },
   )
@@ -66,6 +77,7 @@ function renderQueryPreviewList({
 
 describe('testing QueryPreviewList', () => {
   beforeEach(() => {
+    displayObservers.length = 0
     vi.useFakeTimers()
   })
 
@@ -247,5 +259,43 @@ describe('testing QueryPreviewList', () => {
     queryPreviews = getQueryPreviewItemWrappers()
     // Should have at least 2 previews now (may have all 3)
     expect(queryPreviews.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('requests the next query when visible after a query without results', async () => {
+    const { adapter, wrapper } = renderQueryPreviewList({
+      queriesPreviewInfo: [{ query: 'query-1' }, { query: 'query-2' }, { query: 'query-3' }],
+      results: {
+        'query-1': [createResultStub('Result 1')],
+        'query-3': [createResultStub('Result 3')],
+      },
+      loadWhenVisible: true,
+    })
+
+    // Each element becomes visible only once, as `useOnDisplay` does by default.
+    async function displayNewElements() {
+      displayObservers
+        .splice(0)
+        .filter(({ element }) => wrapper.element.contains(element.value))
+        .forEach(({ callback }) => callback())
+      // The request goes through the debounce and the bus before the response is rendered.
+      for (let i = 0; i < 3; i++) {
+        vi.runAllTimers()
+        await flushPromises()
+      }
+    }
+
+    await displayNewElements()
+    await displayNewElements()
+    await displayNewElements()
+
+    expect(adapter.search).toHaveBeenCalledTimes(3)
+    expect(adapter.search).toHaveBeenLastCalledWith(
+      expect.objectContaining({ query: 'query-3' }),
+      expect.anything(),
+    )
+    expect(
+      wrapper.findAll('[data-test="query-preview-item"][data-query-preview-hash]'),
+    ).toHaveLength(2)
+    expect(wrapper.text()).toContain('query-3 - Result 3')
   })
 })
