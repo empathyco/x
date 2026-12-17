@@ -45,6 +45,7 @@ export const searchEmitters = createStoreEmitters(searchXStoreModule, {
     selector: state => state.queryTagging,
     filter: ({ url }) => !isStringEmpty(url),
   },
+  SelectedSegmentChanged: (_, getters) => getters.selectedSegment,
   SpellcheckChanged: state => state.spellcheckedQuery,
   SortChanged: state => state.sort,
 })

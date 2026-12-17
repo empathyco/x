@@ -18,6 +18,7 @@ import { saveOrigin } from './actions/save-origin.action'
 import { setUrlParams } from './actions/set-url-params.action'
 import { query } from './getters/query.getter'
 import { request } from './getters/request.getter'
+import { selectedSegment } from './getters/selected-segment.getter'
 
 /**
  * {@link XStoreModule} For the search module.
@@ -30,6 +31,8 @@ export const searchXStoreModule: SearchXStoreModule = {
     selectedFilters: {},
     params: {},
     catalogSection: undefined,
+    segments: [],
+    selectedSegmentId: undefined,
     config: {
       threshold: 24,
       pageSize: 24,
@@ -44,6 +47,7 @@ export const searchXStoreModule: SearchXStoreModule = {
   getters: {
     request,
     query,
+    selectedSegment,
   },
   mutations: {
     appendResults(state, results) {
@@ -79,6 +83,12 @@ export const searchXStoreModule: SearchXStoreModule = {
     },
     setCatalogSection(state, catalogSection) {
       state.catalogSection = catalogSection
+    },
+    setSegments(state, segments) {
+      state.segments = segments
+    },
+    setSelectedSegmentId(state, segmentId) {
+      state.selectedSegmentId = segmentId
     },
     setPromoteds(state, promoteds) {
       state.promoteds = promoteds

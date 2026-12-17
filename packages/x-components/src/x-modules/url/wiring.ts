@@ -1,5 +1,8 @@
+import type { Dictionary } from '@empathyco/x-utils'
+import { objectFilter } from '@empathyco/x-utils'
 import { createRawFilters } from '../../utils/filters'
 import { namespacedWireCommit } from '../../wiring/namespaced-wires.factory'
+import { createWireFromFunction } from '../../wiring/wires.factory'
 import { createWiring } from '../../wiring/wiring.utils'
 
 /**
@@ -64,6 +67,22 @@ export const setUrlSort = wireCommit('setSort')
  * @public
  */
 export const setParams = wireCommit('setParams')
+
+/**
+ * Sets the extra params of the url module, except the params of the selected segment. The
+ * segment params come from the selected segment and are not stored in the URL as extra params.
+ *
+ * @public
+ */
+export const setUrlExtraParams = createWireFromFunction<Dictionary<unknown>>(
+  ({ eventPayload, store }) => {
+    const segmentParams = store.state.x.extraParams?.segmentParams ?? {}
+    store.commit(
+      'x/url/setParams',
+      objectFilter(eventPayload, key => !(key in segmentParams)),
+    )
+  },
+)
 
 /**
  * Sets the extra params of the url module from a selectedQueryPreview's extraParams.
@@ -185,7 +204,8 @@ export const urlWiring = createWiring({
     setUrlSort,
   },
   ExtraParamsChanged: {
-    setParams,
+    // Same key as before, so the instances that override or disable it keep working.
+    setParams: setUrlExtraParams,
   },
   ExtraParamsInitialized: {
     setInitialExtraParams,
