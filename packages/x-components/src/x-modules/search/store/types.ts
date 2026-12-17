@@ -19,7 +19,7 @@ import type { ConfigMutations } from '../../../store/utils/config-store.utils'
 import type { QueryMutations, QueryState } from '../../../store/utils/query.utils'
 import type { QueryOrigin, QueryOriginInit, UrlParams } from '../../../types'
 import type { SearchConfig } from '../config.types'
-import type { InternalSearchRequest, WatchedInternalSearchRequest } from '../types'
+import type { InternalSearchRequest, Segment, WatchedInternalSearchRequest } from '../types'
 
 /**
  * Search store state.
@@ -69,6 +69,13 @@ export interface SearchState extends StatusState, QueryState {
   relatedTags: RelatedTag[]
   /** The list of the results, related to the `query` property of the state. */
   results: Result[]
+  /** The segments to choose from, provided with the `SegmentsProvided` event. */
+  segments: Segment[]
+  /**
+   * The id of the selected segment, or `undefined` when none is selected. The segment is only
+   * applied while it is in {@link SearchState.segments}.
+   */
+  selectedSegmentId: string | undefined
   /**
    * The dictionary of selected filters, used to perform the search request.
    * The key is the facet id, and the value the list of filters for that facet.
@@ -97,6 +104,11 @@ export interface SearchGetters {
   request: InternalSearchRequest | null
   /** The combination of the query and the selected related tags. */
   query: string
+  /**
+   * The selected segment, or `null` when none is selected or the selected id is not in
+   * {@link SearchState.segments}.
+   */
+  selectedSegment: Segment | null
 }
 
 /**
@@ -135,6 +147,18 @@ export interface SearchMutations
    * provided, to fall back to the extra params and the default catalog section.
    */
   setCatalogSection: (catalogSection: string | undefined) => void
+  /**
+   * Sets the segments to choose from.
+   *
+   * @param segments - The new segments.
+   */
+  setSegments: (segments: Segment[]) => void
+  /**
+   * Sets the id of the selected segment.
+   *
+   * @param segmentId - The id of the selected segment, or `undefined` to select none.
+   */
+  setSelectedSegmentId: (segmentId: string | undefined) => void
   /**
    * Sets the facets of the module.
    *

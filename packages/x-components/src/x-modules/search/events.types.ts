@@ -9,7 +9,12 @@ import type {
   TaggingRequest,
 } from '@empathyco/x-types'
 import type { Dictionary } from '@empathyco/x-utils'
-import type { InternalSearchRequest, InternalSearchResponse } from './types'
+import type {
+  InternalSearchRequest,
+  InternalSearchResponse,
+  Segment,
+  SegmentsProvidedPayload,
+} from './types'
 
 /**
  * Dictionary of the events of Search XModule, where each key is the event name, and the value is
@@ -75,6 +80,17 @@ export interface SearchXEvents {
    */
   SearchTaggingChanged: TaggingRequest
   /**
+   * The segments to choose from have been provided.
+   * Payload: An object with the list of segments in `items`.
+   */
+  SegmentsProvided: SegmentsProvidedPayload
+  /**
+   * The selected segment has changed, either because another one was selected or because the
+   * segments were provided again.
+   * Payload: The selected segment, or `null` if there is none.
+   */
+  SelectedSegmentChanged: Segment | null
+  /**
    * Sort has been changed.
    * Payload: The new sort string.
    */
@@ -129,4 +145,9 @@ export interface SearchXEvents {
    * The user has selected a page.
    */
   UserSelectedAPage: number
+  /**
+   * The user has selected a segment.
+   * Payload: The id of the selected segment.
+   */
+  UserSelectedASegment: string
 }

@@ -1,3 +1,5 @@
+import type { WirePayload } from '../../wiring'
+import type { Segment } from '../search/types'
 import { namespacedWireCommit } from '../../wiring'
 import { createWiring } from '../../wiring/wiring.utils'
 
@@ -16,6 +18,16 @@ const wireCommit = namespacedWireCommit('extraParams')
 export const setExtraParams = wireCommit('setParams')
 
 /**
+ * Replaces the extra params of the selected segment with the ones of the new selected segment.
+ *
+ * @public
+ */
+export const setSegmentParams = wireCommit(
+  'setSegmentParams',
+  ({ eventPayload }: WirePayload<Segment | null>) => eventPayload?.params ?? {},
+)
+
+/**
  * Wiring configuration for the {@link ExtraParamsXModule | extraParams module}.
  *
  * @internal
@@ -32,5 +44,8 @@ export const extraParamsWiring = createWiring({
   },
   ExtraParamsLoadedFromUrl: {
     setExtraParams,
+  },
+  SelectedSegmentChanged: {
+    setSegmentParams,
   },
 })

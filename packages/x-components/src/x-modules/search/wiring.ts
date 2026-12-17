@@ -1,6 +1,8 @@
+import type { Dictionary } from '@empathyco/x-utils'
 import type { UrlParams } from '../../types'
 import type { WirePayload } from '../../wiring'
-import type { InternalSearchRequest } from './types'
+import type { InternalSearchRequest, SegmentsProvidedPayload } from './types'
+import { deepEqual } from '@empathyco/x-utils'
 import { createRawFilters } from '../../utils'
 import {
   createWiring,
@@ -10,6 +12,8 @@ import {
   namespacedWireDispatch,
   namespacedWireDispatchWithoutPayload,
 } from '../../wiring'
+import { createWireFromFunction } from '../../wiring/wires.factory'
+import { omitSegmentParams } from './segments.utils'
 
 /**
  * `search` {@link XModuleName | XModule name}.
@@ -146,6 +150,23 @@ export const setCatalogSectionFromUrl = wireCommit(
 )
 
 /**
+ * Sets the search state `segments` with the provided ones.
+ *
+ * @public
+ */
+export const setSegments = wireCommit(
+  'setSegments',
+  ({ eventPayload }: WirePayload<SegmentsProvidedPayload>) => eventPayload.items,
+)
+
+/**
+ * Sets the search state `selectedSegmentId`.
+ *
+ * @public
+ */
+export const setSelectedSegmentId = wireCommit('setSelectedSegmentId')
+
+/**
  * Sets the search state `page`.
  *
  * @public
@@ -158,6 +179,26 @@ export const setSearchPage = wireCommit('setPage')
  * @public
  */
 export const setSearchExtraParams = wireCommit('setParams')
+
+/**
+ * Sets the search state `params` with the extra params, without the params of the segments.
+ *
+ * @remarks The params of the selected segment reach the extra params module, which broadcasts
+ * them to every module, so they come back in the `ExtraParamsChanged` payload. The search request
+ * already sends them from the selected segment, so they are left out and the state is only
+ * changed when the rest of the params change, to avoid repeating the search.
+ *
+ * @public
+ */
+export const setSearchExtraParamsWithoutSegmentParams = createWireFromFunction<Dictionary<unknown>>(
+  ({ eventPayload, store }) => {
+    const { params, segments } = store.state.x.search
+    const newParams = omitSegmentParams(eventPayload, segments)
+    if (!deepEqual(newParams, params)) {
+      store.commit('x/search/setParams', newParams)
+    }
+  },
+)
 
 /**
  * Resets the search state to reload the current search.
@@ -288,6 +329,12 @@ export const searchWiring = createWiring({
   UserSelectedACatalogSection: {
     setCatalogSection,
   },
+  SegmentsProvided: {
+    setSegments,
+  },
+  UserSelectedASegment: {
+    setSelectedSegmentId,
+  },
   UserClickedASort: {
     setSort,
   },
@@ -320,7 +367,8 @@ export const searchWiring = createWiring({
     setSort,
   },
   ExtraParamsChanged: {
-    setSearchExtraParams,
+    // Same key as before, so the instances that override or disable it keep working.
+    setSearchExtraParams: setSearchExtraParamsWithoutSegmentParams,
   },
   UserClickedCloseX: {
     clearSearchQuery,

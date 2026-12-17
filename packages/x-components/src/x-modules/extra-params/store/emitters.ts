@@ -32,9 +32,12 @@ function omitCatalogSection(
 export const extraParamsEmitters = createStoreEmitters(extraParamsXStoreModule, {
   ExtraParamsChanged: {
     // The catalog section is only consumed by the search request, which reads it from the extra
-    // params state as a fallback, so it is not broadcasted to the rest of the modules.
-    selector: (state: ExtraParamsState) =>
-      omitCatalogSection(state.params, state.catalogSectionParamKey),
+    // params state as a fallback, so it is not broadcasted to the rest of the modules. The params
+    // of the selected segment are broadcasted, so they reach the requests of every module.
+    selector: (state: ExtraParamsState) => ({
+      ...omitCatalogSection(state.params, state.catalogSectionParamKey),
+      ...state.segmentParams,
+    }),
     // Emits only when a param other than the catalog section changes. Otherwise, changing just
     // the catalog section would still trigger a refetch on every other module.
     filter: (newValue, oldValue) => !deepEqual(newValue, oldValue),
