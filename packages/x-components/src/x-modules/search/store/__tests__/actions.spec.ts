@@ -432,6 +432,9 @@ describe('testing search module actions', () => {
         ...emptySearchResponseStub,
       })
       expect(store.state.fromNoResultsWithFilters).toEqual(true)
+      expect(store.state.noResultsFilters).toStrictEqual([
+        { id: 'test', selected: true, modelName: 'SimpleFilter' },
+      ])
       await store.dispatch('saveSearchResponse', {
         ...searchResponseStub,
       })

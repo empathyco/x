@@ -1,6 +1,7 @@
 import type { DeepPartial } from '@empathyco/x-utils'
 import type { RootXStoreState } from '../../../../store'
 import type { UrlParams } from '../../../../types'
+import type { QueriesPreviewConfig } from '../../config.types'
 import type { QueryPreviewInfo, QueryPreviewItem } from '../../store/types'
 import { flushPromises, mount } from '@vue/test-utils'
 import { vi } from 'vitest'
@@ -112,6 +113,10 @@ async function render({
       if (mockUseOnDisplayCallback) {
         mockUseOnDisplayCallback()
       }
+    },
+    mergeConfig: async (config: Partial<QueriesPreviewConfig>) => {
+      store.commit('x/queriesPreview/mergeConfig', config)
+      await nextTick()
     },
     updateExtraParams: async (params: Partial<UrlParams>) => {
       store.commit('x/queriesPreview/setParams', params)
@@ -252,6 +257,23 @@ describe('query preview', () => {
       query: 'shoes',
       rows: 24,
     })
+  })
+
+  it('sends the default filters of the facets without filters in the query preview request', async () => {
+    const { queryPreviewRequestUpdatedSpy, mergeConfig } = await render({
+      queryPreviewInfo: { query: 'shoes', filters: ['fit:regular'] },
+    })
+
+    await mergeConfig({ defaultFilters: { fit: 'fit:big', gender: 'gender:women' } })
+    vi.advanceTimersToNextTimer()
+    expect(queryPreviewRequestUpdatedSpy).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        filters: {
+          fit: [{ id: 'fit:regular', modelName: 'RawFilter', selected: true }],
+          gender: [{ id: 'gender:women', modelName: 'RawFilter', selected: true }],
+        },
+      }),
+    )
   })
 
   it('sends the `QueryPreviewRequestUpdated` event when the application language changes', async () => {

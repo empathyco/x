@@ -51,6 +51,11 @@ export interface SearchState extends StatusState, QueryState {
   isNoResults: boolean
   /** Flag indicating if there is a no results situation with filters selected. */
   fromNoResultsWithFilters: boolean
+  /**
+   * The filters of the last request without results, dropped by the no results situation with
+   * filters selected (`fromNoResultsWithFilters`).
+   */
+  noResultsFilters: Filter[]
   /** The origin property of the request. */
   origin: QueryOrigin | null
   /** The current page of the request. */
@@ -165,6 +170,12 @@ export interface SearchMutations
    * @param fromNoResultsWithFilters - The new flag value.
    */
   setFromNoResultsWithFilters: (fromNoResultsWithFilters: boolean) => void
+  /**
+   * Sets the filters of the last request without results.
+   *
+   * @param noResultsFilters - The filters of the request.
+   */
+  setNoResultsFilters: (noResultsFilters: Filter[]) => void
   /**
    * Sets the origin of the module.
    *

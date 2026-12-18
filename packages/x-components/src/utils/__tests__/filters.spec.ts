@@ -7,7 +7,12 @@ import {
   createRawFilter,
   createSimpleFilter,
 } from '../../__stubs__/filters-stubs.factory'
-import { areFiltersDifferent, createRawFilters } from '../filters'
+import {
+  addDefaultFilters,
+  areFiltersDifferent,
+  createRawFilters,
+  isFilterOfFacet,
+} from '../filters'
 
 describe(`testing ${areFiltersDifferent.name}`, () => {
   it('returns true with different filters', () => {
@@ -106,5 +111,41 @@ describe(`testing ${createRawFilters.name}`, () => {
         selected: true,
       },
     ])
+  })
+})
+
+describe(`testing ${isFilterOfFacet.name}`, () => {
+  it('checks the facet of the facet filters', () => {
+    expect(isFilterOfFacet(createSimpleFilter('color', 'red'), 'color')).toBe(true)
+    expect(isFilterOfFacet(createSimpleFilter('color', 'red'), 'brand')).toBe(false)
+  })
+
+  it('checks the facet of the raw filters by the prefix of their id', () => {
+    expect(isFilterOfFacet(createRawFilter('color:red'), 'color')).toBe(true)
+    expect(isFilterOfFacet(createRawFilter('color:red'), 'brand')).toBe(false)
+    expect(isFilterOfFacet(createRawFilter('colorful:yes'), 'color')).toBe(false)
+  })
+})
+
+describe(`testing ${addDefaultFilters.name}`, () => {
+  it('adds the default filters of the facets without filters as raw filters', () => {
+    const red = createSimpleFilter('color', 'red')
+
+    expect(addDefaultFilters([red], { color: 'color:blue', gender: 'gender:women' })).toStrictEqual(
+      [red, ...createRawFilters(['gender:women'])],
+    )
+  })
+
+  it('does not add the default filter of a facet with a raw filter', () => {
+    const men = createRawFilter('gender:men')
+
+    expect(addDefaultFilters([men], { gender: 'gender:women' })).toStrictEqual([men])
+  })
+
+  it('returns the same filters without default filters', () => {
+    const filters: Filter[] = [createSimpleFilter('color', 'red')]
+
+    expect(addDefaultFilters(filters)).toBe(filters)
+    expect(addDefaultFilters(filters, {})).toBe(filters)
   })
 })
