@@ -1,10 +1,12 @@
 import type { FixtureState } from '../../store/pinia/__tests__/pinia-test.utils'
 import type { XPluginOptions } from '../x-plugin.types'
 import { mount } from '@vue/test-utils'
-import { createPinia, defineStore, getActivePinia } from 'pinia'
+import { createPinia, defineStore, getActivePinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { Store } from 'vuex'
+import { XComponentsAdapterDummy } from '../../__tests__/adapter.dummy'
+import { XDummyBus } from '../../__tests__/bus.dummy'
 import { installNewXPlugin, resetStoreXModuleState } from '../../__tests__/utils'
 import {
   createFixtureState,
@@ -51,6 +53,7 @@ describe.each<Backend>(['vuex', 'pinia'])('xPlugin with the %s backend', backend
   afterEach(() => {
     vi.useRealTimers()
     XPlugin.resetInstance()
+    setActivePinia(undefined)
   })
 
   it('exposes the initial state, commits, dispatches and getters through the store', async () => {
@@ -140,6 +143,7 @@ describe.each<Backend>(['vuex', 'pinia'])('xPlugin with the %s backend', backend
 describe('xPlugin with the pinia backend', () => {
   afterEach(() => {
     XPlugin.resetInstance()
+    setActivePinia(undefined)
   })
 
   it('holds the state in pinia, sharing it with vuex', () => {
@@ -192,8 +196,9 @@ describe('xPlugin falling back to vuex', () => {
   })
 
   afterEach(() => {
-    warn.mockRestore()
+    vi.restoreAllMocks()
     XPlugin.resetInstance()
+    setActivePinia(undefined)
   })
 
   it('uses vuex when the module getters, mutations or actions are overridden', () => {
@@ -203,9 +208,64 @@ describe('xPlugin falling back to vuex', () => {
       },
     })
 
-    expect(XPlugin.pinia?.state.value['x/searchBox']).toBeUndefined()
+    expect(XPlugin.pinia).toBeUndefined()
     expect(XPlugin.store.getters['x/searchBox/upperQuery']).toBe('overridden')
     expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('throws when the store id already exists in the pinia', () => {
+    const hostPinia = createPinia()
+    defineStore('x/searchBox', { state: () => ({ query: 'query-9' }) })(hostPinia)
+
+    expect(() => installWithModule('pinia', { pinia: hostPinia })).toThrow(
+      /"x\/searchBox" store of the "searchBox" module already exists in the Pinia[\s\S]*not usable/,
+    )
+    expect(() => installWithModule('pinia', { pinia: hostPinia })).toThrow(/active testing Pinia/)
+
+    expect(warn).not.toHaveBeenCalled()
+    expect(hostPinia.state.value['x/searchBox']).toEqual({ query: 'query-9' })
+    // The failed installation can be reset, and X can be installed again in a clean Pinia.
+    expect(() => {
+      XPlugin.resetInstance()
+    }).not.toThrow()
+    installWithModule('pinia')
+    expect(getModuleState()).toEqual(createFixtureState())
+  })
+
+  it('does not support two live installations on the same pinia', () => {
+    const hostPinia = createPinia()
+    installWithModule('pinia', { pinia: hostPinia })
+
+    expect(() =>
+      mount(
+        { template: '<div/>' },
+        {
+          global: {
+            plugins: [
+              [
+                new XPlugin(new XDummyBus()),
+                {
+                  adapter: XComponentsAdapterDummy,
+                  pinia: hostPinia,
+                  initialXModules: [createFixtureXModule(true)],
+                },
+              ],
+            ],
+          },
+        },
+      ),
+    ).toThrow('already exists')
+  })
+
+  it('uses pinia again when the plugin is reinstalled with the same pinia', () => {
+    const hostPinia = createPinia()
+    installWithModule('pinia', { pinia: hostPinia })
+    XPlugin.resetInstance()
+
+    installWithModule('pinia', { pinia: hostPinia })
+
+    expect(warn).not.toHaveBeenCalled()
+    expect(XPlugin.store.state.x.searchBox).toBe(hostPinia.state.value['x/searchBox'])
   })
 
   it('creates its own pinia when the host installs it after the plugin', () => {

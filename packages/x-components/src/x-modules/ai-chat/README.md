@@ -26,7 +26,14 @@ import { AiChat } from '@empathyco/x-components/ai-chat'
 ```
 
 Importing it registers the `aiChat` module. It uses a Pinia store: `pinia` is a dependency of
-x-components, and the plugin reuses the Pinia of the app if it has one.
+x-components, and the plugin reuses the Pinia of the app if it has one (install it before X, for
+example in the `onCreateApp` hook of the `XInstaller`). If the app has none, the plugin creates a
+private one as a fallback, and warns in development if the app installs its own Pinia afterwards (in
+that case, the stores of the app used outside of a component may be created in the private one). Two
+live installations of X on the same Pinia are not supported: the second one throws, as the
+`x/aiChat` store already exists. It throws too if the server-side rendered state of the app that is
+hydrated in the Pinia has `x/aiChat`: do not serialize the stores of X. That installation is not
+usable after the error: discard the plugin and the app.
 
 The adapter needs the `aiChat` and `aiChatFollowups` endpoints. `platformAdapter` of
 `@empathyco/x-adapter-platform` has both: the agent URL is built from the `instance` (and the `env`)

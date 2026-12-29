@@ -3,6 +3,7 @@ import type { DeviceXStoreModule } from './store/types'
 import { XPlugin } from '../../plugins/x-plugin'
 import { deviceEmitters } from './store/emitters'
 import { deviceXStoreModule } from './store/module'
+import { devicePiniaStore } from './store/pinia-store'
 import { deviceWiring } from './wiring'
 
 /**
@@ -21,6 +22,7 @@ export type DeviceXModule = XModule<DeviceXStoreModule>
 export const deviceXModule: DeviceXModule = {
   name: 'device',
   storeModule: deviceXStoreModule,
+  piniaStore: devicePiniaStore,
   storeEmitters: deviceEmitters,
   wiring: deviceWiring,
 }

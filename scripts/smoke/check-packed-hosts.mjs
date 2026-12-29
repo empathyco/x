@@ -9,6 +9,18 @@
  * - `with-pinia-<version>`: the host has its own Pinia installed in the app, once per major of the
  *   supported range. There must be a single copy of `pinia`, the plugin must reuse the instance of
  *   the host, and must not install it again.
+ * - `device-without-pinia`: the host does not declare `pinia` but uses the `device` module, which
+ *   has a Pinia store. The bundle must contain Pinia code (a single copy, the one of x-components),
+ *   the wire and a raw commit must reach the store, and the size difference with `without-pinia` is
+ *   reported. `without-pinia` is the negative control: it must not contain Pinia code.
+ * - `with-pinia-<version>` also uses the `device` module: its state must live in the Pinia of the
+ *   host (`x/device`), shared with `XPlugin.store.state.x.device`.
+ * - `with-pinia-<version>-dev`: the same host built in development, the negative control of the
+ *   warning about a Pinia installed after X: with Pinia installed before X it must not appear.
+ * - `pinia-after-x-<version>`: the host installs its Pinia after X. The plugin keeps its private
+ *   instance, the module state lives in the private instance and keeps working, and X warns
+ *   (development build) that Pinia must be installed before X. The Pinia of the host does not get
+ *   the `x/device` store.
  * - `ai-chat`: the default setup of `/ai-chat` (`AiChat` with a `#result` slot), loaded lazily in
  *   its own chunk, with a mock agent. The chat must answer and render the result of an A2UI surface
  *   in the slot. It also checks the bundle budget of the AI chat: our own code in its chunk (the
@@ -17,9 +29,9 @@
  *   their size is accepted and reported, so an upgrade that makes them grow is visible. The other
  *   third-party packages of the chunk (the Markdown parser…) are reported too.
  *
- * The bundles of the `without-pinia` and `with-pinia-*` hosts must not contain Pinia code (unless a
- * module with a store is used) nor the Markdown parser of the `ai-chat` module (`markdown-exit`), as
- * they do not import `/ai-chat`.
+ * The bundle of the `without-pinia` host must not contain Pinia code (a module with a Pinia store
+ * brings it). The bundles of the hosts that do not import `/ai-chat` must not contain the Markdown
+ * parser of the `ai-chat` module (`markdown-exit`) either.
  *
  * Besides running the app, it type checks a file that imports the public types of the package with
  * `skipLibCheck: false`, so type imports that do not resolve in the host are detected.
@@ -130,17 +142,22 @@ function findInstalledCopies(hostDir, packageName) {
     .filter(path => path && existsSync(join(hostDir, path, 'package.json')))
 }
 
-const hostMain = withPinia => `
+const hostMain = ({ withPinia, withDevice, piniaAfterX }) => `
 import { platformAdapter } from '@empathyco/x-adapter-platform'
 import { XPlugin, xPlugin } from '@empathyco/x-components'
 import { searchBoxXModule } from '@empathyco/x-components/search-box'
 import { createApp, nextTick } from 'vue'
-${withPinia ? "import { createPinia } from 'pinia'" : ''}
+${withPinia ? "import { createPinia, getActivePinia } from 'pinia'" : ''}
+${withDevice ? "import { deviceXModule } from '@empathyco/x-components/device'" : ''}
 
 const result = {}
 window.__SMOKE__ = result
 
 async function main() {
+  const warnings = []
+  console.warn = (...args) => {
+    warnings.push(String(args[0]))
+  }
   const app = createApp({ render: () => null })
   let hostPinia
   let hostPiniaInstallCalls = 0
@@ -152,10 +169,11 @@ async function main() {
     hostPiniaInstallCalls++
     return originalInstall.apply(hostPinia, args)
   }
-  app.use(hostPinia)`
+  ${piniaAfterX ? '' : 'app.use(hostPinia)'}`
       : ''
   }
   app.use(xPlugin, { adapter: platformAdapter })
+  ${piniaAfterX ? 'app.use(hostPinia)' : ''}
   result.moduleName = searchBoxXModule.name
   const root = document.createElement('div')
   document.body.appendChild(root)
@@ -171,6 +189,27 @@ async function main() {
   result.hostPiniaInstalled = !!app.config.globalProperties.$pinia
   result.piniaIsHost = !!hostPinia && XPlugin.pinia === hostPinia
   result.hostPiniaInstallCalls = hostPiniaInstallCalls
+  result.piniaWarnings = warnings.filter(text => text.includes('Install Pinia before X')).length
+  ${
+    withDevice
+      ? `result.deviceModuleName = deviceXModule.name
+  result.deviceInitialName = XPlugin.store.state.x.device.name
+  await XPlugin.bus.emit('DeviceProvided', 'device-a')
+  await nextTick()
+  result.deviceWiredName = XPlugin.store.state.x.device.name
+  XPlugin.store.commit('x/device/setName', 'device-b')
+  result.deviceCommittedName = XPlugin.store.state.x.device.name
+  result.deviceStateInXPinia =
+    !!XPlugin.pinia && XPlugin.pinia.state.value['x/device'] === XPlugin.store.state.x.device
+  ${
+    withPinia
+      ? `result.deviceStateInHostPinia =
+    hostPinia.state.value['x/device'] === XPlugin.store.state.x.device
+  ${piniaAfterX ? '' : 'result.activePiniaIsHost = getActivePinia() === hostPinia'}`
+      : ''
+  }`
+      : ''
+  }
 }
 
 main()
@@ -227,6 +266,7 @@ const interval = setInterval(() => {
 `
 
 const typesCheck = `import type { XPluginOptions } from '@empathyco/x-components'
+import type {} from '@empathyco/x-components/device'
 import type {} from '@empathyco/x-components/search-box'
 
 export const options: Partial<XPluginOptions> = {}
@@ -307,14 +347,21 @@ async function checkHost({
   piniaVersion,
   xComponentsTarball,
   isBaseline = false,
+  withDevice = false,
+  piniaAfterX = false,
+  development = false,
 }) {
   const label = `host ${name}`
   const hostDir = mkdtempSync(join(tmpdir(), `x-smoke-${name}-`))
   hostDirs.add(hostDir)
   console.log(`\n> ${label} (${hostDir})`)
   writeHostPackageJson(hostDir, { name, withPinia, piniaVersion, xComponentsTarball })
-  writeFileSync(join(hostDir, 'main.js'), hostMain(withPinia))
-  writeFileSync(join(hostDir, 'vite.config.mjs'), hostViteConfig)
+  writeFileSync(join(hostDir, 'main.js'), hostMain({ withPinia, withDevice, piniaAfterX }))
+  // The warning about the order of installation is only emitted in development.
+  writeFileSync(
+    join(hostDir, 'vite.config.mjs'),
+    development ? replaceOnce(hostViteConfig, '"production"', '"development"') : hostViteConfig,
+  )
   writeFileSync(join(hostDir, 'run-bundle.cjs'), runBundle)
   writeFileSync(join(hostDir, 'types-check.ts'), typesCheck)
   writeFileSync(join(hostDir, 'tsconfig.json'), JSON.stringify(tsconfig))
@@ -348,8 +395,20 @@ async function checkHost({
     if (!isBaseline) {
       const bundle = readFileSync(join(hostDir, 'dist', 'host.js'), 'utf8')
       // Without modules that have a Pinia store, Pinia must not reach the bundle of the host.
-      if (!withPinia && /\$onAction|\$subscribe/.test(bundle)) {
+      const hasPiniaCode = /\$onAction|\$subscribe/.test(bundle)
+      if (!withPinia && !withDevice && hasPiniaCode) {
         fail(`${label}: the bundle contains pinia code, but no module uses it`)
+      }
+      // The `device` module has a Pinia store, so its host must have Pinia in the bundle.
+      if (withDevice && !hasPiniaCode) {
+        fail(`${label}: the bundle does not contain pinia code, but the device module uses it`)
+      }
+      if (name === 'device-without-pinia' && bundleSizes['without-pinia']) {
+        step(
+          `${label}: the device module adds ` +
+            `${((bundleSize - bundleSizes['without-pinia']) / 1024).toFixed(1)} kB to the ` +
+            'bundle without pinia, accepted and not limited',
+        )
       }
       // TODO: this control of the Markdown parser is part of the temporary safety net: remove it
       // together with the script, or move it to a permanent test of the bundle size.
@@ -369,10 +428,26 @@ async function checkHost({
       committedQuery: 'query-1',
       getterQuery: 'query-1',
       wiredQuery: 'query-2',
-      hasPinia: withPinia,
+      hasPinia: withPinia || withDevice,
       hostPiniaInstalled: withPinia,
-      piniaIsHost: withPinia,
+      piniaIsHost: withPinia && !piniaAfterX,
       hostPiniaInstallCalls: withPinia ? 1 : 0,
+      ...(development ? { piniaWarnings: piniaAfterX ? 1 : 0 } : {}),
+      ...(withDevice
+        ? {
+            deviceModuleName: 'device',
+            deviceInitialName: null,
+            deviceWiredName: 'device-a',
+            deviceCommittedName: 'device-b',
+            deviceStateInXPinia: true,
+            ...(withPinia
+              ? {
+                  deviceStateInHostPinia: !piniaAfterX,
+                  ...(piniaAfterX ? {} : { activePiniaIsHost: true }),
+                }
+              : {}),
+          }
+        : {}),
     }
     for (const [key, expected] of Object.entries(expectations)) {
       if (result[key] !== expected) {
@@ -797,7 +872,41 @@ if (!currentTarball(xComponentsDir)) {
   // the host and x-components must share a single copy of it.
   for (const piniaVersion of supportedPiniaVersions()) {
     if (shouldCheckHost(`with-pinia-${piniaVersion}`)) {
-      await checkHost({ name: `with-pinia-${piniaVersion}`, withPinia: true, piniaVersion })
+      await checkHost({
+        name: `with-pinia-${piniaVersion}`,
+        withPinia: true,
+        piniaVersion,
+        withDevice: true,
+      })
+    }
+  }
+  // Development builds with Pinia installed before X: the negative control of the warning.
+  for (const piniaVersion of supportedPiniaVersions()) {
+    if (shouldCheckHost(`with-pinia-${piniaVersion}-dev`)) {
+      await checkHost({
+        name: `with-pinia-${piniaVersion}-dev`,
+        withPinia: true,
+        piniaVersion,
+        withDevice: true,
+        development: true,
+      })
+    }
+  }
+  if (shouldCheckHost('device-without-pinia')) {
+    await checkHost({ name: 'device-without-pinia', withPinia: false, withDevice: true })
+  }
+  // The host installs its Pinia after X (an integration error): X warns, and keeps working with
+  // its private instance. It depends on every major of Pinia setting `$pinia` when it is installed.
+  for (const piniaVersion of supportedPiniaVersions()) {
+    if (shouldCheckHost(`pinia-after-x-${piniaVersion}`)) {
+      await checkHost({
+        name: `pinia-after-x-${piniaVersion}`,
+        withPinia: true,
+        piniaVersion,
+        withDevice: true,
+        piniaAfterX: true,
+        development: true,
+      })
     }
   }
   if (shouldCheckHost('ai-chat')) {

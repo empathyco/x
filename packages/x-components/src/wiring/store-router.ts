@@ -34,8 +34,14 @@ export type PiniaExecutor = (payload?: unknown) => unknown
 /*
  * The routes are scoped by Vuex store, so a route registered by a plugin never affects any other
  * store. Wires that go through the router skip the Vuex `subscribe` and `subscribeAction`
- * subscribers: no module uses a Pinia store yet that could notify them. This must be reviewed before
- * a module has Pinia as its only store.
+ * subscribers, so the changes made by the wires of a module with a Pinia store (for example
+ * `device`) do not notify them. The state still changes and `store.watch` still reacts. Raw
+ * commits and dispatches of the host do notify the subscribers. This must be reviewed before a
+ * module has Pinia as its only store.
+ *
+ * The executor of a wire is resolved when the wire is created. If the wire is created before the
+ * route of its module is registered, it falls back to `store.commit`/`store.dispatch`, which reach
+ * the same Pinia action through the Vuex bridge.
  *
  * It can only import types. Importing the plugin from here creates a circular dependency that
  * breaks the build.
