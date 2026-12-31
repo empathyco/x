@@ -56,7 +56,7 @@
 
   --color-thumb-scroll-bar: var(--xds-color-neutral-25);
   --color-thumb-scroll-bar-hover: var(--xds-color-neutral-50);
-  --color-background-scroll-bar: 'transparent';
+  --color-background-scroll-bar: transparent;
 
   --font-family-main: Inter, sans-serif;
   --font-family-alternative: Lora, serif;
